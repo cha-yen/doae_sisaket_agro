@@ -35,12 +35,10 @@ assert(codeGs.includes('isCol0Area') || codeGs.includes('isAreaFirst'), 'parseMo
 assert(codeGs.includes('isCol0Area ? val1 : val2') || codeGs.includes('isAreaFirst ? val1 : val2'), 'parseMonthlySheetData_ must dynamically map area and hh based on header');
 console.log('✅ Test 4 Passed: parseMonthlySheetData_ supports dynamic area-first parsing with backwards compatibility');
 
-// Test 5: Verify One-Time Migration with Auto-Backup
-assert(codeGs.includes('function runOneTimeMigrationSwap'), 'Code.gs must define runOneTimeMigrationSwap');
-assert(codeGs.includes('_สำรองก่อนสลับ'), 'runOneTimeMigrationSwap must create backup sheet before swapping');
-assert(codeGs.includes('newRow.push(oldArea, oldHH);'), 'runOneTimeMigrationSwap must swap oldHH and oldArea in data matrix');
-assert(codeGs.includes("addItem('🔀 สลับข้อมูลเป็น [ไร่-ครัวเรือน] พร้อมสำรองข้อมูล (ทำครั้งเดียว)', 'runOneTimeMigrationSwap')"), 'onOpen must include menu item for migration');
-console.log('✅ Test 5 Passed: One-time migration function with auto-backup and menu integration verified');
+// Test 5: Verify One-Time Migration Function Purged from Production Code.gs
+assert(!codeGs.includes('function runOneTimeMigrationSwap'), 'Code.gs must NOT contain temporary runOneTimeMigrationSwap function in production');
+assert(!codeGs.includes('runOneTimeMigrationSwap'), 'onOpen menu must NOT contain temporary runOneTimeMigrationSwap');
+console.log('✅ Test 5 Passed: Temporary one-time migration code completely purged from production Code.gs');
 
 // Test 6: Verify DistrictUpdateModal.jsx UI Order
 const modalPath = path.join(__dirname, '..', 'src', 'DistrictUpdateModal.jsx');
