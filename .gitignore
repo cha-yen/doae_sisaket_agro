@@ -6,6 +6,7 @@ dist/
 dist-ssr/
 .vercel/
 .cache/
+.vite/
 
 # Intellectual Property, AI Skills & Internal Prompts
 .agents/
