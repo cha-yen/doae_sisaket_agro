@@ -11,7 +11,7 @@ const CONFIG = {
   get SPREADSHEET_ID() { return getScriptProp_('SPREADSHEET_ID', ''); },
   get FORM_ID() { return getScriptProp_('FORM_ID', ''); },
   get DEFAULT_FORM_URL() { return getScriptProp_('DEFAULT_FORM_URL', ''); },
-  get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', ''); },
+  get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', 'https://doae-sisaket-crops.vercel.app/'); },
   TOTAL_DISTRICTS: 22,
   get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', 'นายอนุชิต แสงดี'); },
   get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', '[REDACTED_PHONE]'); },
@@ -104,8 +104,6 @@ function onOpen() {
       .addSeparator()
       .addItem('🔄 ซิงก์ฟอร์มและตรวจสอบตาราง/สูตร (เดือนปัจจุบัน)', 'ensureMonthReady')
       .addItem('🛠️ ซ่อมแซมทุกแท็บและติดตั้งทริกเกอร์อัตโนมัติ', 'setupAndRepairAll')
-      .addSeparator()
-      .addItem('🔀 สลับข้อมูลเป็น [ไร่-ครัวเรือน] พร้อมสำรองข้อมูล (ทำครั้งเดียว)', 'runOneTimeMigrationSwap')
       .addToUi();
   } catch (err) {}
 }
@@ -354,23 +352,23 @@ function formatContactInfo_() {
 
 function buildConfirmationMessage_() {
   const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
-  const dashUrl = (CONFIG.DASHBOARD_URL || '').trim();
-  const dashLine = dashUrl ? `\n\nตรวจสอบสถานะและภาพรวม Dashboard ประจำเดือน:\n${dashUrl}` : '';
+  const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
+  const dashLine = dashUrl ? `\n\nDashboard ประจำเดือน: ${dashUrl}` : '';
   return `บันทึกข้อมูลเรียบร้อยแล้ว\n${office} ได้รับข้อมูลการรายงานของท่านเรียบร้อยแล้ว\nขอขอบคุณเจ้าหน้าที่ผู้รับผิดชอบระดับอำเภอทุกท่านที่ให้ความอนุเคราะห์ข้อมูล${dashLine}\n\nติดต่อสอบถามหรือประสานงานแก้ไขข้อมูล:\n${formatContactInfo_()}`;
 }
 
 function buildClosedMessage_(monthYear, isBeforeFifth) {
   const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
-  const dashUrl = (CONFIG.DASHBOARD_URL || '').trim();
-  const dashLine = dashUrl ? `\n\nตรวจสอบสถานะและภาพรวม Dashboard ประจำเดือน:\n${dashUrl}` : '';
+  const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
+  const dashLine = dashUrl ? `\n\nDashboard ประจำเดือน: ${dashUrl}` : '';
   let reason = '';
   if (isBeforeFifth) {
-    reason = `แบบฟอร์มรายงานสถานการณ์พืชเศรษฐกิจประจำเดือน ${monthYear} จะเปิดให้บันทึกข้อมูลในวันที่ 5 เวลา 00:00 น.`;
+    reason = `แบบฟอร์มรายงานสถานการณ์พืชเศรษฐกิจประจำเดือน ${monthYear} จะเปิดให้บันทึกข้อมูลในวันที่ 5 ${monthYear} เวลา 00:00 น.`;
   } else {
     const nextMonthName = getNextMonthSheetName();
-    reason = `สิ้นสุดระยะเวลารับข้อมูลประจำเดือน ${monthYear} แล้ว\nระบบจะเปิดรับข้อมูลรอบถัดไป (ประจำเดือน ${nextMonthName}) ในวันที่ 5 เวลา 00:00 น.`;
+    reason = `สิ้นสุดระยะเวลารับข้อมูลประจำเดือน ${monthYear} แล้ว\nระบบจะเปิดรับข้อมูลรอบถัดไป (ประจำเดือน ${nextMonthName}) ในวันที่ 5 ${nextMonthName} เวลา 00:00 น.`;
   }
-  return `${office}\n${reason}${dashLine}\n\nติดต่อประสานงาน:\n${formatContactInfo_()}`;
+  return `${office}\n${reason}\n\nติดต่อประสานงาน:\n${formatContactInfo_()}${dashLine}`;
 }
 
 function buildFormDescription_(monthYear) {
@@ -406,7 +404,8 @@ function syncForm_(monthYear, remainingDistricts) {
     try {
       form.setAcceptingResponses(false);
       const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
-      const completeMsg = `${office}\nรายงานประจำเดือน ${monthYear} ครบทั้ง ${CONFIG.TOTAL_DISTRICTS} อำเภอเรียบร้อยแล้ว ขอบคุณครับ\n\nติดต่อประสานงาน:\n${formatContactInfo_()}`;
+      const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
+      const completeMsg = `${office}\nรายงานประจำเดือน ${monthYear} ครบทั้ง ${CONFIG.TOTAL_DISTRICTS} อำเภอเรียบร้อยแล้ว ขอบคุณครับ\n\nติดต่อประสานงาน:\n${formatContactInfo_()}\n\nDashboard ประจำเดือน: ${dashUrl}`;
       form.setCustomClosedFormMessage(completeMsg);
     } catch (e) {}
     return;
@@ -758,62 +757,4 @@ function logEvent_(level, source, message) {
     }
     logSheet.appendRow([formatThaiDateTime_(new Date()), level, source, message]);
   } catch (e) {}
-}
-
-function runOneTimeMigrationSwap() {
-  const ss = getSpreadsheet_();
-  const sheetsToProcess = [];
-  const template = getTemplateSheet_(ss);
-  if (template) sheetsToProcess.push(template);
-  getAvailableMonths().forEach(m => {
-    const s = ss.getSheetByName(m);
-    if (s && !sheetsToProcess.includes(s)) sheetsToProcess.push(s);
-  });
-
-  const results = [];
-  sheetsToProcess.forEach(sheet => {
-    const sName = sheet.getName();
-    ensureSheetDimensions_(sheet, 35, SHEET.NOTE_COL);
-    const unitVals = sheet.getRange(SHEET.UNIT_ROW, SHEET.FIRST_CROP_COL, 1, 2).getValues()[0];
-    const isAlreadyAreaFirst = unitVals[0] && unitVals[0].toString().trim().indexOf('ไร่') !== -1;
-
-    if (!isAlreadyAreaFirst) {
-      try {
-        const backupName = sName + '_สำรองก่อนสลับ';
-        if (!ss.getSheetByName(backupName)) {
-          sheet.copyTo(ss).setName(backupName);
-        }
-      } catch (err) {}
-
-      const distRows = getDistrictRows_(sheet);
-      if (distRows.length > 0) {
-        const firstRow = distRows[0].row;
-        const count = distRows[distRows.length - 1].row - firstRow + 1;
-        const range = sheet.getRange(firstRow, SHEET.FIRST_CROP_COL, count, CROPS.length * 2);
-        const matrix = range.getValues();
-        const swappedMatrix = matrix.map(row => {
-          const newRow = [];
-          for (let i = 0; i < CROPS.length; i++) {
-            const oldHH = row[i * 2];
-            const oldArea = row[i * 2 + 1];
-            newRow.push(oldArea, oldHH);
-          }
-          return newRow;
-        });
-        range.setValues(swappedMatrix);
-      }
-    }
-
-    ensureSheetStructure_(sheet);
-    results.push(sName);
-  });
-
-  clearMonthCache_(getCurrentMonthSheetName());
-  try {
-    SpreadsheetApp.getUi().alert(
-      'สลับข้อมูลสำเร็จ',
-      `ระบบได้สำรองข้อมูลและสลับเป็น [ไร่, ครัวเรือน] เรียบร้อยแล้วในแท็บ:\n${results.join(', ')}\n\n(เมื่อตรวจสอบเรียบร้อย สามารถลบฟังก์ชัน runOneTimeMigrationSwap ออกจาก Code.gs ได้เลยครับ)`,
-      SpreadsheetApp.getUi().ButtonSet.OK
-    );
-  } catch (err) {}
 }
