@@ -20,9 +20,10 @@ const CONFIG = {
 };
 
 function extractFormIdFromUrl_(url) {
-  if (!url) return '';
+  if (!url || typeof url !== 'string') return '';
+  if (url.indexOf('/forms/d/e/') !== -1) return '';
   const match = url.match(/\/forms\/d\/([a-zA-Z0-9_-]+)/) || url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-  return match ? match[1] : '';
+  return (match && match[1] !== 'e') ? match[1] : '';
 }
 
 function ensureSheetDimensions_(sheet, minRows = 35, minCols = 32) {
@@ -51,21 +52,28 @@ function getSpreadsheet_(customIdParam) {
 
 function getForm_(customSpreadsheetId) {
   let formId = CONFIG.FORM_ID;
-  if (!formId || formId.trim() === '') {
-    formId = extractFormIdFromUrl_(CONFIG.DEFAULT_FORM_URL);
-  }
   if (formId && formId.trim() !== '') {
     try { return FormApp.openById(formId.trim()); } catch (err) {}
   }
   try {
     const ss = getSpreadsheet_(customSpreadsheetId);
-    const formUrl = ss.getFormUrl();
+    const formUrl = ss.getFormUrl() || CONFIG.DEFAULT_FORM_URL;
     if (formUrl) {
       const extId = extractFormIdFromUrl_(formUrl);
       if (extId) {
         try { return FormApp.openById(extId); } catch (e) {}
       }
-      return FormApp.openByUrl(formUrl);
+      const form = FormApp.openByUrl(formUrl);
+      if (form) {
+        try {
+          const realId = form.getId();
+          if (realId && realId !== formId) {
+            try { PropertiesService.getScriptProperties().setProperty('FORM_ID', realId); } catch (e) {}
+            try { return FormApp.openById(realId); } catch (e) {}
+          }
+        } catch (e) {}
+        return form;
+      }
     }
   } catch (err) {}
   return null;
@@ -394,6 +402,27 @@ function buildFormDescription_(monthYear) {
   return `${office}\nแบบรายงานข้อมูลสถานการณ์การปลูกพืชเศรษฐกิจ 12 ชนิด ประจำเดือน ${monthYear}\nขอความอนุเคราะห์เจ้าหน้าที่ผู้รับผิดชอบระดับอำเภอ กรอกข้อมูลจำนวนครัวเรือนและพื้นที่เพาะปลูก (ไร่)\n(หมายเหตุ: หากพืชชนิดใดไม่มีการเพาะปลูกในพื้นที่ให้ใส่ 0 และพื้นที่เพาะปลูก (ไร่) สามารถกรอกทศนิยมได้สูงสุด 2 ตำแหน่ง)\n\nรอบการรับข้อมูล: วันที่ 5 เวลา 00:00 น. ถึงวันที่ 25 เวลา 23:59 น. ของทุกเดือน\nผู้ประสานงาน: ${formatContactInfo_()}`;
 }
 
+function setClosedFormState_(form, closedMessage) {
+  if (!form) return;
+  try {
+    form.setCustomClosedFormMessage(closedMessage);
+  } catch (err1) {
+    try {
+      form.setAcceptingResponses(true);
+      Utilities.sleep(500);
+      form.setCustomClosedFormMessage(closedMessage);
+    } catch (err2) {
+      logEvent_('WARN', 'setClosedFormState_', 'setCustomClosedFormMessage: ' + err2.message);
+    }
+  }
+  try {
+    Utilities.sleep(500);
+    form.setAcceptingResponses(false);
+  } catch (err3) {
+    logEvent_('WARN', 'setClosedFormState_', 'setAcceptingResponses: ' + err3.message);
+  }
+}
+
 function syncForm_(monthYear, remainingDistricts) {
   const form = getForm_();
   if (!form) return;
@@ -410,33 +439,13 @@ function syncForm_(monthYear, remainingDistricts) {
   try { form.setAllowResponseEdits(false); form.setShowLinkToRespondAgain(false); } catch (e) {}
 
   if (remainingDistricts && remainingDistricts.length === 0) {
-    try {
-      form.setAcceptingResponses(false);
-    } catch (e) {
-      logEvent_('WARN', 'syncForm_', 'setAcceptingResponses complete: ' + e.message);
-    }
-    try {
-      Utilities.sleep(500);
-      form.setCustomClosedFormMessage(buildClosedMessageCompletedAll_(monthYear));
-    } catch (e) {
-      logEvent_('WARN', 'syncForm_', 'setCustomClosedFormMessage complete: ' + e.message);
-    }
+    setClosedFormState_(form, buildClosedMessageCompletedAll_(monthYear));
     return;
   }
 
   if (!isOpen) {
-    try {
-      form.setAcceptingResponses(false);
-    } catch (e) {
-      logEvent_('WARN', 'syncForm_', 'setAcceptingResponses: ' + e.message);
-    }
-    try {
-      Utilities.sleep(500);
-      const closedMsg = day < 5 ? buildClosedMessageBeforeFifth_(monthYear) : buildClosedMessageAfterTwentyFifth_(monthYear);
-      form.setCustomClosedFormMessage(closedMsg);
-    } catch (e) {
-      logEvent_('WARN', 'syncForm_', 'setCustomClosedFormMessage: ' + e.message);
-    }
+    const closedMsg = day < 5 ? buildClosedMessageBeforeFifth_(monthYear) : buildClosedMessageAfterTwentyFifth_(monthYear);
+    setClosedFormState_(form, closedMsg);
     return;
   }
 
