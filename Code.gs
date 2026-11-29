@@ -60,7 +60,13 @@ function getForm_(customSpreadsheetId) {
   try {
     const ss = getSpreadsheet_(customSpreadsheetId);
     const formUrl = ss.getFormUrl();
-    if (formUrl) return FormApp.openByUrl(formUrl);
+    if (formUrl) {
+      const extId = extractFormIdFromUrl_(formUrl);
+      if (extId) {
+        try { return FormApp.openById(extId); } catch (e) {}
+      }
+      return FormApp.openByUrl(formUrl);
+    }
   } catch (err) {}
   return null;
 }
@@ -357,18 +363,30 @@ function buildConfirmationMessage_() {
   return `บันทึกข้อมูลเรียบร้อยแล้ว\n${office} ได้รับข้อมูลการรายงานของท่านเรียบร้อยแล้ว\nขอขอบคุณเจ้าหน้าที่ผู้รับผิดชอบระดับอำเภอทุกท่านที่ให้ความอนุเคราะห์ข้อมูล${dashLine}\n\nติดต่อสอบถามหรือประสานงานแก้ไขข้อมูล:\n${formatContactInfo_()}`;
 }
 
-function buildClosedMessage_(monthYear, isBeforeFifth) {
+function buildClosedMessageBeforeFifth_(monthYear) {
   const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
   const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
   const dashLine = dashUrl ? `\n\nDashboard ประจำเดือน: ${dashUrl}` : '';
-  let reason = '';
-  if (isBeforeFifth) {
-    reason = `แบบฟอร์มรายงานสถานการณ์พืชเศรษฐกิจประจำเดือน ${monthYear} จะเปิดให้บันทึกข้อมูลในวันที่ 5 ${monthYear} เวลา 00:00 น.`;
-  } else {
-    const nextMonthName = getNextMonthSheetName();
-    reason = `สิ้นสุดระยะเวลารับข้อมูลประจำเดือน ${monthYear} แล้ว\nระบบจะเปิดรับข้อมูลรอบถัดไป (ประจำเดือน ${nextMonthName}) ในวันที่ 5 ${nextMonthName} เวลา 00:00 น.`;
-  }
-  return `${office}\n${reason}\n\nติดต่อประสานงาน:\n${formatContactInfo_()}${dashLine}`;
+  return `${office}\nแบบฟอร์มรายงานสถานการณ์พืชเศรษฐกิจประจำเดือน ${monthYear} จะเปิดให้บันทึกข้อมูลในวันที่ 5 ${monthYear} เวลา 00:00 น.\n\nติดต่อประสานงาน:\n${formatContactInfo_()}${dashLine}`;
+}
+
+function buildClosedMessageCompletedAll_(monthYear) {
+  const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
+  const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
+  const dashLine = dashUrl ? `\n\nDashboard ประจำเดือน: ${dashUrl}` : '';
+  return `${office}\nรายงานประจำเดือน ${monthYear} ครบทั้ง ${CONFIG.TOTAL_DISTRICTS} อำเภอเรียบร้อยแล้ว ขอบคุณครับ\n\nติดต่อประสานงาน:\n${formatContactInfo_()}${dashLine}`;
+}
+
+function buildClosedMessageAfterTwentyFifth_(monthYear) {
+  const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
+  const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
+  const dashLine = dashUrl ? `\n\nDashboard ประจำเดือน: ${dashUrl}` : '';
+  const nextMonthName = getNextMonthSheetName();
+  return `${office}\nสิ้นสุดระยะเวลารับข้อมูลประจำเดือน ${monthYear} แล้ว\nระบบจะเปิดรับข้อมูลรอบถัดไป (ประจำเดือน ${nextMonthName}) ในวันที่ 5 ${nextMonthName} เวลา 00:00 น.\n\nติดต่อประสานงาน:\n${formatContactInfo_()}${dashLine}`;
+}
+
+function buildClosedMessage_(monthYear, isBeforeFifth) {
+  return isBeforeFifth ? buildClosedMessageBeforeFifth_(monthYear) : buildClosedMessageAfterTwentyFifth_(monthYear);
 }
 
 function buildFormDescription_(monthYear) {
@@ -388,9 +406,23 @@ function syncForm_(monthYear, remainingDistricts) {
     form.setTitle(`${cleanTitle} (${monthYear})`);
   } catch (e) {}
   try { form.setDescription(buildFormDescription_(monthYear)); } catch (e) {}
-  try { updateFormDistrictChoices(form, remainingDistricts); } catch (e) {}
   try { form.setConfirmationMessage(buildConfirmationMessage_()); } catch (e) {}
   try { form.setAllowResponseEdits(false); form.setShowLinkToRespondAgain(false); } catch (e) {}
+
+  if (remainingDistricts && remainingDistricts.length === 0) {
+    try {
+      form.setAcceptingResponses(false);
+    } catch (e) {
+      logEvent_('WARN', 'syncForm_', 'setAcceptingResponses complete: ' + e.message);
+    }
+    try {
+      Utilities.sleep(500);
+      form.setCustomClosedFormMessage(buildClosedMessageCompletedAll_(monthYear));
+    } catch (e) {
+      logEvent_('WARN', 'syncForm_', 'setCustomClosedFormMessage complete: ' + e.message);
+    }
+    return;
+  }
 
   if (!isOpen) {
     try {
@@ -400,31 +432,15 @@ function syncForm_(monthYear, remainingDistricts) {
     }
     try {
       Utilities.sleep(500);
-      form.setCustomClosedFormMessage(buildClosedMessage_(monthYear, day < 5));
+      const closedMsg = day < 5 ? buildClosedMessageBeforeFifth_(monthYear) : buildClosedMessageAfterTwentyFifth_(monthYear);
+      form.setCustomClosedFormMessage(closedMsg);
     } catch (e) {
       logEvent_('WARN', 'syncForm_', 'setCustomClosedFormMessage: ' + e.message);
     }
     return;
   }
 
-  if (remainingDistricts.length === 0) {
-    try {
-      form.setAcceptingResponses(false);
-    } catch (e) {
-      logEvent_('WARN', 'syncForm_', 'setAcceptingResponses complete: ' + e.message);
-    }
-    try {
-      Utilities.sleep(500);
-      const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
-      const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
-      const completeMsg = `${office}\nรายงานประจำเดือน ${monthYear} ครบทั้ง ${CONFIG.TOTAL_DISTRICTS} อำเภอเรียบร้อยแล้ว ขอบคุณครับ\n\nติดต่อประสานงาน:\n${formatContactInfo_()}\n\nDashboard ประจำเดือน: ${dashUrl}`;
-      form.setCustomClosedFormMessage(completeMsg);
-    } catch (e) {
-      logEvent_('WARN', 'syncForm_', 'setCustomClosedFormMessage complete: ' + e.message);
-    }
-    return;
-  }
-
+  try { updateFormDistrictChoices(form, remainingDistricts); } catch (e) {}
   try { form.setAcceptingResponses(true); } catch (e) {}
 }
 function updateFormDistrictChoices(form, districtList) {
