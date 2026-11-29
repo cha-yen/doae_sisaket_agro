@@ -395,19 +395,33 @@ function syncForm_(monthYear, remainingDistricts) {
   if (!isOpen) {
     try {
       form.setAcceptingResponses(false);
+    } catch (e) {
+      logEvent_('WARN', 'syncForm_', 'setAcceptingResponses: ' + e.message);
+    }
+    try {
+      Utilities.sleep(500);
       form.setCustomClosedFormMessage(buildClosedMessage_(monthYear, day < 5));
-    } catch (e) {}
+    } catch (e) {
+      logEvent_('WARN', 'syncForm_', 'setCustomClosedFormMessage: ' + e.message);
+    }
     return;
   }
 
   if (remainingDistricts.length === 0) {
     try {
       form.setAcceptingResponses(false);
+    } catch (e) {
+      logEvent_('WARN', 'syncForm_', 'setAcceptingResponses complete: ' + e.message);
+    }
+    try {
+      Utilities.sleep(500);
       const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
       const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
       const completeMsg = `${office}\nรายงานประจำเดือน ${monthYear} ครบทั้ง ${CONFIG.TOTAL_DISTRICTS} อำเภอเรียบร้อยแล้ว ขอบคุณครับ\n\nติดต่อประสานงาน:\n${formatContactInfo_()}\n\nDashboard ประจำเดือน: ${dashUrl}`;
       form.setCustomClosedFormMessage(completeMsg);
-    } catch (e) {}
+    } catch (e) {
+      logEvent_('WARN', 'syncForm_', 'setCustomClosedFormMessage complete: ' + e.message);
+    }
     return;
   }
 
