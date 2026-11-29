@@ -37,7 +37,7 @@ const codeGs = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf-8');
 assert(codeGs.includes('function isSubmissionCycleOpen_'), 'Code.gs must define isSubmissionCycleOpen_');
 assert(codeGs.includes('day >= 5 && day <= 25'), 'isSubmissionCycleOpen_ must enforce day >= 5 && day <= 25');
 assert(codeGs.includes('form.setAcceptingResponses(false)'), 'syncForm_ must set form.setAcceptingResponses(false) when outside cycle');
-assert(codeGs.includes('แบบฟอร์มรายงานสถานการณ์พืชเศรษฐกิจประจำเดือน'), 'syncForm_ must set custom message for pre-cycle');
+assert(codeGs.includes('แบบรายงานข้อมูลสถานการณ์การปลูกพืชเศรษฐกิจ 12 ชนิด ประจำเดือน'), 'syncForm_ must set custom message for pre-cycle');
 assert(codeGs.includes('สิ้นสุดระยะเวลารับข้อมูลประจำเดือน'), 'syncForm_ must set custom message for post-cycle');
 assert(codeGs.includes('formatContactInfo_'), 'Code.gs must define formatContactInfo_');
 assert(codeGs.includes('(${unit}) โทร. ${phone}'), 'formatContactInfo_ must wrap unit in parentheses and link phone directly');
