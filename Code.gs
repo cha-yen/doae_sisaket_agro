@@ -364,33 +364,50 @@ function formatContactInfo_() {
   return `${officer} (${unit}) โทร. ${phone}`;
 }
 
-function buildConfirmationMessage_() {
-  const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
+function formatDashboardUrl_() {
   const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
-  const dashLine = dashUrl ? `\n\nDashboard ประจำเดือน: ${dashUrl}` : '';
-  return `บันทึกข้อมูลเรียบร้อยแล้ว\n${office} ได้รับข้อมูลการรายงานของท่านเรียบร้อยแล้ว\nขอขอบคุณเจ้าหน้าที่ผู้รับผิดชอบระดับอำเภอทุกท่านที่ให้ความอนุเคราะห์ข้อมูล${dashLine}\n\nติดต่อสอบถามหรือประสานงานแก้ไขข้อมูล:\n${formatContactInfo_()}`;
+  return dashUrl ? `ตรวจสอบและอัปเดตข้อมูลผ่าน Dashboard: ${dashUrl}` : '';
+}
+
+function buildConfirmationMessage_(monthYear) {
+  const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
+  const curMonth = monthYear || getCurrentMonthSheetName();
+  const reportTitle = `แบบรายงานข้อมูลสถานการณ์การปลูกพืชเศรษฐกิจ 12 ชนิด ประจำเดือน ${curMonth}`;
+  const statusMsg = 'บันทึกข้อมูลเรียบร้อยแล้ว ขอขอบคุณเจ้าหน้าที่ผู้รับผิดชอบระดับอำเภอทุกท่านที่ให้ความอนุเคราะห์ข้อมูล';
+  const dashLine = formatDashboardUrl_();
+  const contactLine = `ผู้ประสานงาน: ${formatContactInfo_()}`;
+  return `${office}\n${reportTitle}\n\n${statusMsg}\n\n${dashLine}\n\n${contactLine}`;
 }
 
 function buildClosedMessageBeforeFifth_(monthYear) {
   const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
-  const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
-  const dashLine = dashUrl ? `\n\nDashboard ประจำเดือน: ${dashUrl}` : '';
-  return `${office}\nแบบฟอร์มรายงานสถานการณ์พืชเศรษฐกิจประจำเดือน ${monthYear} จะเปิดให้บันทึกข้อมูลในวันที่ 5 ${monthYear} เวลา 00:00 น.\n\nติดต่อประสานงาน:\n${formatContactInfo_()}${dashLine}`;
+  const reportTitle = `แบบรายงานข้อมูลสถานการณ์การปลูกพืชเศรษฐกิจ 12 ชนิด ประจำเดือน ${monthYear}`;
+  const statusMsg = `ระบบจะเปิดรับข้อมูลในวันที่ 5 ${monthYear} เวลา 00:00 น.`;
+  const dashLine = formatDashboardUrl_();
+  const contactLine = `ผู้ประสานงาน: ${formatContactInfo_()}`;
+  return `${office}\n${reportTitle}\n\n${statusMsg}\n\n${dashLine}\n\n${contactLine}`;
 }
 
 function buildClosedMessageCompletedAll_(monthYear) {
   const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
-  const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
-  const dashLine = dashUrl ? `\n\nDashboard ประจำเดือน: ${dashUrl}` : '';
-  return `${office}\nรายงานประจำเดือน ${monthYear} ครบทั้ง ${CONFIG.TOTAL_DISTRICTS} อำเภอเรียบร้อยแล้ว ขอบคุณครับ\n\nติดต่อประสานงาน:\n${formatContactInfo_()}${dashLine}`;
+  const reportTitle = `แบบรายงานข้อมูลสถานการณ์การปลูกพืชเศรษฐกิจ 12 ชนิด ประจำเดือน ${monthYear}`;
+  const nextMonthName = getNextMonthSheetName();
+  const statusMsg = `ขณะนี้เจ้าหน้าที่ผู้รับผิดชอบระดับอำเภอ ได้รายงานข้อมูลครบถ้วนทั้ง ${CONFIG.TOTAL_DISTRICTS} อำเภอเรียบร้อยแล้ว ขอขอบคุณทุกท่านครับ`;
+  const nextMsg = `ระบบจะเปิดรับข้อมูลรอบถัดไป (ประจำเดือน ${nextMonthName}) ในวันที่ 5 ${nextMonthName} เวลา 00:00 น.`;
+  const dashLine = formatDashboardUrl_();
+  const contactLine = `ผู้ประสานงาน: ${formatContactInfo_()}`;
+  return `${office}\n${reportTitle}\n\n${statusMsg}\n\n${nextMsg}\n\n${dashLine}\n\n${contactLine}`;
 }
 
 function buildClosedMessageAfterTwentyFifth_(monthYear) {
   const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
-  const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
-  const dashLine = dashUrl ? `\n\nDashboard ประจำเดือน: ${dashUrl}` : '';
+  const reportTitle = `แบบรายงานข้อมูลสถานการณ์การปลูกพืชเศรษฐกิจ 12 ชนิด ประจำเดือน ${monthYear}`;
   const nextMonthName = getNextMonthSheetName();
-  return `${office}\nสิ้นสุดระยะเวลารับข้อมูลประจำเดือน ${monthYear} แล้ว\nระบบจะเปิดรับข้อมูลรอบถัดไป (ประจำเดือน ${nextMonthName}) ในวันที่ 5 ${nextMonthName} เวลา 00:00 น.\n\nติดต่อประสานงาน:\n${formatContactInfo_()}${dashLine}`;
+  const statusMsg = `สิ้นสุดระยะเวลารับข้อมูลประจำเดือน ${monthYear} แล้ว`;
+  const nextMsg = `ระบบจะเปิดรับข้อมูลรอบถัดไป (ประจำเดือน ${nextMonthName}) ในวันที่ 5 ${nextMonthName} เวลา 00:00 น.`;
+  const dashLine = formatDashboardUrl_();
+  const contactLine = `ผู้ประสานงาน: ${formatContactInfo_()}`;
+  return `${office}\n${reportTitle}\n\n${statusMsg}\n\n${nextMsg}\n\n${dashLine}\n\n${contactLine}`;
 }
 
 function buildClosedMessage_(monthYear, isBeforeFifth) {
@@ -435,7 +452,7 @@ function syncForm_(monthYear, remainingDistricts) {
     form.setTitle(`${cleanTitle} (${monthYear})`);
   } catch (e) {}
   try { form.setDescription(buildFormDescription_(monthYear)); } catch (e) {}
-  try { form.setConfirmationMessage(buildConfirmationMessage_()); } catch (e) {}
+  try { form.setConfirmationMessage(buildConfirmationMessage_(monthYear)); } catch (e) {}
   try { form.setAllowResponseEdits(false); form.setShowLinkToRespondAgain(false); } catch (e) {}
 
   if (remainingDistricts && remainingDistricts.length === 0) {
