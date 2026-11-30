@@ -18,6 +18,15 @@ export default function ScreenLoaderOverlay({
     return () => clearInterval(timer);
   }, [show]);
 
+  useEffect(() => {
+    if (!show) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [show]);
+
   if (!show) return null;
 
   const cleanMessage = (message || '').replace(/\.{1,3}$/, '').trim();
@@ -26,7 +35,7 @@ export default function ScreenLoaderOverlay({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-950/85 backdrop-blur-md transition-all duration-300 animate-fadeIn select-none p-4"
+      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-950/85 backdrop-blur-2xl transition-opacity duration-300 select-none p-4"
     >
       <div className="flex flex-col items-center justify-center max-w-md mx-auto text-center">
         <div className="relative mb-5 flex items-center justify-center">
