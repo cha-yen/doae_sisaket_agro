@@ -106,4 +106,16 @@ assert(!manualModalMatch[0].includes('text-[11px]'), 'Manual modal must not cont
 assert(manualModalMatch[0].includes('sm:text-[14px]') || manualModalMatch[0].includes('sm:text-[14.5px]'), 'Modal must have comfortable 14px text scale');
 console.log('✅ Test 5 Passed: Single Noto Sans Thai font system, trimmed note, enlarged modal width, and comfortable typography scale verified');
 
+// Test 6: Translucent Uniform Loader Overlay without Bleed-Through Seams (v2.10.0)
+const overlayPath = path.join(__dirname, '..', 'src', 'ScreenLoaderOverlay.jsx');
+assert(fs.existsSync(overlayPath), 'ScreenLoaderOverlay.jsx must exist');
+const overlayContent = fs.readFileSync(overlayPath, 'utf8');
+assert(overlayContent.includes('backdrop-blur-2xl'), 'ScreenLoaderOverlay must use heavy blur to diffuse background');
+assert(overlayContent.includes('bg-slate-950/85'), 'ScreenLoaderOverlay must maintain slightly translucent backdrop');
+assert(overlayContent.includes('document.body.style.overflow'), 'ScreenLoaderOverlay must lock body scroll during loading');
+
+const currentAppJsx = fs.readFileSync(appJsxPath, 'utf8');
+assert(currentAppJsx.includes("(loading || screenLoading) ? 'opacity-0 pointer-events-none' : 'opacity-100'"), 'App.jsx must fade out underlying cards during loader to eliminate card seam bleed-through');
+console.log('✅ Test 6 Passed: Translucent uniform loader overlay and clean background verified');
+
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');

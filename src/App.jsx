@@ -533,7 +533,8 @@ export default function App() {
         type={screenLoadingType}
         message={screenLoadingMsg}
       />
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-[#F4F6FA]/85 no-print">
+      <div className={`transition-opacity duration-300 ${(loading || screenLoading) ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+        <header className="sticky top-0 z-30 backdrop-blur-md bg-[#F4F6FA]/85 no-print">
         <div className="max-w-[1560px] mx-auto px-4 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <img
@@ -966,6 +967,7 @@ export default function App() {
           onToast={showToast}
         />
       </main>
+      </div>
       {modalType && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 no-print">
           <div className="max-w-xl w-full rounded-3xl p-6 sm:p-7 bg-white shadow-2xl transition-all" onClick={e => e.stopPropagation()}>
