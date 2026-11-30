@@ -998,9 +998,9 @@ export default function App() {
                     <span>รอบเวลาเปิด-ปิดรับข้อมูลประจำเดือน</span>
                   </div>
                   <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
-                    <li>• <strong>เปิดรับข้อมูล:</strong> ทุกวันที่ 5 เวลา 00:00 น. ของทุกเดือน</li>
-                    <li>• <strong>ปิดรับข้อมูล (ตัดยอด):</strong> ทุกวันที่ 25 เวลา 23:59 น. ของทุกเดือน</li>
-                    <li>• <strong>ช่วงพักระบบและสรุปผล:</strong> วันที่ 26 จนถึงสิ้นเดือน และวันที่ 1–4 ของเดือนถัดไป (เพื่อให้ระบบประมวลผลสรุปยอด)</li>
+                    <li><strong>เปิดรับข้อมูล:</strong> ทุกวันที่ 5 เวลา 00:00 น. ของทุกเดือน</li>
+                    <li><strong>ปิดรับข้อมูล (ตัดยอด):</strong> ทุกวันที่ 25 เวลา 23:59 น. ของทุกเดือน</li>
+                    <li><strong>ช่วงพักระบบและสรุปผล:</strong> วันที่ 26 จนถึงสิ้นเดือน และวันที่ 1–4 ของเดือนถัดไป (เพื่อให้ระบบประมวลผลสรุปยอด)</li>
                   </ul>
                 </div>
                 <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/50 border border-emerald-100/80 space-y-2.5 text-xs sm:text-[14px] leading-relaxed">
@@ -1008,11 +1008,11 @@ export default function App() {
                     <ClipboardList className="w-5 h-5 text-emerald-600 shrink-0" />
                     <span>แนวปฏิบัติและระเบียบการบันทึกข้อมูล:</span>
                   </div>
-                  <p className="text-slate-700">1. <strong>พืชที่ไม่ได้ปลูก:</strong> สามารถเว้นว่างไว้ได้ ระบบจะเติมเลข 0 ให้อัตโนมัติเมื่อกดบันทึกข้อมูล (หรือจะกรอกเลข 0 ก็ได้เช่นกัน)</p>
-                  <p className="text-slate-700">2. <strong>ทศนิยม:</strong> ช่องพื้นที่ปลูก (ไร่) รองรับทศนิยมได้สูงสุด 2 ตำแหน่ง</p>
-                  <p className="text-slate-700">3. <strong>สิทธิ์เจ้าหน้าที่จังหวัด:</strong> ในช่วงปิดระบบสรุปผล เจ้าหน้าที่ระดับจังหวัดยังสามารถปรับปรุงแก้ไขฐานข้อมูลได้ตลอดเวลา</p>
+                  <p className="text-slate-700"><strong>พืชที่ไม่ได้ปลูก:</strong> สามารถเว้นว่างไว้ได้ ระบบจะเติมเลข 0 ให้อัตโนมัติเมื่อกดบันทึกข้อมูล (หรือจะกรอกเลข 0 ก็ได้เช่นกัน)</p>
+                  <p className="text-slate-700"><strong>ทศนิยม:</strong> ช่องพื้นที่ปลูก (ไร่) รองรับทศนิยมได้สูงสุด 2 ตำแหน่ง</p>
+                  <p className="text-slate-700"><strong>สิทธิ์เจ้าหน้าที่จังหวัด:</strong> ในช่วงปิดระบบสรุปผล เจ้าหน้าที่ระดับจังหวัดยังสามารถปรับปรุงแก้ไขฐานข้อมูลได้ตลอดเวลา</p>
                 </div>
-                <p className="pt-3 border-t border-slate-100 text-xs sm:text-[12.5px] text-slate-400 font-medium">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
+                <p className="pt-2 text-xs sm:text-[12.5px] text-slate-400 font-medium">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
               </div>
             ) : modalType === 'about' ? (
               <div className="space-y-4 text-slate-600">
@@ -1023,13 +1023,13 @@ export default function App() {
                       <span>ข้อมูลระบบและวัตถุประสงค์</span>
                     </div>
                     <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60">
-                      v2.11.0
+                      v2.12.0
                     </span>
                   </div>
                   <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
-                    <li>• <strong>ชื่อระบบ:</strong> ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด จังหวัดศรีสะเกษ</li>
-                    <li>• <strong>วัตถุประสงค์:</strong> เพื่อติดตาม รวบรวม และประมวลผลข้อมูลทะเบียนเกษตรกรและพื้นที่เพาะปลูกประจำเดือนจากทั้ง 22 อำเภอ สนับสนุนการวางแผนยุทธศาสตร์และการตัดสินใจเชิงนโยบาย</li>
-                    <li>• <strong>รอบข้อมูล:</strong> ประจำเดือนพฤศจิกายน 2569 (ตัดยอดทุกวันที่ 25 ของเดือน)</li>
+                    <li><strong>ชื่อระบบ:</strong> ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด จังหวัดศรีสะเกษ</li>
+                    <li><strong>วัตถุประสงค์:</strong> เพื่อติดตาม รวบรวม และประมวลผลข้อมูลทะเบียนเกษตรกรและพื้นที่เพาะปลูกประจำเดือนจากทั้ง 22 อำเภอ สนับสนุนการวางแผนยุทธศาสตร์และการตัดสินใจเชิงนโยบาย</li>
+                    <li><strong>รอบข้อมูล:</strong> ประจำเดือนพฤศจิกายน 2569 (ตัดยอดทุกวันที่ 25 ของเดือน)</li>
                   </ul>
                 </div>
                 <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/50 border border-emerald-100/80 space-y-2 text-xs sm:text-[14px] leading-relaxed">
@@ -1038,14 +1038,14 @@ export default function App() {
                     <span>ขอบเขตพืชเศรษฐกิจ 12 ชนิด (5 กลุ่มสินค้า):</span>
                   </div>
                   <ul className="space-y-1.5 text-slate-700">
-                    <li>• <strong>สินค้าข้าว:</strong> ข้าวขาวดอกมะลิ 105</li>
-                    <li>• <strong>พืชผัก:</strong> หอมแดง, กระเทียม, พริก</li>
-                    <li>• <strong>พืชไร่:</strong> ข้าวโพดเลี้ยงสัตว์, มันสำปะหลังโรงงาน, อ้อยโรงงาน</li>
-                    <li>• <strong>ไม้ผล:</strong> ทุเรียน, ส้มโอ</li>
-                    <li>• <strong>ไม้ยืนต้น:</strong> มะพร้าว, ยางพารา, ปาล์มน้ำมัน</li>
+                    <li><strong>สินค้าข้าว:</strong> ข้าวขาวดอกมะลิ 105</li>
+                    <li><strong>พืชผัก:</strong> หอมแดง, กระเทียม, พริก</li>
+                    <li><strong>พืชไร่:</strong> ข้าวโพดเลี้ยงสัตว์, มันสำปะหลังโรงงาน, อ้อยโรงงาน</li>
+                    <li><strong>ไม้ผล:</strong> ทุเรียน, ส้มโอ</li>
+                    <li><strong>ไม้ยืนต้น:</strong> มะพร้าว, ยางพารา, ปาล์มน้ำมัน</li>
                   </ul>
                 </div>
-                <p className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs sm:text-[12.5px] text-slate-400 font-medium">
+                <p className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs sm:text-[12.5px] text-slate-400 font-medium">
                   <span>กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</span>
                   <span>© 2569 กรมส่งเสริมการเกษตร</span>
                 </p>
