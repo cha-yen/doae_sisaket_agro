@@ -3,7 +3,7 @@ import * as XLSX from 'xlsx';
 import {
   Calendar, MapPin, RefreshCw, Printer, ExternalLink, PhoneCall,
   CheckCircle2, Clock, Sprout, Users, Compass, MoreVertical,
-  X, FileSpreadsheet, Info, ChevronDown, BookOpen
+  X, FileSpreadsheet, Info, ChevronDown, BookOpen, ClipboardList
 } from 'lucide-react';
 import ChartsSection, { CROP_META } from './ChartsSection.jsx';
 import DataTableSection from './DataTableSection.jsx';
@@ -1000,13 +1000,16 @@ export default function App() {
                     <li>• <strong>ช่วงพักระบบและสรุปผล:</strong> วันที่ 26 จนถึงสิ้นเดือน และวันที่ 1–4 ของเดือนถัดไป (เพื่อให้ระบบประมวลผลสรุปยอดเสนอผู้บริหาร)</li>
                   </ul>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-[11.5px]">
-                  <div className="font-bold text-slate-800">แนวปฏิบัติและระเบียบการบันทึกข้อมูล:</div>
-                  <p>1. <strong>พืชที่ไม่ได้ปลูก:</strong> ให้อำเภอกรอกเลข <code>0</code> เพื่อยืนยันว่าไม่มีการปลูกจริง ระบบจะนับเป็นส่งข้อมูลครบถ้วนสมบูรณ์ (12/12 พืช)</p>
-                  <p>2. <strong>ทศนิยม:</strong> ช่องพื้นที่ปลูก (ไร่) รองรับทศนิยมได้สูงสุด 2 ตำแหน่ง</p>
-                  <p>3. <strong>สิทธิ์เจ้าหน้าที่จังหวัด:</strong> ในช่วงปิดระบบสรุปผล เจ้าหน้าที่ระดับจังหวัดยังสามารถปรับปรุงแก้ไขฐานข้อมูลผ่าน Google Sheets ได้ตลอดเวลา</p>
+                <div className="p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-100/80 space-y-2 text-[11.5px]">
+                  <div className="font-bold text-emerald-950 text-xs flex items-center gap-2 mb-1">
+                    <ClipboardList className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>แนวปฏิบัติและระเบียบการบันทึกข้อมูล:</span>
+                  </div>
+                  <p className="text-slate-700">1. <strong>พืชที่ไม่ได้ปลูก:</strong> สามารถเว้นว่างไว้ได้ ระบบจะเติมเลข <code>0</code> ให้อัตโนมัติเมื่อกดบันทึกข้อมูล (หรือจะกรอกเลข 0 ก็ได้เช่นกัน)</p>
+                  <p className="text-slate-700">2. <strong>ทศนิยม:</strong> ช่องพื้นที่ปลูก (ไร่) รองรับทศนิยมได้สูงสุด 2 ตำแหน่ง</p>
+                  <p className="text-slate-700">3. <strong>สิทธิ์เจ้าหน้าที่จังหวัด:</strong> ในช่วงปิดระบบสรุปผล เจ้าหน้าที่ระดับจังหวัดยังสามารถปรับปรุงแก้ไขฐานข้อมูลได้ตลอดเวลา</p>
                 </div>
-                <p className="pt-2 border-t border-slate-100 text-[11px] text-slate-400">กลุ่มส่งเสริมและพัฒนาการผลิต สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
+                <p className="pt-2 border-t border-slate-100 text-[11px] text-slate-400">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
               </div>
             ) : modalType === 'about' ? (
               <div className="space-y-2.5 text-xs leading-relaxed text-slate-600">
