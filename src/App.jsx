@@ -3,7 +3,7 @@ import * as XLSX from 'xlsx';
 import {
   Calendar, MapPin, RefreshCw, Printer, ExternalLink, PhoneCall,
   CheckCircle2, Clock, Sprout, Users, Compass, MoreVertical,
-  X, FileSpreadsheet, Info, ChevronDown, FileText
+  X, FileSpreadsheet, Info, ChevronDown, BookOpen
 } from 'lucide-react';
 import ChartsSection, { CROP_META } from './ChartsSection.jsx';
 import DataTableSection from './DataTableSection.jsx';
@@ -656,17 +656,6 @@ export default function App() {
               </Tooltip>
             )}
 
-            <Tooltip content="ดูรายละเอียดแหล่งข้อมูลอ้างอิง" position="bottom">
-              <button
-                type="button"
-                onClick={() => setIsCompareModalOpen(true)}
-                className="flex items-center gap-2 px-3.5 py-2.5 rounded-full text-xs font-bold border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-800 hover:text-emerald-950 transition cursor-pointer shadow-2xs active:scale-95 shrink-0"
-              >
-                <FileText className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span className="hidden md:inline">แหล่งข้อมูลอ้างอิง</span>
-              </button>
-            </Tooltip>
-
             <div className="relative">
               <Tooltip content="ตัวเลือกเพิ่มเติม" position="bottom-end">
                 <button
@@ -724,7 +713,7 @@ export default function App() {
                     onClick={() => { setOpenDropdown(null); setIsCompareModalOpen(true); }}
                     className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer text-emerald-800 font-semibold"
                   >
-                    <FileText className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <BookOpen className="w-4 h-4 text-teal-600 shrink-0" />
                     <span>แหล่งข้อมูลอ้างอิง</span>
                   </button>
                   <div className="my-1 border-t border-slate-100" />
