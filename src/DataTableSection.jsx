@@ -1,6 +1,6 @@
 import React, { useState, useMemo, memo, useRef, useEffect, useLayoutEffect } from 'react';
 import * as XLSX from 'xlsx';
-import { Table, Search, FileSpreadsheet, Clock, ChevronDown, ArrowUpDown, Info, ExternalLink, Calendar } from 'lucide-react';
+import { Table, Search, FileSpreadsheet, Clock, ChevronDown, ArrowUpDown, Info, ExternalLink, Calendar, X } from 'lucide-react';
 import { CROP_META } from './ChartsSection.jsx';
 import Tooltip from './Tooltip.jsx';
 
@@ -195,7 +195,7 @@ const DataTableSection = memo(function DataTableSection({
     if (onToast) onToast('ส่งออกไฟล์ Excel สำเร็จเรียบร้อย');
   };
 
-  const cardCls = darkMode ? 'exec-card-dark text-slate-100' : 'exec-card-light text-slate-800 bg-white';
+  const cardCls = darkMode ? 'exec-card-dark text-slate-100 card-lift' : 'exec-card-light text-slate-800 bg-white card-lift border border-slate-200/60';
   const borderCls = darkMode ? 'border-slate-700' : 'border-slate-200';
 
   const currentGroupMeta = GROUP_OPTIONS.find(g => g.value === activeGroup) || GROUP_OPTIONS[0];
@@ -238,12 +238,22 @@ const DataTableSection = memo(function DataTableSection({
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="ค้นหาชื่ออำเภอ..."
-              className={`w-full pl-10 pr-4 py-2 rounded-full text-xs font-medium border outline-none transition ${
+              className={`w-full pl-10 pr-9 py-2 rounded-full text-xs font-medium border outline-none transition ${
                 darkMode
                   ? 'bg-slate-800 border-slate-700 focus:border-emerald-500 text-white shadow-xs'
                   : 'bg-slate-50/90 hover:bg-slate-50 border-slate-300/80 focus:border-emerald-500 focus:bg-white text-slate-800 shadow-xs'
               }`}
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition p-0.5 rounded-full cursor-pointer"
+                aria-label="ล้างการค้นหา"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">

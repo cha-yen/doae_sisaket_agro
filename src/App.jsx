@@ -10,6 +10,8 @@ import DataTableSection from './DataTableSection.jsx';
 import SourceAttributionModal from './SourceAttributionModal.jsx';
 import DistrictUpdateModal, { getNowThaiDateTimeString, getCurrentThaiMonthString } from './DistrictUpdateModal.jsx';
 import Tooltip from './Tooltip.jsx';
+import ScreenLoaderOverlay from './ScreenLoaderOverlay.jsx';
+import { useAnimatedCounter } from './useAnimatedCounter.js';
 
 const DEFAULT_FORM_URL = (typeof import.meta !== 'undefined' && (import.meta.env?.VITE_DEFAULT_FORM_URL || import.meta.env?.DEFAULT_FORM_URL)) || '';
 const DISTRICT_NAMES = [
@@ -135,6 +137,8 @@ function normalizeDataset(raw) {
 export default function App() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [screenLoading, setScreenLoading] = useState(false);
+  const [screenLoadingMsg, setScreenLoadingMsg] = useState('กำลังโหลดข้อมูลพืชเศรษฐกิจจังหวัดศรีสะเกษ...');
   const [openDropdown, setOpenDropdown] = useState(null);
   const [modalType, setModalType] = useState(null);
   const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
@@ -252,14 +256,24 @@ export default function App() {
     setOpenDropdown(null);
     if (cooldown > 0) return;
     setCooldown(8);
+    setScreenLoadingMsg(`กำลังซิงก์ข้อมูลล่าสุดประจำเดือน ${selectedMonth || ''}...`);
+    setScreenLoading(true);
     fetchData(selectedMonth, true);
-    showToast('ซิงก์ข้อมูลล่าสุดจาก Google Sheets เรียบร้อย');
+    setTimeout(() => {
+      setScreenLoading(false);
+      showToast('ซิงก์ข้อมูลล่าสุดจาก Google Sheets เรียบร้อย');
+    }, 650);
   };
   const handleMonthChange = m => {
     setOpenDropdown(null);
     if (m === selectedMonth) return;
+    setScreenLoadingMsg(`กำลังเปลี่ยนข้อมูลประจำเดือน ${m}...`);
+    setScreenLoading(true);
     setSelectedMonth(m);
     fetchData(m, false);
+    setTimeout(() => {
+      setScreenLoading(false);
+    }, 650);
   };
   const handleExportExcel = () => {
     setOpenDropdown(null);
@@ -469,14 +483,19 @@ export default function App() {
   const pillCls = 'bg-white text-slate-700 shadow-[0_8px_25px_-6px_rgba(15,23,42,0.06)]';
   const ringCirc = 2 * Math.PI * 18;
   const ringOffset = ringCirc - (kpi.pct / 100) * ringCirc;
+
+  const animatedReported = useAnimatedCounter(kpi.reported, 650, 0);
+  const animatedArea = useAnimatedCounter(kpi.area, 650, 2);
+  const animatedHH = useAnimatedCounter(kpi.hh, 650, 0);
+  const animatedCrops = useAnimatedCounter(kpi.activeCrops, 650, 0);
+
   return (
     <div className="min-h-screen pb-16 bg-[#F4F6FA] text-slate-800">
-      {loading && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/40 backdrop-blur-sm text-white">
-          <div className="w-11 h-11 rounded-full border-4 border-emerald-400/30 border-t-emerald-400 animate-spin mb-3" />
-          <div className="font-semibold text-sm">กำลังโหลดข้อมูลพืชเศรษฐกิจจังหวัดศรีสะเกษ...</div>
-        </div>
-      )}
+      <ScreenLoaderOverlay
+        show={loading || screenLoading}
+        message={screenLoadingMsg}
+        subMessage="สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร"
+      />
       <header className="sticky top-0 z-30 backdrop-blur-md bg-[#F4F6FA]/85 no-print">
         <div className="max-w-[1560px] mx-auto px-4 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
@@ -701,7 +720,7 @@ export default function App() {
       </header>
       <main className="max-w-[1560px] mx-auto px-4 lg:px-8 mt-2 space-y-6 tabular-nums">
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-          <div className={`relative overflow-hidden rounded-3xl p-6 ${cardCls}`}>
+          <div className={`relative overflow-hidden rounded-3xl p-6 ${cardCls} card-lift border border-slate-200/60`}>
             <div
               className="pointer-events-none absolute -top-6 -right-6 w-36 h-36"
               style={{ background: 'radial-gradient(circle at top right, rgba(14, 165, 233, 0.24) 0%, rgba(14, 165, 233, 0.06) 45%, transparent 72%)' }}
@@ -712,13 +731,13 @@ export default function App() {
             </div>
             <div className="relative flex items-baseline gap-2 mt-4">
               <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900">
-                {kpi.reported}/{kpi.totalDist}
+                {animatedReported}/{kpi.totalDist}
               </span>
               <span className="text-sm font-semibold text-slate-400">อำเภอ</span>
             </div>
           </div>
 
-          <div className={`relative overflow-hidden rounded-3xl p-6 ${cardCls}`}>
+          <div className={`relative overflow-hidden rounded-3xl p-6 ${cardCls} card-lift border border-slate-200/60`}>
             <div
               className="pointer-events-none absolute -top-6 -right-6 w-36 h-36"
               style={{ background: 'radial-gradient(circle at top right, rgba(16, 185, 129, 0.25) 0%, rgba(16, 185, 129, 0.06) 45%, transparent 72%)' }}
@@ -729,13 +748,13 @@ export default function App() {
             </div>
             <div className="relative flex items-baseline gap-2 mt-4">
               <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900 whitespace-nowrap">
-                {kpi.area.toLocaleString('th-TH', { maximumFractionDigits: 2 })}
+                {animatedArea.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
               <span className="text-sm font-semibold text-slate-400">ไร่</span>
             </div>
           </div>
 
-          <div className={`relative overflow-hidden rounded-3xl p-6 ${cardCls}`}>
+          <div className={`relative overflow-hidden rounded-3xl p-6 ${cardCls} card-lift border border-slate-200/60`}>
             <div
               className="pointer-events-none absolute -top-6 -right-6 w-36 h-36"
               style={{ background: 'radial-gradient(circle at top right, rgba(245, 158, 11, 0.25) 0%, rgba(245, 158, 11, 0.06) 45%, transparent 72%)' }}
@@ -746,14 +765,14 @@ export default function App() {
             </div>
             <div className="relative flex items-baseline gap-2 mt-4">
               <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900 whitespace-nowrap">
-                {Math.round(kpi.hh).toLocaleString('th-TH')}
+                {Math.round(animatedHH).toLocaleString('th-TH')}
               </span>
               <span className="text-sm font-semibold text-slate-400">ครัวเรือน</span>
             </div>
           </div>
 
           <Tooltip content={cycleInfo.scheduleTip} position="bottom" className="w-full h-full block">
-            <div className={`relative overflow-hidden rounded-3xl p-6 h-full ${cardCls}`}>
+            <div className={`relative overflow-hidden rounded-3xl p-6 h-full ${cardCls} card-lift border border-slate-200/60`}>
               <div
                 className="pointer-events-none absolute -top-6 -right-6 w-36 h-36"
                 style={{ background: 'radial-gradient(circle at top right, rgba(139, 92, 246, 0.24) 0%, rgba(139, 92, 246, 0.06) 45%, transparent 72%)' }}
