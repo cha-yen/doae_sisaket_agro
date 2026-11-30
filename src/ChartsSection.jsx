@@ -195,7 +195,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
     borderWidth: 1,
     borderRadius: 18,
     padding: [12, 16],
-    textStyle: { color: '#0f172a', fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif' },
+    textStyle: { color: '#0f172a', fontFamily: "'Noto Sans Thai', sans-serif" },
     extraCssText: 'box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05); backdrop-filter: blur(8px);'
   };
 
@@ -263,7 +263,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           const hhVal = cObj?.totalHH || 0;
           const areaPct = formatPct(areaVal, currentScopeTotals.area);
           const hhPct = formatPct(hhVal, currentScopeTotals.hh);
-          return `<div style="font-family:'Google Sans',Anuphan,'Noto Sans Thai',sans-serif;min-width:180px;">
+          return `<div style="font-family:'Noto Sans Thai',sans-serif;min-width:180px;">
             <div style="color:#0f172a;font-weight:700;font-size:13px;margin-bottom:6px;border-bottom:1px solid rgba(15,23,42,0.08);padding-bottom:4px;">${title}</div>
             <div style="color:#059669;font-weight:800;font-size:14px;margin-bottom:3px;display:flex;align-items:center;">${SPROUT_SVG}<span>${areaVal.toLocaleString('th-TH', { maximumFractionDigits: 2 })} ไร่ <span style="font-size:11.5px;color:#64748b;font-weight:600;">(${areaPct})</span></span></div>
             <div style="color:#d97706;font-weight:800;font-size:14px;display:flex;align-items:center;">${USERS_SVG}<span>${hhVal.toLocaleString('th-TH')} ครัวเรือน <span style="font-size:11.5px;color:#64748b;font-weight:600;">(${hhPct})</span></span></div>
@@ -275,7 +275,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
       xAxis: {
         type: 'category',
         data: displayedCrops.map(c => CROP_META.find(m => m.name === c.name)?.short || c.name),
-        axisLabel: { color: textColor, fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif', fontWeight: 600, interval: 0, rotate: 18, margin: 12 },
+        axisLabel: { color: textColor, fontFamily: "'Noto Sans Thai', sans-serif", fontWeight: 600, interval: 0, rotate: 18, margin: 12 },
         axisLine: { show: false },
         axisTick: { show: false }
       },
@@ -285,7 +285,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           splitNumber: 4,
           axisLine: { show: false },
           axisTick: { show: false },
-          axisLabel: { color: subTextColor, margin: 14, fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif', formatter: v => Number(v).toLocaleString('th-TH') },
+          axisLabel: { color: subTextColor, margin: 14, fontFamily: "'Noto Sans Thai', sans-serif", formatter: v => Number(v).toLocaleString('th-TH') },
           splitLine: { lineStyle: { color: gridLineColor, type: 'dashed' } }
         },
         {
@@ -294,7 +294,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           splitNumber: 4,
           axisLine: { show: false },
           axisTick: { show: false },
-          axisLabel: { color: subTextColor, margin: 14, fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif', formatter: v => Number(v).toLocaleString('th-TH') },
+          axisLabel: { color: subTextColor, margin: 14, fontFamily: "'Noto Sans Thai', sans-serif", formatter: v => Number(v).toLocaleString('th-TH') },
           splitLine: { show: false }
         }
       ],
@@ -337,7 +337,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
             ? Number(p.value).toLocaleString('th-TH', { maximumFractionDigits: 2 })
             : Number(p.value).toLocaleString('th-TH');
 
-          return `<div style="font-family:'Google Sans',Anuphan,'Noto Sans Thai',sans-serif;min-width:180px;">
+          return `<div style="font-family:'Noto Sans Thai',sans-serif;min-width:180px;">
             <div style="color:#0f172a;font-weight:700;font-size:13px;margin-bottom:6px;border-bottom:1px solid rgba(15,23,42,0.08);padding-bottom:4px;display:flex;align-items:center;">
               ${grpIcon}<span>${p.name}</span>
             </div>
@@ -360,8 +360,8 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           show: true, position: 'center',
           formatter: () => `{total|${sumVal.toLocaleString('th-TH', { maximumFractionDigits: 0 })}}\n{unit|${donutMetric === 'area' ? 'ไร่รวม' : 'ครัวเรือนรวม'}}`,
           rich: {
-            total: { fontSize: 24, fontWeight: 'bold', color: textColor, fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif' },
-            unit: { fontSize: 13, color: subTextColor, fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif', padding: [4, 0, 0, 0] }
+            total: { fontSize: 24, fontWeight: 'bold', color: textColor, fontFamily: "'Noto Sans Thai', sans-serif" },
+            unit: { fontSize: 13, color: subTextColor, fontFamily: "'Noto Sans Thai', sans-serif", padding: [4, 0, 0, 0] }
           }
         },
         data: entries
@@ -391,7 +391,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           const hh = params[1]?.value || 0;
           const areaPct = formatPct(area, deepDive.totalArea);
           const hhPct = formatPct(hh, deepDive.totalHH);
-          return `<div style="font-family:'Google Sans',Anuphan,'Noto Sans Thai',sans-serif;min-width:180px;">
+          return `<div style="font-family:'Noto Sans Thai',sans-serif;min-width:180px;">
             <div style="color:#0f172a;font-weight:700;font-size:13px;margin-bottom:6px;border-bottom:1px solid rgba(15,23,42,0.08);padding-bottom:4px;display:flex;align-items:center;">${MAPPIN_SVG}<span>อำเภอ${dName}</span></div>
             <div style="color:#059669;font-weight:800;font-size:14px;margin-bottom:3px;display:flex;align-items:center;">${SPROUT_SVG}<span>${Number(area).toLocaleString('th-TH', { maximumFractionDigits: 2 })} ไร่ <span style="font-size:11.5px;color:#64748b;font-weight:600;">(${areaPct})</span></span></div>
             <div style="color:#d97706;font-weight:800;font-size:14px;display:flex;align-items:center;">${USERS_SVG}<span>${Number(hh).toLocaleString('th-TH')} ครัวเรือน <span style="font-size:11.5px;color:#64748b;font-weight:600;">(${hhPct})</span></span></div>
@@ -403,7 +403,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
       xAxis: {
         type: 'category',
         data: deepDive.items.map(i => i.name),
-        axisLabel: { color: textColor, fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif', fontWeight: 600, interval: 0, rotate: 24, margin: 12 },
+        axisLabel: { color: textColor, fontFamily: "'Noto Sans Thai', sans-serif", fontWeight: 600, interval: 0, rotate: 24, margin: 12 },
         axisLine: { show: false },
         axisTick: { show: false }
       },
@@ -413,7 +413,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           splitNumber: 4,
           axisLine: { show: false },
           axisTick: { show: false },
-          axisLabel: { color: subTextColor, margin: 14, fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif', formatter: v => Number(v).toLocaleString('th-TH') },
+          axisLabel: { color: subTextColor, margin: 14, fontFamily: "'Noto Sans Thai', sans-serif", formatter: v => Number(v).toLocaleString('th-TH') },
           splitLine: { lineStyle: { color: gridLineColor, type: 'dashed' } }
         },
         {
@@ -422,7 +422,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           splitNumber: 4,
           axisLine: { show: false },
           axisTick: { show: false },
-          axisLabel: { color: subTextColor, margin: 14, fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif', formatter: v => Number(v).toLocaleString('th-TH') },
+          axisLabel: { color: subTextColor, margin: 14, fontFamily: "'Noto Sans Thai', sans-serif", formatter: v => Number(v).toLocaleString('th-TH') },
           splitLine: { show: false }
         }
       ],
@@ -523,14 +523,14 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
       txt: {
         color: '#ffffff',
         fontWeight: 'bold',
-        fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif',
+        fontFamily: "'Noto Sans Thai', sans-serif",
         fontSize: 12,
         padding: [0, 0, 0, 6]
       },
       txtOnly: {
         color: '#ffffff',
         fontWeight: 'bold',
-        fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif',
+        fontFamily: "'Noto Sans Thai', sans-serif",
         fontSize: 12,
         padding: [0, 0, 0, 0]
       }
@@ -678,7 +678,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           const hDiffHtml = hPt.trend === 'const'
             ? ''
             : ` <span style="font-size:12.5px;opacity:0.9;font-weight:700;margin-left:4px;">(${hSign}${Number(hPt.diff).toLocaleString('th-TH')})</span>`;
-          return `<div style="font-family:'Google Sans',Anuphan,'Noto Sans Thai',sans-serif;min-width:190px;">
+          return `<div style="font-family:'Noto Sans Thai',sans-serif;min-width:190px;">
             <div style="color:#0f172a;font-weight:700;font-size:13px;margin-bottom:6px;border-bottom:1px solid rgba(15,23,42,0.08);padding-bottom:4px;display:flex;align-items:center;">${CALENDAR_SVG}<span>${mLabel}</span></div>
             ${showArea ? `<div style="color:#059669;font-weight:800;font-size:14.5px;margin-bottom:3px;display:flex;align-items:center;">${SPROUT_SVG}<span>${Number(aPt.value).toLocaleString('th-TH', { maximumFractionDigits: 2 })} ไร่${aDiffHtml}</span></div>` : ''}
             ${showHH ? `<div style="color:#d97706;font-weight:800;font-size:14.5px;display:flex;align-items:center;">${USERS_SVG}<span>${Number(hPt.value).toLocaleString('th-TH')} ครัวเรือน${hDiffHtml}</span></div>` : ''}
@@ -697,7 +697,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           splitLine: { show: false },
           axisLabel: {
             color: subTextColor,
-            fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif',
+            fontFamily: "'Noto Sans Thai', sans-serif",
             fontWeight: 700,
             margin: 14,
             hideOverlap: true,
@@ -730,7 +730,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           interval: areaBounds.interval,
           axisLine: { show: false },
           axisTick: { show: false },
-          axisLabel: { color: subTextColor, margin: 18, fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif', formatter: v => Number(v).toLocaleString('th-TH') },
+          axisLabel: { color: subTextColor, margin: 18, fontFamily: "'Noto Sans Thai', sans-serif", formatter: v => Number(v).toLocaleString('th-TH') },
           splitLine: { lineStyle: { color: gridLineColor, type: 'dashed' } }
         },
         {
@@ -742,7 +742,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           interval: hhBounds.interval,
           axisLine: { show: false },
           axisTick: { show: false },
-          axisLabel: { color: subTextColor, margin: 18, fontFamily: 'Google Sans, Anuphan, Noto Sans Thai, sans-serif', formatter: v => Number(v).toLocaleString('th-TH') },
+          axisLabel: { color: subTextColor, margin: 18, fontFamily: "'Noto Sans Thai', sans-serif", formatter: v => Number(v).toLocaleString('th-TH') },
           splitLine: { show: !showArea, lineStyle: { color: gridLineColor, type: 'dashed' } }
         }
       ],
