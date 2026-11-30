@@ -95,7 +95,7 @@ assert(!latestAppJsx.includes('ให้อำเภอกรอกเลข'), 
 assert(!latestAppJsx.includes('ผ่าน Google Sheets'), 'App.jsx must not include crossed-out ผ่าน Google Sheets');
 assert(latestAppJsx.includes('(เพื่อให้ระบบประมวลผลสรุปยอด)'), 'App.jsx must include trimmed note without เสนอผู้บริหาร');
 assert(!latestAppJsx.includes('เสนอผู้บริหาร'), 'App.jsx must not include เสนอผู้บริหาร');
-const manualModalMatch = latestAppJsx.match(/modalType === 'manual'\s*\?\s*\([\s\S]*?\)\s*:\s*modalType === 'about'/);
+const manualModalMatch = latestAppJsx.match(/(?:activeModal|modalType) === 'manual'\s*\?\s*\([\s\S]*?\)\s*:\s*(?:activeModal|modalType) === 'about'/);
 assert(manualModalMatch, 'Manual modal section must exist');
 assert(manualModalMatch[0].includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'Manual modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(!manualModalMatch[0].includes('กลุ่มส่งเสริมและพัฒนาการผลิต'), 'Manual modal must not cite กลุ่มส่งเสริมและพัฒนาการผลิต');
@@ -119,11 +119,11 @@ const currentAppJsx = fs.readFileSync(appJsxPath, 'utf8');
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Translucent dark glass loader overlay with optical vertical centering verified');
 
-// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.12.0)
-const aboutModalMatch = currentAppJsx.match(/modalType === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
+// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.13.0)
+const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
 assert(aboutModalMatch, 'About modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(aboutContent.includes('v2.12.0'), 'About modal must display version badge v2.12.0');
+assert(aboutContent.includes('v2.13.0'), 'About modal must display version badge v2.13.0');
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
 assert(aboutContent.includes('ข้อมูลระบบและวัตถุประสงค์'), 'Card 1 header must state ข้อมูลระบบและวัตถุประสงค์');
@@ -132,7 +132,7 @@ assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain clut
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.12.0) verified');
+console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.13.0) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'DataTableSection.jsx');
@@ -158,5 +158,24 @@ const freshAppJsx = fs.readFileSync(appJsxPath, 'utf8');
 assert(freshAppJsx.includes("status: 'upcoming'"), "App.jsx must define 'upcoming' status for days 1-4 before 5th");
 assert(freshAppJsx.includes("mainNumber: 'รอเปิดรับข้อมูล'"), "App.jsx must display 'รอเปิดรับข้อมูล' instead of 'ปิดรับข้อมูลแล้ว' for upcoming cycle");
 console.log('✅ Test 9 Passed: Upcoming cycle status for days 1-4 displays รอเปิดรับข้อมูล verified');
+
+// Test 10: Smooth taste 2.5 Animations (v2.13.0)
+const loaderPath = path.join(__dirname, '..', 'src', 'ScreenLoaderOverlay.jsx');
+const loaderContent = fs.readFileSync(loaderPath, 'utf8');
+assert(loaderContent.includes('duration-400') && loaderContent.includes('ease-out'), 'ScreenLoaderOverlay must use smooth 400ms ease-out transition');
+assert(loaderContent.includes('setMounted') && loaderContent.includes('setVisible'), 'ScreenLoaderOverlay must smoothly unmount with fade-out delay');
+
+const counterPath = path.join(__dirname, '..', 'src', 'useAnimatedCounter.js');
+const counterContent = fs.readFileSync(counterPath, 'utf8');
+assert(counterContent.includes('duration = 900'), 'useAnimatedCounter must use 900ms smooth count-up duration');
+assert(counterContent.includes('enabled') && counterContent.includes('if (!enabled)'), 'useAnimatedCounter must support enabled flag to wait for loader completion');
+
+const chartsJsx = fs.readFileSync(chartsPath, 'utf8');
+assert(chartsJsx.includes('IntersectionObserver'), 'ChartsSection must use IntersectionObserver for scroll-triggered chart animations');
+assert(chartsJsx.includes('animationDuration: 1000'), 'ChartsSection must use 1000ms animationDuration for smooth chart entrance');
+
+const currentApp = fs.readFileSync(appJsxPath, 'utf8');
+assert(currentApp.includes('isAnimationReady') || currentApp.includes('!loading && !screenLoading'), 'App.jsx must wire loader completion state to animations');
+console.log('✅ Test 10 Passed: Smooth taste 2.5 animations (Overlay 400ms, Counter 900ms, Charts 1000ms IntersectionObserver) verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
