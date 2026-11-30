@@ -1015,57 +1015,37 @@ export default function App() {
                 <p className="pt-3 border-t border-slate-100 text-xs sm:text-[12.5px] text-slate-400 font-medium">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
               </div>
             ) : modalType === 'about' ? (
-              <div className="space-y-3.5 text-slate-600">
-                <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+              <div className="space-y-4 text-slate-600">
+                <div className="p-4 sm:p-5 rounded-2xl bg-violet-50/70 border border-violet-100">
+                  <div className="font-bold text-violet-950 text-sm sm:text-[15px] flex items-center justify-between gap-2.5 mb-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <Info className="w-5 h-5 text-violet-600 shrink-0" />
+                      <span>ข้อมูลระบบและวัตถุประสงค์</span>
+                    </div>
+                    <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60">
                       v2.11.0
                     </span>
-                    <span className="text-xs text-slate-400 font-medium">ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด</span>
                   </div>
-                  <span className="text-xs text-slate-400 font-medium">รอบข้อมูล: พฤศจิกายน 2569</span>
-                </div>
-
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-blue-50/50 border border-blue-100/70">
-                  <div className="font-bold text-blue-950 text-sm sm:text-[15px] flex items-center gap-2 mb-1.5">
-                    <Compass className="w-4.5 h-4.5 text-blue-600 shrink-0" />
-                    <span>วัตถุประสงค์และบทบาทหน้าที่</span>
-                  </div>
-                  <p className="text-slate-700 text-xs sm:text-[13.5px] leading-relaxed">
-                    ศูนย์กลางติดตาม ตรวจสอบ และวิเคราะห์ข้อมูลสถานการณ์การเพาะปลูกพืชเศรษฐกิจสำคัญรายเดือนจากทั้ง 22 อำเภอ เพื่อสนับสนุนการวางแผนยุทธศาสตร์ภาคการเกษตรและการตัดสินใจเชิงนโยบายของผู้บริหารสำนักงานเกษตรจังหวัดศรีสะเกษ
-                  </p>
-                </div>
-
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-emerald-50/40 border border-emerald-100/70">
-                  <div className="font-bold text-emerald-950 text-sm sm:text-[15px] flex items-center gap-2 mb-2">
-                    <Layers className="w-4.5 h-4.5 text-emerald-600 shrink-0" />
-                    <span>ขอบเขตข้อมูล 12 พืชเศรษฐกิจสำคัญ (5 กลุ่มสินค้า)</span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-[13px] text-slate-700">
-                    <div className="p-2 rounded-xl bg-white/85 border border-emerald-100/60 shadow-xs"><strong>🌾 ข้าว:</strong> ข้าวขาวดอกมะลิ 105</div>
-                    <div className="p-2 rounded-xl bg-white/85 border border-emerald-100/60 shadow-xs"><strong>🧅 พืชผัก:</strong> หอมแดง, กระเทียม, พริก</div>
-                    <div className="p-2 rounded-xl bg-white/85 border border-emerald-100/60 shadow-xs"><strong>🌽 พืชไร่:</strong> ข้าวโพดเลี้ยงสัตว์, มันสำปะหลัง, อ้อย</div>
-                    <div className="p-2 rounded-xl bg-white/85 border border-emerald-100/60 shadow-xs"><strong>🍈 ไม้ผล:</strong> ทุเรียน, ส้มโอ</div>
-                    <div className="p-2 rounded-xl bg-white/85 border border-emerald-100/60 shadow-xs sm:col-span-2"><strong>🌴 ไม้ยืนต้น:</strong> มะพร้าว, ยางพารา, ปาล์มน้ำมัน</div>
-                  </div>
-                </div>
-
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/60">
-                  <div className="font-bold text-slate-900 text-sm sm:text-[15px] flex items-center gap-2 mb-1.5">
-                    <ShieldCheck className="w-4.5 h-4.5 text-slate-600 shrink-0" />
-                    <span>ธรรมาภิบาลข้อมูลและมาตรฐานเทคโนโลยี</span>
-                  </div>
-                  <ul className="space-y-1.5 text-slate-600 text-xs sm:text-[13px] leading-relaxed">
-                    <li>• <strong>แหล่งข้อมูลปฐมภูมิ:</strong> รายงานประจำเดือนโดยสำนักงานเกษตรอำเภอทั้ง 22 อำเภอ ผ่านฐานข้อมูลคลาวด์</li>
-                    <li>• <strong>การกำกับดูแล:</strong> กลุ่มยุทธศาสตร์และสารสนเทศ เชื่อมโยงข้อมูลอ้างอิงจาก กลุ่มส่งเสริมและพัฒนาการผลิต</li>
-                    <li>• <strong>ความมั่นคงปลอดภัย:</strong> ระบบ Synchronized Cycle Locking ป้องกันข้อมูลทับซ้อนและตัดยอดรอบรายงานอัตโนมัติ</li>
+                  <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
+                    <li>• <strong>ชื่อระบบ:</strong> ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด จังหวัดศรีสะเกษ</li>
+                    <li>• <strong>วัตถุประสงค์:</strong> เพื่อติดตาม รวบรวม และประมวลผลข้อมูลทะเบียนเกษตรกรและพื้นที่เพาะปลูกประจำเดือนจากทั้ง 22 อำเภอ สนับสนุนการวางแผนยุทธศาสตร์และการตัดสินใจเชิงนโยบาย</li>
+                    <li>• <strong>รอบข้อมูล:</strong> ประจำเดือนพฤศจิกายน 2569 (ตัดยอดทุกวันที่ 25 ของเดือน)</li>
                   </ul>
                 </div>
-
-                <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs sm:text-[12.5px] text-slate-400 font-medium">
-                  <span>กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</span>
-                  <span>© 2569 กรมส่งเสริมการเกษตร</span>
+                <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/50 border border-emerald-100/80 space-y-2 text-xs sm:text-[14px] leading-relaxed">
+                  <div className="font-bold text-emerald-950 text-sm sm:text-[15px] flex items-center gap-2.5 mb-2">
+                    <Sprout className="w-5 h-5 text-emerald-600 shrink-0" />
+                    <span>ขอบเขตพืชเศรษฐกิจ 12 ชนิด (5 กลุ่มสินค้า):</span>
+                  </div>
+                  <ul className="space-y-1.5 text-slate-700">
+                    <li>• <strong>สินค้าข้าว:</strong> ข้าวขาวดอกมะลิ 105</li>
+                    <li>• <strong>พืชผัก:</strong> หอมแดง, กระเทียม, พริก</li>
+                    <li>• <strong>พืชไร่:</strong> ข้าวโพดเลี้ยงสัตว์, มันสำปะหลังโรงงาน, อ้อยโรงงาน</li>
+                    <li>• <strong>ไม้ผล:</strong> ทุเรียน, ส้มโอ</li>
+                    <li>• <strong>ไม้ยืนต้น:</strong> มะพร้าว, ยางพารา, ปาล์มน้ำมัน</li>
+                  </ul>
                 </div>
+                <p className="pt-3 border-t border-slate-100 text-xs sm:text-[12.5px] text-slate-400 font-medium">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
               </div>
             ) : (
               <div className="text-center space-y-4">
