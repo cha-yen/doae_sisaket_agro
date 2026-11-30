@@ -106,16 +106,16 @@ assert(!manualModalMatch[0].includes('text-[11px]'), 'Manual modal must not cont
 assert(manualModalMatch[0].includes('sm:text-[14px]') || manualModalMatch[0].includes('sm:text-[14.5px]'), 'Modal must have comfortable 14px text scale');
 console.log('✅ Test 5 Passed: Single Noto Sans Thai font system, trimmed note, enlarged modal width, and comfortable typography scale verified');
 
-// Test 6: Translucent Uniform Loader Overlay without Bleed-Through Seams (v2.10.0)
+// Test 6: Translucent Dark Glass Loader Overlay without Box Container Seams (v2.10.0)
 const overlayPath = path.join(__dirname, '..', 'src', 'ScreenLoaderOverlay.jsx');
 assert(fs.existsSync(overlayPath), 'ScreenLoaderOverlay.jsx must exist');
 const overlayContent = fs.readFileSync(overlayPath, 'utf8');
-assert(overlayContent.includes('backdrop-blur-xl') || overlayContent.includes('backdrop-blur-2xl'), 'ScreenLoaderOverlay must use blur to diffuse background');
-assert(overlayContent.includes('bg-slate-900/65') || overlayContent.includes('bg-slate-950/70'), 'ScreenLoaderOverlay must maintain slightly translucent backdrop');
+assert(overlayContent.includes('backdrop-blur-2xl') || overlayContent.includes('backdrop-blur-xl'), 'ScreenLoaderOverlay must use heavy blur to diffuse background');
+assert(overlayContent.includes('bg-slate-900/45') || overlayContent.includes('bg-slate-900/40'), 'ScreenLoaderOverlay must use translucent dark glass');
 assert(overlayContent.includes('document.body.style.overflow'), 'ScreenLoaderOverlay must lock body scroll during loading');
 
 const currentAppJsx = fs.readFileSync(appJsxPath, 'utf8');
-assert(currentAppJsx.includes('opacity-0') && currentAppJsx.includes('loading || screenLoading'), 'App.jsx must hide underlying cards during loader to eliminate card seam bleed-through');
-console.log('✅ Test 6 Passed: Translucent uniform loader overlay and clean background verified');
+assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
+console.log('✅ Test 6 Passed: Translucent dark glass loader overlay and seamless diffusion verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
