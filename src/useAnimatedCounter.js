@@ -1,13 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
 
-export function useAnimatedCounter(targetValue, duration = 650, decimals = 0) {
-  const [displayValue, setDisplayValue] = useState(targetValue || 0);
-  const startValueRef = useRef(targetValue || 0);
+export function useAnimatedCounter(targetValue, duration = 900, decimals = 0, enabled = true) {
+  const [displayValue, setDisplayValue] = useState(0);
+  const startValueRef = useRef(0);
   const startTimeRef = useRef(null);
   const targetRef = useRef(targetValue);
   const rafRef = useRef(null);
 
   useEffect(() => {
+    if (!enabled) {
+      setDisplayValue(0);
+      startValueRef.current = 0;
+      return;
+    }
+
     targetRef.current = targetValue || 0;
     startValueRef.current = displayValue;
     startTimeRef.current = null;
@@ -39,7 +45,7 @@ export function useAnimatedCounter(targetValue, duration = 650, decimals = 0) {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [targetValue, duration, decimals]);
+  }, [targetValue, duration, decimals, enabled]);
 
   return displayValue;
 }

@@ -143,6 +143,21 @@ export default function App() {
   const [screenLoadingMsg, setScreenLoadingMsg] = useState('กำลังโหลดข้อมูลพืชเศรษฐกิจจังหวัดศรีสะเกษ...');
   const [openDropdown, setOpenDropdown] = useState(null);
   const [modalType, setModalType] = useState(null);
+  const [activeModal, setActiveModal] = useState(null);
+  const [modalVisible, setModalVisible] = useState(false);
+
+  useEffect(() => {
+    if (modalType) {
+      setActiveModal(modalType);
+      const raf = requestAnimationFrame(() => setModalVisible(true));
+      return () => cancelAnimationFrame(raf);
+    } else {
+      setModalVisible(false);
+      const timer = setTimeout(() => setActiveModal(null), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [modalType]);
+
   const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('ALL');
@@ -543,10 +558,11 @@ export default function App() {
   const ringCirc = 2 * Math.PI * 18;
   const ringOffset = ringCirc - (kpi.pct / 100) * ringCirc;
 
-  const animatedReported = useAnimatedCounter(kpi.reported, 650, 0);
-  const animatedArea = useAnimatedCounter(kpi.area, 650, 2);
-  const animatedHH = useAnimatedCounter(kpi.hh, 650, 0);
-  const animatedCrops = useAnimatedCounter(kpi.activeCrops, 650, 0);
+  const isAnimationReady = !loading && !screenLoading;
+  const animatedReported = useAnimatedCounter(kpi.reported, 900, 0, isAnimationReady);
+  const animatedArea = useAnimatedCounter(kpi.area, 900, 2, isAnimationReady);
+  const animatedHH = useAnimatedCounter(kpi.hh, 900, 0, isAnimationReady);
+  const animatedCrops = useAnimatedCounter(kpi.activeCrops, 900, 0, isAnimationReady);
 
   return (
     <div className="min-h-screen pb-16 bg-[#F4F6FA] text-slate-800">
@@ -979,6 +995,7 @@ export default function App() {
           selectedCrop={selectedCrop}
           onSelectCrop={setSelectedCrop}
           darkMode={false}
+          isReady={isAnimationReady}
         />
         <DataTableSection
           districts={data?.districts || []}
@@ -990,14 +1007,24 @@ export default function App() {
         />
       </main>
       </div>
-      {modalType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 no-print">
-          <div className="max-w-xl w-full rounded-3xl p-6 sm:p-7 bg-white shadow-2xl transition-all" onClick={e => e.stopPropagation()}>
+      {activeModal && (
+        <div
+          onClick={() => setModalType(null)}
+          className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 no-print transition-opacity duration-300 ease-out ${
+            modalVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
+        >
+          <div
+            className={`max-w-xl w-full rounded-3xl p-6 sm:p-7 bg-white shadow-2xl transition-all duration-300 ease-out ${
+              modalVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
+            }`}
+            onClick={e => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between mb-5">
               <h3 className="font-bold text-lg sm:text-xl text-slate-800">
-                {modalType === 'manual'
+                {activeModal === 'manual'
                   ? 'รอบเวลาเปิดรับข้อมูลและคู่มือระบบ'
-                  : modalType === 'about'
+                  : activeModal === 'about'
                     ? 'เกี่ยวกับระบบ'
                     : 'ติดต่อผู้ดูแลระบบ'}
               </h3>
@@ -1011,7 +1038,7 @@ export default function App() {
                 </button>
               </Tooltip>
             </div>
-            {modalType === 'manual' ? (
+            {activeModal === 'manual' ? (
               <div className="space-y-4 text-slate-600">
                 <div className="p-4 sm:p-5 rounded-2xl bg-violet-50/70 border border-violet-100">
                   <div className="font-bold text-violet-950 text-sm sm:text-[15px] flex items-center gap-2.5 mb-2.5">
@@ -1035,7 +1062,7 @@ export default function App() {
                 </div>
                 <p className="pt-2 text-xs sm:text-[12.5px] text-slate-400 font-medium">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
               </div>
-            ) : modalType === 'about' ? (
+            ) : activeModal === 'about' ? (
               <div className="space-y-4 text-slate-600">
                 <div className="p-4 sm:p-5 rounded-2xl bg-violet-50/70 border border-violet-100">
                   <div className="font-bold text-violet-950 text-sm sm:text-[15px] flex items-center justify-between gap-2.5 mb-2.5">
@@ -1044,7 +1071,7 @@ export default function App() {
                       <span>ข้อมูลระบบและวัตถุประสงค์</span>
                     </div>
                     <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60">
-                      v2.12.0
+                      v2.13.0
                     </span>
                   </div>
                   <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
