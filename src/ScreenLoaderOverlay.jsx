@@ -9,25 +9,43 @@ export default function ScreenLoaderOverlay({
   children
 }) {
   const [dots, setDots] = useState(1);
+  const [mounted, setMounted] = useState(show);
+  const [visible, setVisible] = useState(show);
 
   useEffect(() => {
-    if (!show) return;
+    if (show) {
+      setMounted(true);
+      const raf = requestAnimationFrame(() => {
+        setVisible(true);
+      });
+      return () => cancelAnimationFrame(raf);
+    } else {
+      setVisible(false);
+      const timer = setTimeout(() => {
+        setMounted(false);
+      }, 400);
+      return () => clearTimeout(timer);
+    }
+  }, [show]);
+
+  useEffect(() => {
+    if (!mounted) return;
     const timer = setInterval(() => {
       setDots(prev => (prev % 3) + 1);
     }, 400);
     return () => clearInterval(timer);
-  }, [show]);
+  }, [mounted]);
 
   useEffect(() => {
-    if (!show) return;
+    if (!mounted) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prevOverflow;
     };
-  }, [show]);
+  }, [mounted]);
 
-  if (!show) return null;
+  if (!mounted) return null;
 
   const cleanMessage = (message || '').replace(/\.{1,3}$/, '').trim();
 
@@ -35,9 +53,13 @@ export default function ScreenLoaderOverlay({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-900/45 backdrop-blur-2xl transition-opacity duration-300 select-none p-4"
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-900/45 backdrop-blur-2xl select-none p-4 transition-all duration-400 ease-out ${
+        visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+      }`}
     >
-      <div className="flex flex-col items-center justify-center max-w-md mx-auto text-center -translate-y-6 sm:-translate-y-8">
+      <div className={`flex flex-col items-center justify-center max-w-md mx-auto text-center -translate-y-6 sm:-translate-y-8 transition-all duration-400 ease-out ${
+        visible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+      }`}>
         <div className="relative mb-5 flex items-center justify-center">
           {children ? (
             children

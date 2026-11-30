@@ -43,11 +43,15 @@ const SPROUT_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" 
 const USERS_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:6px;flex-shrink:0;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`;
 const MAPPIN_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:6px;flex-shrink:0;"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
 
-function EChartBox({ option, height = '320px', onClick, clearOnChange = true }) {
+function EChartBox({ option, height = '320px', onClick, clearOnChange = true, isReady = true }) {
   const ref = useRef(null);
   const chartRef = useRef(null);
   const onClickRef = useRef(onClick);
   onClickRef.current = onClick;
+  const inViewRef = useRef(false);
+  const hasAnimatedRef = useRef(false);
+  const optionRef = useRef(option);
+  optionRef.current = option;
 
   useEffect(() => {
     if (!ref.current) return;
@@ -61,29 +65,66 @@ function EChartBox({ option, height = '320px', onClick, clearOnChange = true }) 
     };
     chart.on('click', handleClick);
 
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            inViewRef.current = true;
+            if (chartRef.current && optionRef.current && isReady && !hasAnimatedRef.current) {
+              hasAnimatedRef.current = true;
+              chartRef.current.clear();
+              chartRef.current.setOption({
+                animation: true,
+                animationDuration: 1000,
+                animationEasing: 'cubicOut',
+                animationDurationUpdate: 1000,
+                animationEasingUpdate: 'cubicOut',
+                ...optionRef.current
+              }, true);
+            }
+          } else {
+            inViewRef.current = false;
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '30px' }
+    );
+    observer.observe(ref.current);
+
     return () => {
       ro.disconnect();
+      observer.disconnect();
       chart.off('click', handleClick);
       chart.dispose();
       chartRef.current = null;
     };
-  }, []);
+  }, [isReady]);
 
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart || !option) return;
-    if (clearOnChange) {
-      chart.clear();
+
+    if (isReady && inViewRef.current) {
+      hasAnimatedRef.current = true;
+      if (clearOnChange) {
+        chart.clear();
+      }
+      chart.setOption({
+        animation: true,
+        animationDuration: 1000,
+        animationEasing: 'cubicOut',
+        animationDurationUpdate: 1000,
+        animationEasingUpdate: 'cubicOut',
+        ...option
+      }, true);
+    } else {
+      hasAnimatedRef.current = false;
+      chart.setOption({
+        animation: false,
+        ...option
+      }, true);
     }
-    chart.setOption({
-      animation: true,
-      animationDuration: 850,
-      animationEasing: 'cubicOut',
-      animationDurationUpdate: 850,
-      animationEasingUpdate: 'cubicOut',
-      ...option
-    }, true);
-  }, [option, clearOnChange]);
+  }, [option, clearOnChange, isReady]);
 
   return <div ref={ref} style={{ width: '100%', height }} />;
 }
@@ -95,7 +136,7 @@ function formatPct(val, total) {
   return `${pct.toFixed(2)}%`;
 }
 
-const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSelectDistrict, selectedCrop, onSelectCrop, darkMode }) {
+const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSelectDistrict, selectedCrop, onSelectCrop, darkMode, isReady = true }) {
   const [donutMetric, setDonutMetric] = useState('area');
   const [trendMetric, setTrendMetric] = useState('all');
   const [cropDropdownOpen, setCropDropdownOpen] = useState(false);
@@ -353,7 +394,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
         radius: ['60%', '86%'],
         center: ['50%', '48%'],
         animationType: 'expansion',
-        animationDuration: 850,
+        animationDuration: 1000,
         animationEasing: 'cubicOut',
         itemStyle: { borderRadius: 14, borderColor: darkMode ? '#0b211c' : '#fff', borderWidth: 4 },
         label: {
@@ -794,7 +835,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
             </div>
           )}
         </div>
-        <EChartBox option={cumulativeLineOption} height="340px" />
+        <EChartBox option={cumulativeLineOption} height="340px" isReady={isReady} />
       </div>
       <div id="sec-overview" className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className={`lg:col-span-8 rounded-3xl p-6 ${cardCls}`}>
@@ -817,7 +858,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
               <span className={darkMode ? 'text-slate-200' : 'text-slate-700'}>เกษตรกร (ครัวเรือน)</span>
             </div>
           </div>
-          <EChartBox option={overviewBarOption} height="295px" onClick={params => { if (params?.data?.cropName) onSelectCrop(params.data.cropName); }} />
+          <EChartBox option={overviewBarOption} height="295px" isReady={isReady} onClick={params => { if (params?.data?.cropName) onSelectCrop(params.data.cropName); }} />
         </div>
         <div className={`lg:col-span-4 rounded-3xl p-6 flex flex-col ${cardCls}`}>
           <div className="flex items-center justify-between mb-1">
@@ -832,7 +873,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           </div>
           <div className="flex-1 flex flex-col items-center justify-center">
             <div className="w-full">
-              <EChartBox option={donutOption} height="285px" clearOnChange={true} />
+              <EChartBox option={donutOption} height="285px" clearOnChange={true} isReady={isReady} />
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 -mt-2">
               {donutEntries.map(e => (
@@ -948,7 +989,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           </div>
         </div>
 
-        <EChartBox option={cropRankOption} height="305px" />
+        <EChartBox option={cropRankOption} height="305px" isReady={isReady} />
       </div>
     </div>
   );
