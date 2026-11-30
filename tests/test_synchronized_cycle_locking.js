@@ -46,6 +46,13 @@ assert(codeGs.includes('buildClosedMessage_'), 'Code.gs must define buildClosedM
 assert(codeGs.includes('buildFormDescription_'), 'Code.gs must define buildFormDescription_');
 assert(codeGs.includes('ทศนิยมได้สูงสุด 2 ตำแหน่ง'), 'buildFormDescription_ must include decimal instructions up to 2 decimal places');
 assert(codeGs.includes('หากพืชชนิดใดไม่มีการเพาะปลูกในพื้นที่ให้ใส่ 0'), 'buildFormDescription_ must include zero placeholder instructions');
+assert(codeGs.includes('ตรวจสอบและอัปเดตข้อมูลแดชบอร์ด: ${dashUrl}'), 'formatDashboardUrl_ must return ตรวจสอบและอัปเดตข้อมูลแดชบอร์ด: ${dashUrl}');
+assert(!codeGs.includes('Dashboard (doae-sisaket-crops):'), 'Code.gs must not contain old Dashboard (doae-sisaket-crops) text');
+const formDescDefMatch = codeGs.match(/function buildFormDescription_\(monthYear\)[\s\S]*?return[\s\S]*?;/);
+assert(formDescDefMatch, 'buildFormDescription_ definition must be present');
+const formDescBody = formDescDefMatch[0];
+assert(!formDescBody.includes('dashLine') && !formDescBody.includes('formatDashboardUrl_'), 'buildFormDescription_ must not include dashboard URL on form front page');
+assert(formDescBody.includes('${instruction}\\n\\n${note}') || formDescBody.includes('\\n\\n(หมายเหตุ:'), 'buildFormDescription_ must have blank line spacing before (หมายเหตุ: ...);');
 assert(codeGs.includes('getNextMonthSheetName'), 'Code.gs must define getNextMonthSheetName for next cycle calculation');
 assert(!codeGs.includes('👉'), 'Code.gs must not contain emoji surrogate pairs that cause Google Forms API errors');
 console.log('✓ Code.gs strictly locks Google Forms with custom Thai status messages, decimal guidelines, and clean contact formatting');
