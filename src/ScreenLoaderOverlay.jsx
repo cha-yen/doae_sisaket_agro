@@ -37,7 +37,7 @@ export default function ScreenLoaderOverlay({
       aria-live="polite"
       className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-900/45 backdrop-blur-2xl transition-opacity duration-300 select-none p-4"
     >
-      <div className="flex flex-col items-center justify-center max-w-md mx-auto text-center">
+      <div className="flex flex-col items-center justify-center max-w-md mx-auto text-center -translate-y-6 sm:-translate-y-8">
         <div className="relative mb-5 flex items-center justify-center">
           {children ? (
             children
