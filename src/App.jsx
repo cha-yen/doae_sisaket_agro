@@ -176,12 +176,9 @@ export default function App() {
           if (parsed && Array.isArray(parsed.districts)) {
             setData(parsed);
             setSelectedMonth(parsed.currentMonth);
-            setLoading(false);
           }
         }
       } catch {}
-    } else {
-      setLoading(true);
     }
     try {
       if (typeof window !== 'undefined' && window.google?.script?.run) {
@@ -194,12 +191,10 @@ export default function App() {
                 setSelectedMonth(cleanData.currentMonth);
                 try { localStorage.setItem(cacheKey, JSON.stringify(cleanData)); } catch {}
               }
-              setLoading(false);
               resolve();
             })
             .withFailureHandler(() => {
               setData(prev => prev || buildInitialCleanData(monthName));
-              setLoading(false);
               resolve();
             })
             .getDashboardData(monthName || null, force);
@@ -222,8 +217,6 @@ export default function App() {
       } else throw new Error('Invalid API payload');
     } catch {
       setData(prev => prev || buildInitialCleanData(monthName));
-    } finally {
-      setLoading(false);
     }
   }, []);
   useEffect(() => {
@@ -231,7 +224,15 @@ export default function App() {
     const initDist = params.get('district');
     const initMonth = params.get('month') || '';
     if (initDist) setSelectedDistrict(initDist);
-    fetchData(initMonth, false);
+    const startMs = Date.now();
+    fetchData(initMonth, false).finally(() => {
+      const elapsed = Date.now() - startMs;
+      const minInitialWait = 3000;
+      const remaining = Math.max(0, minInitialWait - elapsed);
+      setTimeout(() => {
+        setLoading(false);
+      }, remaining);
+    });
   }, [fetchData]);
   useEffect(() => {
     const onKeyDown = e => {
@@ -268,7 +269,7 @@ export default function App() {
       await fetchData(selectedMonth, true);
     } finally {
       const elapsed = Date.now() - startMs;
-      const minDuration = 550;
+      const minDuration = 3000;
       const remaining = Math.max(0, minDuration - elapsed);
       setTimeout(() => {
         setScreenLoading(false);
@@ -288,7 +289,7 @@ export default function App() {
       await fetchData(m, false);
     } finally {
       const elapsed = Date.now() - startMs;
-      const minDuration = 550;
+      const minDuration = 3000;
       const remaining = Math.max(0, minDuration - elapsed);
       setTimeout(() => {
         setScreenLoading(false);
@@ -302,20 +303,22 @@ export default function App() {
     setScreenLoadingType('excel');
     setScreenLoadingMsg(`กำลังจัดเตรียมไฟล์รายงาน Excel (${selectedMonth || 'ประจำเดือน'})...`);
     setScreenLoading(true);
-    setTimeout(() => {
-      try {
-        const wb = XLSX.utils.table_to_book(tableEl, { sheet: selectedMonth || 'ข้อมูลการเกษตร' });
-        XLSX.writeFile(wb, `รายงานพืชเศรษฐกิจ_ศรีสะเกษ_${selectedMonth || 'ล่าสุด'}.xlsx`);
-        showToast('ส่งออกไฟล์ Excel สำเร็จเรียบร้อย');
-      } catch (err) {
-        showToast('เกิดข้อผิดพลาดในการส่งออกไฟล์');
-      } finally {
-        setTimeout(() => {
-          setScreenLoading(false);
-          setScreenLoadingType('main');
-        }, 400);
-      }
-    }, 450);
+    const startMs = Date.now();
+    try {
+      const wb = XLSX.utils.table_to_book(tableEl, { sheet: selectedMonth || 'ข้อมูลการเกษตร' });
+      XLSX.writeFile(wb, `รายงานพืชเศรษฐกิจ_ศรีสะเกษ_${selectedMonth || 'ล่าสุด'}.xlsx`);
+      showToast('ส่งออกไฟล์ Excel สำเร็จเรียบร้อย');
+    } catch (err) {
+      showToast('เกิดข้อผิดพลาดในการส่งออกไฟล์');
+    } finally {
+      const elapsed = Date.now() - startMs;
+      const minDuration = 3000;
+      const remaining = Math.max(0, minDuration - elapsed);
+      setTimeout(() => {
+        setScreenLoading(false);
+        setScreenLoadingType('main');
+      }, remaining);
+    }
   };
   const kpi = useMemo(() => {
     if (!data) return { area: 0, hh: 0, avg: 0, activeCrops: 0, reported: 0, totalDist: 22, pct: 0 };
@@ -529,7 +532,6 @@ export default function App() {
         show={loading || screenLoading}
         type={screenLoadingType}
         message={screenLoadingMsg}
-        subMessage="สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร"
       />
       <header className="sticky top-0 z-30 backdrop-blur-md bg-[#F4F6FA]/85 no-print">
         <div className="max-w-[1560px] mx-auto px-4 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
