@@ -89,13 +89,16 @@ assert(chartsContent.includes("'Noto Sans Thai', sans-serif"), 'ChartsSection.js
 
 const latestAppJsx = fs.readFileSync(appJsxPath, 'utf8');
 assert(latestAppJsx.includes('ClipboardList'), 'App.jsx must import and use ClipboardList icon');
-assert(latestAppJsx.includes('สามารถเว้นว่างไว้ได้ ระบบจะเติมเลข <code>0</code> ให้อัตโนมัติเมื่อกดบันทึกข้อมูล'), 'App.jsx must document auto-zero submission for empty crop inputs');
-assert(!latestAppJsx.includes('ให้อำเภอกรอกเลข <code>0</code> เพื่อยืนยันว่าไม่มีการปลูกจริง'), 'App.jsx must not have outdated instruction to manually enter 0');
+assert(latestAppJsx.includes('สามารถเว้นว่างไว้ได้ ระบบจะเติมเลข 0 ให้อัตโนมัติเมื่อกดบันทึกข้อมูล'), 'App.jsx must document auto-zero submission for empty crop inputs with plain font');
+assert(!latestAppJsx.includes('<code>0</code>'), 'App.jsx must not wrap 0 in code tag which alters font');
+assert(!latestAppJsx.includes('ให้อำเภอกรอกเลข'), 'App.jsx must not have outdated instruction to manually enter 0');
 assert(!latestAppJsx.includes('ผ่าน Google Sheets'), 'App.jsx must not include crossed-out ผ่าน Google Sheets');
+assert(latestAppJsx.includes('(เพื่อให้ระบบประมวลผลสรุปยอด)'), 'App.jsx must include trimmed note without เสนอผู้บริหาร');
+assert(!latestAppJsx.includes('เสนอผู้บริหาร'), 'App.jsx must not include เสนอผู้บริหาร');
 const manualModalMatch = latestAppJsx.match(/modalType === 'manual'\s*\?\s*\([\s\S]*?\)\s*:\s*modalType === 'about'/);
 assert(manualModalMatch, 'Manual modal section must exist');
 assert(manualModalMatch[0].includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'Manual modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(!manualModalMatch[0].includes('กลุ่มส่งเสริมและพัฒนาการผลิต'), 'Manual modal must not cite กลุ่มส่งเสริมและพัฒนาการผลิต');
-console.log('✅ Test 5 Passed: Single Noto Sans Thai font system and accurate manual guidelines verified');
+console.log('✅ Test 5 Passed: Single Noto Sans Thai font system, trimmed note, and accurate manual guidelines verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
