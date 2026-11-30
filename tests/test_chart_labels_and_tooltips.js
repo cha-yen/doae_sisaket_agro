@@ -38,7 +38,7 @@ function formatTrendTooltip(mLabel, aPt, hPt, showArea = true, showHH = true) {
   const aDiffHtml = aPt.trend === 'const' ? '' : ` <span style="font-size:12.5px;opacity:0.9;font-weight:700;margin-left:4px;">(${aSign}${Number(aPt.diff).toLocaleString('th-TH', { maximumFractionDigits: 2 })})</span>`;
   const hDiffHtml = hPt.trend === 'const' ? '' : ` <span style="font-size:12.5px;opacity:0.9;font-weight:700;margin-left:4px;">(${hSign}${Number(hPt.diff).toLocaleString('th-TH')})</span>`;
 
-  return `<div style="font-family:'Google Sans',Anuphan,'Noto Sans Thai',sans-serif;min-width:190px;">
+  return `<div style="font-family:'Noto Sans Thai',sans-serif;min-width:190px;">
     <div style="color:#0f172a;font-weight:700;font-size:13px;margin-bottom:6px;border-bottom:1px solid rgba(15,23,42,0.08);padding-bottom:4px;display:flex;align-items:center;">
       ${CALENDAR_SVG_ICON}<span>${mLabel}</span>
     </div>
@@ -60,7 +60,7 @@ console.log('✓ PASS: Trend tooltip contains all 3 SVG icons matching theme col
 
 // 3. District Deep Dive Tooltip Formatter Logic
 function formatDistrictTooltip(dName, area, hh, areaPct, hhPct) {
-  return `<div style="font-family:'Google Sans',Anuphan,'Noto Sans Thai',sans-serif;min-width:180px;">
+  return `<div style="font-family:'Noto Sans Thai',sans-serif;min-width:180px;">
     <div style="color:#0f172a;font-weight:700;font-size:13px;margin-bottom:6px;border-bottom:1px solid rgba(15,23,42,0.08);padding-bottom:4px;display:flex;align-items:center;">
       ${MAPPIN_SVG_ICON}<span>อำเภอ${dName}</span>
     </div>

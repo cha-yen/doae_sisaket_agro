@@ -3,7 +3,7 @@
 
 @layer base {
   :root {
-    --font-main: 'Google Sans', 'Google Sans Text', 'Anuphan', 'Noto Sans Thai', sans-serif;
+    --font-main: 'Noto Sans Thai', sans-serif;
   }
 
   html {
