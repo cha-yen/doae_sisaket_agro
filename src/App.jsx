@@ -533,7 +533,7 @@ export default function App() {
         type={screenLoadingType}
         message={screenLoadingMsg}
       />
-      <div className={`transition-opacity duration-300 ${(loading || screenLoading) ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+      <div className={`transition-opacity ${(loading || screenLoading) ? 'opacity-0 duration-0 pointer-events-none' : 'opacity-100 duration-300'}`}>
         <header className="sticky top-0 z-30 backdrop-blur-md bg-[#F4F6FA]/85 no-print">
         <div className="max-w-[1560px] mx-auto px-4 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
