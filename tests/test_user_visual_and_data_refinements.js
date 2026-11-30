@@ -153,4 +153,10 @@ assert(!manualModalMatch[0].includes('3. <strong>'), 'Manual modal Card 2 must N
 assert(!manualModalMatch[0].includes('border-t border-slate-100'), 'Manual modal footer must NOT contain border-t divider line');
 console.log('✅ Test 8 Passed: Visual clutter removal (3 divider lines, bullet dots, and numbers) verified');
 
+// Test 9: Upcoming Cycle Status for Days 1-4 (v2.12.1)
+const freshAppJsx = fs.readFileSync(appJsxPath, 'utf8');
+assert(freshAppJsx.includes("status: 'upcoming'"), "App.jsx must define 'upcoming' status for days 1-4 before 5th");
+assert(freshAppJsx.includes("mainNumber: 'รอเปิดรับข้อมูล'"), "App.jsx must display 'รอเปิดรับข้อมูล' instead of 'ปิดรับข้อมูลแล้ว' for upcoming cycle");
+console.log('✅ Test 9 Passed: Upcoming cycle status for days 1-4 displays รอเปิดรับข้อมูล verified');
+
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
