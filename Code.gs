@@ -366,7 +366,7 @@ function formatContactInfo_() {
 
 function formatDashboardUrl_() {
   const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
-  return dashUrl ? `Dashboard (doae-sisaket-crops): ${dashUrl}` : '';
+  return dashUrl ? `ตรวจสอบและอัปเดตข้อมูลแดชบอร์ด: ${dashUrl}` : '';
 }
 
 function buildConfirmationMessage_(monthYear) {
@@ -416,9 +416,12 @@ function buildClosedMessage_(monthYear, isBeforeFifth) {
 
 function buildFormDescription_(monthYear) {
   const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
-  const dashLine = formatDashboardUrl_();
+  const reportTitle = `แบบรายงานข้อมูลสถานการณ์การปลูกพืชเศรษฐกิจ 12 ชนิด ประจำเดือน ${monthYear}`;
+  const instruction = 'ขอความอนุเคราะห์เจ้าหน้าที่ผู้รับผิดชอบระดับอำเภอ กรอกข้อมูลจำนวนครัวเรือนและพื้นที่เพาะปลูก (ไร่)';
+  const note = '(หมายเหตุ: หากพืชชนิดใดไม่มีการเพาะปลูกในพื้นที่ให้ใส่ 0 และพื้นที่เพาะปลูก (ไร่) สามารถกรอกทศนิยมได้สูงสุด 2 ตำแหน่ง)';
+  const cycleLine = 'รอบการรับข้อมูล: วันที่ 5 เวลา 00:00 น. ถึงวันที่ 25 เวลา 23:59 น. ของทุกเดือน';
   const contactLine = `ผู้ประสานงาน: ${formatContactInfo_()}`;
-  return `${office}\nแบบรายงานข้อมูลสถานการณ์การปลูกพืชเศรษฐกิจ 12 ชนิด ประจำเดือน ${monthYear}\nขอความอนุเคราะห์เจ้าหน้าที่ผู้รับผิดชอบระดับอำเภอ กรอกข้อมูลจำนวนครัวเรือนและพื้นที่เพาะปลูก (ไร่)\n(หมายเหตุ: หากพืชชนิดใดไม่มีการเพาะปลูกในพื้นที่ให้ใส่ 0 และพื้นที่เพาะปลูก (ไร่) สามารถกรอกทศนิยมได้สูงสุด 2 ตำแหน่ง)\n\nรอบการรับข้อมูล: วันที่ 5 เวลา 00:00 น. ถึงวันที่ 25 เวลา 23:59 น. ของทุกเดือน\n\n${dashLine}\n\n${contactLine}`;
+  return `${office}\n${reportTitle}\n${instruction}\n\n${note}\n\n${cycleLine}\n\n${contactLine}`;
 }
 
 function setClosedFormState_(form, closedMessage) {
