@@ -1045,7 +1045,10 @@ export default function App() {
                     <li>• <strong>ไม้ยืนต้น:</strong> มะพร้าว, ยางพารา, ปาล์มน้ำมัน</li>
                   </ul>
                 </div>
-                <p className="pt-3 border-t border-slate-100 text-xs sm:text-[12.5px] text-slate-400 font-medium">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
+                <p className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs sm:text-[12.5px] text-slate-400 font-medium">
+                  <span>กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</span>
+                  <span>© 2569 กรมส่งเสริมการเกษตร</span>
+                </p>
               </div>
             ) : (
               <div className="text-center space-y-4">

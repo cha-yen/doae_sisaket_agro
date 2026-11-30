@@ -131,6 +131,7 @@ assert(aboutContent.includes('ขอบเขตพืชเศรษฐกิ�
 assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain cluttered grid boxes');
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal (Manual Modal Style Harmony v2.11.0) verified');
+assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
+console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.11.1) verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
