@@ -399,9 +399,30 @@ export default function App() {
       };
     }
 
-    const nextOpenDate = date < 5
-      ? new Date(year, month, 5, 0, 0, 0, 0)
-      : new Date(year, month + 1, 5, 0, 0, 0, 0);
+    if (nowMs < openTimeMs) {
+      const nextOpenDate = new Date(year, month, 5, 0, 0, 0, 0);
+      const nextDiffSec = Math.max(0, Math.floor((nextOpenDate.getTime() - nowMs) / 1000));
+      const nextDays = Math.floor(nextDiffSec / 86400);
+      const nextHours = Math.floor((nextDiffSec % 86400) / 3600);
+      const nextMinutes = Math.floor((nextDiffSec % 3600) / 60);
+      const nextSeconds = nextDiffSec % 60;
+      const nextTimeStr = `${pad(nextHours)}:${pad(nextMinutes)}:${pad(nextSeconds)}`;
+      const nextCountdownDisplay = nextDays > 0 ? `${nextDays} วัน ${nextTimeStr}` : nextTimeStr;
+      const targetMonthThai = thaiMonthsShort[month];
+      const targetYearThai = year + 543;
+
+      return {
+        status: 'upcoming',
+        isOpen: false,
+        title: 'สถานะรอบรับข้อมูล',
+        mainNumber: 'รอเปิดรับข้อมูล',
+        unit: '',
+        subText: `เปิดรอบใหม่ 5 ${targetMonthThai} (เหลืออีก ${nextCountdownDisplay})`,
+        scheduleTip: `รอบประจำเดือน ${targetMonthThai} ${targetYearThai} จะเปิดรับข้อมูลในวันที่ 5 ${targetMonthThai} เวลา 00:00 น. ในอีก ${nextCountdownDisplay}`
+      };
+    }
+
+    const nextOpenDate = new Date(year, month + 1, 5, 0, 0, 0, 0);
     const nextDiffSec = Math.max(0, Math.floor((nextOpenDate.getTime() - nowMs) / 1000));
     const nextDays = Math.floor(nextDiffSec / 86400);
     const nextHours = Math.floor((nextDiffSec % 86400) / 3600);
