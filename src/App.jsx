@@ -138,6 +138,7 @@ export default function App() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [screenLoading, setScreenLoading] = useState(false);
+  const [screenLoadingType, setScreenLoadingType] = useState('main');
   const [screenLoadingMsg, setScreenLoadingMsg] = useState('กำลังโหลดข้อมูลพืชเศรษฐกิจจังหวัดศรีสะเกษ...');
   const [openDropdown, setOpenDropdown] = useState(null);
   const [modalType, setModalType] = useState(null);
@@ -184,22 +185,25 @@ export default function App() {
     }
     try {
       if (typeof window !== 'undefined' && window.google?.script?.run) {
-        window.google.script.run
-          .withSuccessHandler(res => {
-            if (res && Array.isArray(res.districts)) {
-              const cleanData = normalizeDataset(res);
-              setData(cleanData);
-              setSelectedMonth(cleanData.currentMonth);
-              try { localStorage.setItem(cacheKey, JSON.stringify(cleanData)); } catch {}
-            }
-            setLoading(false);
-          })
-          .withFailureHandler(() => {
-            setData(prev => prev || buildInitialCleanData(monthName));
-            setLoading(false);
-          })
-          .getDashboardData(monthName || null, force);
-        return;
+        return new Promise(resolve => {
+          window.google.script.run
+            .withSuccessHandler(res => {
+              if (res && Array.isArray(res.districts)) {
+                const cleanData = normalizeDataset(res);
+                setData(cleanData);
+                setSelectedMonth(cleanData.currentMonth);
+                try { localStorage.setItem(cacheKey, JSON.stringify(cleanData)); } catch {}
+              }
+              setLoading(false);
+              resolve();
+            })
+            .withFailureHandler(() => {
+              setData(prev => prev || buildInitialCleanData(monthName));
+              setLoading(false);
+              resolve();
+            })
+            .getDashboardData(monthName || null, force);
+        });
       }
       const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
       const url = new URL('/api/dashboard', baseUrl);
@@ -252,36 +256,66 @@ export default function App() {
     const t = setTimeout(() => setCooldown(cooldown - 1), 1000);
     return () => clearTimeout(t);
   }, [cooldown]);
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
     setOpenDropdown(null);
     if (cooldown > 0) return;
     setCooldown(8);
+    setScreenLoadingType('main');
     setScreenLoadingMsg(`กำลังซิงก์ข้อมูลล่าสุดประจำเดือน ${selectedMonth || ''}...`);
     setScreenLoading(true);
-    fetchData(selectedMonth, true);
-    setTimeout(() => {
-      setScreenLoading(false);
-      showToast('ซิงก์ข้อมูลล่าสุดจาก Google Sheets เรียบร้อย');
-    }, 650);
+    const startMs = Date.now();
+    try {
+      await fetchData(selectedMonth, true);
+    } finally {
+      const elapsed = Date.now() - startMs;
+      const minDuration = 550;
+      const remaining = Math.max(0, minDuration - elapsed);
+      setTimeout(() => {
+        setScreenLoading(false);
+        showToast('ซิงก์ข้อมูลล่าสุดจาก Google Sheets เรียบร้อย');
+      }, remaining);
+    }
   };
-  const handleMonthChange = m => {
+  const handleMonthChange = async m => {
     setOpenDropdown(null);
     if (m === selectedMonth) return;
+    setScreenLoadingType('main');
     setScreenLoadingMsg(`กำลังเปลี่ยนข้อมูลประจำเดือน ${m}...`);
     setScreenLoading(true);
     setSelectedMonth(m);
-    fetchData(m, false);
-    setTimeout(() => {
-      setScreenLoading(false);
-    }, 650);
+    const startMs = Date.now();
+    try {
+      await fetchData(m, false);
+    } finally {
+      const elapsed = Date.now() - startMs;
+      const minDuration = 550;
+      const remaining = Math.max(0, minDuration - elapsed);
+      setTimeout(() => {
+        setScreenLoading(false);
+      }, remaining);
+    }
   };
   const handleExportExcel = () => {
     setOpenDropdown(null);
     const tableEl = document.getElementById('smartReportTable');
     if (!tableEl) return;
-    const wb = XLSX.utils.table_to_book(tableEl, { sheet: selectedMonth || 'ข้อมูลการเกษตร' });
-    XLSX.writeFile(wb, `รายงานพืชเศรษฐกิจ_ศรีสะเกษ_${selectedMonth || 'ล่าสุด'}.xlsx`);
-    showToast('ส่งออกไฟล์ Excel สำเร็จเรียบร้อย');
+    setScreenLoadingType('excel');
+    setScreenLoadingMsg(`กำลังจัดเตรียมไฟล์รายงาน Excel (${selectedMonth || 'ประจำเดือน'})...`);
+    setScreenLoading(true);
+    setTimeout(() => {
+      try {
+        const wb = XLSX.utils.table_to_book(tableEl, { sheet: selectedMonth || 'ข้อมูลการเกษตร' });
+        XLSX.writeFile(wb, `รายงานพืชเศรษฐกิจ_ศรีสะเกษ_${selectedMonth || 'ล่าสุด'}.xlsx`);
+        showToast('ส่งออกไฟล์ Excel สำเร็จเรียบร้อย');
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาดในการส่งออกไฟล์');
+      } finally {
+        setTimeout(() => {
+          setScreenLoading(false);
+          setScreenLoadingType('main');
+        }, 400);
+      }
+    }, 450);
   };
   const kpi = useMemo(() => {
     if (!data) return { area: 0, hh: 0, avg: 0, activeCrops: 0, reported: 0, totalDist: 22, pct: 0 };
@@ -493,6 +527,7 @@ export default function App() {
     <div className="min-h-screen pb-16 bg-[#F4F6FA] text-slate-800">
       <ScreenLoaderOverlay
         show={loading || screenLoading}
+        type={screenLoadingType}
         message={screenLoadingMsg}
         subMessage="สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร"
       />

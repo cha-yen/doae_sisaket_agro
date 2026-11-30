@@ -351,7 +351,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
       series: [{
         type: 'pie',
         radius: ['60%', '86%'],
-        center: ['50%', '50%'],
+        center: ['50%', '48%'],
         animationType: 'expansion',
         animationDuration: 850,
         animationEasing: 'cubicOut',
@@ -819,27 +819,29 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           </div>
           <EChartBox option={overviewBarOption} height="295px" onClick={params => { if (params?.data?.cropName) onSelectCrop(params.data.cropName); }} />
         </div>
-        <div className={`lg:col-span-4 rounded-3xl p-6 flex flex-col justify-between ${cardCls}`}>
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2.5">
-                <PieIcon className="w-6 h-6 text-emerald-500 shrink-0" />
-                <h2 className="font-heading font-bold text-base">สัดส่วน 5 กลุ่มพืช</h2>
-              </div>
-              <div className="inline-flex rounded-full p-1 bg-slate-500/8">
-                <button onClick={() => setDonutMetric('area')} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'area' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ไร่</button>
-                <button onClick={() => setDonutMetric('hh')} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'hh' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ครัวเรือน</button>
-              </div>
+        <div className={`lg:col-span-4 rounded-3xl p-6 flex flex-col ${cardCls}`}>
+          <div className="flex items-center justify-between mb-1">
+            <div className="flex items-center gap-2.5">
+              <PieIcon className="w-6 h-6 text-emerald-500 shrink-0" />
+              <h2 className="font-heading font-bold text-base">สัดส่วน 5 กลุ่มพืช</h2>
             </div>
-            <EChartBox option={donutOption} height="270px" clearOnChange={true} />
+            <div className="inline-flex rounded-full p-1 bg-slate-500/8">
+              <button onClick={() => setDonutMetric('area')} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'area' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ไร่</button>
+              <button onClick={() => setDonutMetric('hh')} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'hh' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ครัวเรือน</button>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-1 mt-1">
-            {donutEntries.map(e => (
-              <div key={e.name} className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                <span className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs" style={{ backgroundColor: e.color }} />
-                <span>{e.name}</span>
-              </div>
-            ))}
+          <div className="flex-1 flex flex-col items-center justify-center">
+            <div className="w-full">
+              <EChartBox option={donutOption} height="285px" clearOnChange={true} />
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 -mt-2">
+              {donutEntries.map(e => (
+                <div key={e.name} className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs" style={{ backgroundColor: e.color }} />
+                  <span>{e.name}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
