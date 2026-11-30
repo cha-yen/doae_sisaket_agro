@@ -124,7 +124,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
   const textColor = darkMode ? '#e2e8f0' : '#1e293b';
   const subTextColor = darkMode ? '#94a3b8' : '#94a3b8';
   const gridLineColor = darkMode ? 'rgba(148,163,184,0.12)' : 'rgba(226,232,240,0.8)';
-  const cardCls = darkMode ? 'exec-card-dark text-slate-100' : 'exec-card-light text-slate-800';
+  const cardCls = darkMode ? 'exec-card-dark text-slate-100 card-lift' : 'exec-card-light text-slate-800 card-lift border border-slate-200/60';
 
   const { cropTotals, groupTotals } = useMemo(() => {
     if (!data) return { cropTotals: [], groupTotals: {} };
