@@ -681,27 +681,27 @@ export default function App() {
                 </button>
               </Tooltip>
               {openDropdown === 'more' && (
-                <div className="absolute right-0 mt-2.5 w-68 rounded-2xl bg-white shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border border-slate-100 p-2 z-50 space-y-0.5 text-sm font-semibold text-slate-700">
+                <div className="absolute right-0 mt-2.5 w-80 rounded-2xl bg-white shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border border-slate-100 p-2 z-50 space-y-0.5 text-sm font-semibold text-slate-700 whitespace-nowrap">
                   <button
                     onClick={handleRefresh}
                     disabled={cooldown > 0}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer disabled:opacity-50"
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer disabled:opacity-50"
                   >
-                    <RefreshCw className={`w-4 h-4 text-emerald-500 ${cooldown > 0 ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`w-4 h-4 text-emerald-500 shrink-0 ${cooldown > 0 ? 'animate-spin' : ''}`} />
                     <span>{cooldown > 0 ? `รอรีเฟรช (${cooldown}s)` : 'รีเฟรชข้อมูลล่าสุด'}</span>
                   </button>
                   <button
                     onClick={handleExportExcel}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                   >
-                    <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                    <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span>ส่งออกไฟล์ Excel (.xlsx)</span>
                   </button>
                   <button
                     onClick={() => { setOpenDropdown(null); setTimeout(() => window.print(), 150); }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                   >
-                    <Printer className="w-4 h-4 text-rose-500" />
+                    <Printer className="w-4 h-4 text-rose-500 shrink-0" />
                     <span>พิมพ์รายงาน PDF</span>
                   </button>
                   <a
@@ -715,14 +715,14 @@ export default function App() {
                         showToast('ยังไม่ได้กำหนดลิงก์ Google Forms');
                       }
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition"
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition"
                   >
-                    <ExternalLink className="w-4 h-4 text-amber-500" />
+                    <ExternalLink className="w-4 h-4 text-amber-500 shrink-0" />
                     <span>เปิดแบบฟอร์มเดิม (Google Forms)</span>
                   </a>
                   <button
                     onClick={() => { setOpenDropdown(null); setIsCompareModalOpen(true); }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer text-emerald-800 font-semibold"
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer text-emerald-800 font-semibold"
                   >
                     <FileText className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span>แหล่งข้อมูลอ้างอิง</span>
@@ -730,23 +730,23 @@ export default function App() {
                   <div className="my-1 border-t border-slate-100" />
                   <button
                     onClick={() => { setOpenDropdown(null); setModalType('manual'); }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer text-slate-700"
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer text-slate-700"
                   >
                     <Clock className="w-4 h-4 text-violet-500 shrink-0" />
                     <span>รอบเวลาเปิดรับข้อมูลและคู่มือระบบ</span>
                   </button>
                   <button
                     onClick={() => { setOpenDropdown(null); setModalType('about'); }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                   >
-                    <Info className="w-4 h-4 text-sky-500" />
+                    <Info className="w-4 h-4 text-sky-500 shrink-0" />
                     <span>เกี่ยวกับระบบ</span>
                   </button>
                   <button
                     onClick={() => { setOpenDropdown(null); setModalType('contact'); }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                   >
-                    <PhoneCall className="w-4 h-4 text-emerald-500" />
+                    <PhoneCall className="w-4 h-4 text-emerald-500 shrink-0" />
                     <span>ติดต่อผู้ดูแลระบบ</span>
                   </button>
                 </div>
