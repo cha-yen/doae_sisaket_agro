@@ -99,6 +99,11 @@ const manualModalMatch = latestAppJsx.match(/modalType === 'manual'\s*\?\s*\([\s
 assert(manualModalMatch, 'Manual modal section must exist');
 assert(manualModalMatch[0].includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'Manual modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(!manualModalMatch[0].includes('กลุ่มส่งเสริมและพัฒนาการผลิต'), 'Manual modal must not cite กลุ่มส่งเสริมและพัฒนาการผลิต');
-console.log('✅ Test 5 Passed: Single Noto Sans Thai font system, trimmed note, and accurate manual guidelines verified');
+assert(latestAppJsx.includes('max-w-xl w-full'), 'Modal wrapper must be enlarged to max-w-xl');
+assert(!latestAppJsx.includes('max-w-md w-full'), 'Modal wrapper must not use narrow max-w-md');
+assert(!manualModalMatch[0].includes('text-[11.5px]'), 'Manual modal must not contain cramped 11.5px text');
+assert(!manualModalMatch[0].includes('text-[11px]'), 'Manual modal must not contain tiny 11px text');
+assert(manualModalMatch[0].includes('sm:text-[14px]') || manualModalMatch[0].includes('sm:text-[14.5px]'), 'Modal must have comfortable 14px text scale');
+console.log('✅ Test 5 Passed: Single Noto Sans Thai font system, trimmed note, enlarged modal width, and comfortable typography scale verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');

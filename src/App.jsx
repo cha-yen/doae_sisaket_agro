@@ -968,9 +968,9 @@ export default function App() {
       </main>
       {modalType && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 no-print">
-          <div className="max-w-md w-full rounded-3xl p-6 bg-white shadow-2xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-base text-slate-800">
+          <div className="max-w-xl w-full rounded-3xl p-6 sm:p-7 bg-white shadow-2xl transition-all" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="font-bold text-lg sm:text-xl text-slate-800">
                 {modalType === 'manual'
                   ? 'รอบเวลาเปิดรับข้อมูลและคู่มือระบบ'
                   : modalType === 'about'
@@ -980,56 +980,56 @@ export default function App() {
               <Tooltip content="ปิดหน้าต่าง" position="bottom-end">
                 <button
                   onClick={() => setModalType(null)}
-                  className="group w-8 h-8 rounded-full bg-rose-50 border border-rose-200/80 text-rose-500 hover:bg-rose-600 hover:text-white hover:border-rose-600 flex items-center justify-center transition-all duration-200 hover:shadow-[0_4px_12px_rgba(244,63,94,0.35)] active:scale-95 cursor-pointer"
+                  className="group w-9 h-9 rounded-full bg-rose-50 border border-rose-200/80 text-rose-500 hover:bg-rose-600 hover:text-white hover:border-rose-600 flex items-center justify-center transition-all duration-200 hover:shadow-[0_4px_12px_rgba(244,63,94,0.35)] active:scale-95 cursor-pointer"
                   aria-label="ปิดหน้าต่าง"
                 >
-                  <X className="w-4 h-4 transition-transform duration-200 group-hover:rotate-90" />
+                  <X className="w-4.5 h-4.5 transition-transform duration-200 group-hover:rotate-90" />
                 </button>
               </Tooltip>
             </div>
             {modalType === 'manual' ? (
-              <div className="space-y-3.5 text-xs leading-relaxed text-slate-600">
-                <div className="p-3.5 rounded-2xl bg-violet-50/70 border border-violet-100">
-                  <div className="font-bold text-violet-900 text-xs flex items-center gap-2 mb-2">
-                    <Clock className="w-4 h-4 text-violet-600 shrink-0" />
+              <div className="space-y-4 text-slate-600">
+                <div className="p-4 sm:p-5 rounded-2xl bg-violet-50/70 border border-violet-100">
+                  <div className="font-bold text-violet-950 text-sm sm:text-[15px] flex items-center gap-2.5 mb-2.5">
+                    <Clock className="w-5 h-5 text-violet-600 shrink-0" />
                     <span>รอบเวลาเปิด-ปิดรับข้อมูลประจำเดือน</span>
                   </div>
-                  <ul className="space-y-1.5 text-slate-700 text-[11.5px]">
+                  <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
                     <li>• <strong>เปิดรับข้อมูล:</strong> ทุกวันที่ 5 เวลา 00:00 น. ของทุกเดือน</li>
                     <li>• <strong>ปิดรับข้อมูล (ตัดยอด):</strong> ทุกวันที่ 25 เวลา 23:59 น. ของทุกเดือน</li>
                     <li>• <strong>ช่วงพักระบบและสรุปผล:</strong> วันที่ 26 จนถึงสิ้นเดือน และวันที่ 1–4 ของเดือนถัดไป (เพื่อให้ระบบประมวลผลสรุปยอด)</li>
                   </ul>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-100/80 space-y-2 text-[11.5px]">
-                  <div className="font-bold text-emerald-950 text-xs flex items-center gap-2 mb-1">
-                    <ClipboardList className="w-4 h-4 text-emerald-600 shrink-0" />
+                <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/50 border border-emerald-100/80 space-y-2.5 text-xs sm:text-[14px] leading-relaxed">
+                  <div className="font-bold text-emerald-950 text-sm sm:text-[15px] flex items-center gap-2.5 mb-1.5">
+                    <ClipboardList className="w-5 h-5 text-emerald-600 shrink-0" />
                     <span>แนวปฏิบัติและระเบียบการบันทึกข้อมูล:</span>
                   </div>
                   <p className="text-slate-700">1. <strong>พืชที่ไม่ได้ปลูก:</strong> สามารถเว้นว่างไว้ได้ ระบบจะเติมเลข 0 ให้อัตโนมัติเมื่อกดบันทึกข้อมูล (หรือจะกรอกเลข 0 ก็ได้เช่นกัน)</p>
                   <p className="text-slate-700">2. <strong>ทศนิยม:</strong> ช่องพื้นที่ปลูก (ไร่) รองรับทศนิยมได้สูงสุด 2 ตำแหน่ง</p>
                   <p className="text-slate-700">3. <strong>สิทธิ์เจ้าหน้าที่จังหวัด:</strong> ในช่วงปิดระบบสรุปผล เจ้าหน้าที่ระดับจังหวัดยังสามารถปรับปรุงแก้ไขฐานข้อมูลได้ตลอดเวลา</p>
                 </div>
-                <p className="pt-2 border-t border-slate-100 text-[11px] text-slate-400">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
+                <p className="pt-3 border-t border-slate-100 text-xs sm:text-[12.5px] text-slate-400 font-medium">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
               </div>
             ) : modalType === 'about' ? (
-              <div className="space-y-2.5 text-xs leading-relaxed text-slate-600">
+              <div className="space-y-3 text-xs sm:text-[14px] leading-relaxed text-slate-600">
                 <p><strong className="text-slate-800">ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด จังหวัดศรีสะเกษ</strong> พัฒนาขึ้นเพื่อติดตามข้อมูลทะเบียนเกษตรกรและพื้นที่เพาะปลูกประจำเดือนจากทั้ง 22 อำเภอ</p>
-                <ul className="list-disc pl-4 space-y-1">
+                <ul className="list-disc pl-4 space-y-1.5">
                   <li>สินค้าข้าว: ข้าวขาวดอกมะลิ 105</li>
                   <li>พืชผัก: หอมแดง, กระเทียม, พริก</li>
                   <li>พืชไร่: ข้าวโพดเลี้ยงสัตว์, มันสำปะหลังโรงงาน, อ้อยโรงงาน</li>
                   <li>ไม้ผล: ทุเรียน, ส้มโอ</li>
                   <li>ไม้ยืนต้น: มะพร้าว, ยางพารา, ปาล์มน้ำมัน</li>
                 </ul>
-                <p className="pt-2 border-t border-slate-100 text-[11px] text-slate-400">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
+                <p className="pt-3 border-t border-slate-100 text-xs sm:text-[12.5px] text-slate-400 font-medium">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
               </div>
             ) : (
-              <div className="text-center space-y-3">
-                <div className="p-4 rounded-2xl bg-slate-50">
-                  <div className="font-bold text-base text-slate-800">นายอนุชิต แสงดี</div>
-                  <div className="text-xs text-slate-500 mt-0.5">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</div>
+              <div className="text-center space-y-4">
+                <div className="p-5 rounded-2xl bg-slate-50">
+                  <div className="font-bold text-lg sm:text-xl text-slate-800">นายอนุชิต แสงดี</div>
+                  <div className="text-xs sm:text-sm text-slate-500 mt-1">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</div>
                 </div>
-                <a href="tel:[REDACTED_PHONE]" className="block w-full py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs transition">
+                <a href="tel:[REDACTED_PHONE]" className="block w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm sm:text-base transition">
                   โทร. [REDACTED_PHONE]
                 </a>
               </div>
