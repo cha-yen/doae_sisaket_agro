@@ -119,11 +119,11 @@ const currentAppJsx = fs.readFileSync(appJsxPath, 'utf8');
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Translucent dark glass loader overlay with optical vertical centering verified');
 
-// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.11.0)
+// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.12.0)
 const aboutModalMatch = currentAppJsx.match(/modalType === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
 assert(aboutModalMatch, 'About modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(aboutContent.includes('v2.11.0'), 'About modal must display version badge v2.11.0');
+assert(aboutContent.includes('v2.12.0'), 'About modal must display version badge v2.12.0');
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
 assert(aboutContent.includes('ข้อมูลระบบและวัตถุประสงค์'), 'Card 1 header must state ข้อมูลระบบและวัตถุประสงค์');
@@ -132,6 +132,25 @@ assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain clut
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.11.1) verified');
+console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.12.0) verified');
+
+// Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
+const dataTablePath = path.join(__dirname, '..', 'src', 'DataTableSection.jsx');
+assert(fs.existsSync(dataTablePath), 'DataTableSection.jsx must exist');
+const dataTableContent = fs.readFileSync(dataTablePath, 'utf8');
+
+const tableFooterMatch = dataTableContent.match(/<div className="[^"]*">\s*<div className="flex items-center gap-2">\s*<Info[\s\S]*?แหล่งข้อมูล[\s\S]*?<\/div>/);
+assert(tableFooterMatch, 'DataTableSection footer attribution section must exist');
+assert(!tableFooterMatch[0].includes('border-t'), 'Table attribution footer must NOT contain border-t divider line');
+
+assert(!aboutContent.includes('•'), 'About modal must NOT contain bullet dots (•)');
+assert(!aboutContent.includes('border-t border-slate-100'), 'About modal footer must NOT contain border-t divider line');
+
+assert(!manualModalMatch[0].includes('•'), 'Manual modal must NOT contain bullet dots (•)');
+assert(!manualModalMatch[0].includes('1. <strong>'), 'Manual modal Card 2 must NOT contain 1. prefix');
+assert(!manualModalMatch[0].includes('2. <strong>'), 'Manual modal Card 2 must NOT contain 2. prefix');
+assert(!manualModalMatch[0].includes('3. <strong>'), 'Manual modal Card 2 must NOT contain 3. prefix');
+assert(!manualModalMatch[0].includes('border-t border-slate-100'), 'Manual modal footer must NOT contain border-t divider line');
+console.log('✅ Test 8 Passed: Visual clutter removal (3 divider lines, bullet dots, and numbers) verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
