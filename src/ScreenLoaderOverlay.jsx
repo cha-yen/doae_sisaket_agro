@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import SpeederLoader from './SpeederLoader';
 import { FileSpreadsheet, Printer } from 'lucide-react';
 
@@ -6,10 +6,21 @@ export default function ScreenLoaderOverlay({
   show,
   type = 'main',
   message = 'กำลังโหลดข้อมูลพืชเศรษฐกิจจังหวัดศรีสะเกษ...',
-  subMessage = 'สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร',
   children
 }) {
+  const [dots, setDots] = useState(1);
+
+  useEffect(() => {
+    if (!show) return;
+    const timer = setInterval(() => {
+      setDots(prev => (prev % 3) + 1);
+    }, 400);
+    return () => clearInterval(timer);
+  }, [show]);
+
   if (!show) return null;
+
+  const cleanMessage = (message || '').replace(/\.{1,3}$/, '').trim();
 
   return (
     <div
@@ -40,24 +51,12 @@ export default function ScreenLoaderOverlay({
           )}
         </div>
 
-        <div className="space-y-1.5">
-          <h3 className="text-base sm:text-lg font-bold text-white tracking-tight drop-shadow-sm">
-            {message}
-          </h3>
-          <p className="text-xs sm:text-sm font-medium text-emerald-400 tracking-wide">
-            {subMessage}
-          </p>
-        </div>
-
-        <div className="w-36 h-1 bg-slate-800/80 rounded-full mt-5 overflow-hidden">
-          <div
-            className="w-full h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full animate-[shimmer_1.4s_infinite_linear]"
-            style={{
-              backgroundImage: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.7) 50%, transparent 100%)',
-              backgroundSize: '200% 100%'
-            }}
-          />
-        </div>
+        <h3 className="text-base sm:text-lg font-bold text-white tracking-tight drop-shadow-sm flex items-center justify-center">
+          <span>{cleanMessage}</span>
+          <span className="inline-block w-8 text-left font-mono text-emerald-400 font-extrabold text-lg sm:text-xl ml-1">
+            {'.'.repeat(dots)}
+          </span>
+        </h3>
       </div>
     </div>
   );
