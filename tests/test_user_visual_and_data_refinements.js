@@ -119,4 +119,17 @@ const currentAppJsx = fs.readFileSync(appJsxPath, 'utf8');
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Translucent dark glass loader overlay with optical vertical centering verified');
 
+// Test 7: Standard About System Modal (ISO/IEC 25010 & GovTech Clean Cards - v2.11.0)
+const aboutModalMatch = currentAppJsx.match(/modalType === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
+assert(aboutModalMatch, 'About modal section must exist');
+const aboutContent = aboutModalMatch[0];
+assert(aboutContent.includes('v2.11.0'), 'About modal must display version badge v2.11.0');
+assert(!aboutContent.includes('Production Release'), 'About modal must not display technical jargon Production Release');
+assert(aboutContent.includes('วัตถุประสงค์และบทบาทหน้าที่'), 'About modal must contain purpose/mission card');
+assert(aboutContent.includes('ขอบเขตข้อมูล 12 พืชเศรษฐกิจสำคัญ'), 'About modal must contain 12 crops scope card');
+assert(aboutContent.includes('ธรรมาภิบาลข้อมูลและมาตรฐานเทคโนโลยี'), 'About modal must contain data governance and standards card');
+assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ'), 'About modal must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
+assert(aboutContent.includes('กรมส่งเสริมการเกษตร'), 'About modal must include official copyright');
+console.log('✅ Test 7 Passed: Standard About System Modal (Clean Cards v2.11.0) verified');
+
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
