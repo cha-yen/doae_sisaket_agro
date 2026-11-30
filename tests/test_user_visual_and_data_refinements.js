@@ -106,16 +106,17 @@ assert(!manualModalMatch[0].includes('text-[11px]'), 'Manual modal must not cont
 assert(manualModalMatch[0].includes('sm:text-[14px]') || manualModalMatch[0].includes('sm:text-[14.5px]'), 'Modal must have comfortable 14px text scale');
 console.log('✅ Test 5 Passed: Single Noto Sans Thai font system, trimmed note, enlarged modal width, and comfortable typography scale verified');
 
-// Test 6: Translucent Dark Glass Loader Overlay without Box Container Seams (v2.10.0)
+// Test 6: Translucent Dark Glass Loader Overlay with Optical Vertical Centering (v2.10.1)
 const overlayPath = path.join(__dirname, '..', 'src', 'ScreenLoaderOverlay.jsx');
 assert(fs.existsSync(overlayPath), 'ScreenLoaderOverlay.jsx must exist');
 const overlayContent = fs.readFileSync(overlayPath, 'utf8');
 assert(overlayContent.includes('backdrop-blur-2xl') || overlayContent.includes('backdrop-blur-xl'), 'ScreenLoaderOverlay must use heavy blur to diffuse background');
 assert(overlayContent.includes('bg-slate-900/45') || overlayContent.includes('bg-slate-900/40'), 'ScreenLoaderOverlay must use translucent dark glass');
 assert(overlayContent.includes('document.body.style.overflow'), 'ScreenLoaderOverlay must lock body scroll during loading');
+assert(overlayContent.includes('-translate-y-6') && overlayContent.includes('sm:-translate-y-8'), 'ScreenLoaderOverlay content container must use optical vertical centering (-translate-y-6 sm:-translate-y-8)');
 
 const currentAppJsx = fs.readFileSync(appJsxPath, 'utf8');
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
-console.log('✅ Test 6 Passed: Translucent dark glass loader overlay and seamless diffusion verified');
+console.log('✅ Test 6 Passed: Translucent dark glass loader overlay with optical vertical centering verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
