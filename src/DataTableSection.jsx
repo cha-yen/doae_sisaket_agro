@@ -376,8 +376,8 @@ const DataTableSection = memo(function DataTableSection({
         </div>
       </div>
 
-      <div className="print-table-wrap rounded-2xl border border-slate-200 dark:border-slate-700/80 overflow-hidden bg-white dark:bg-slate-900 shadow-xs">
-        <div className="print-table-wrap w-full overflow-x-auto custom-scrollbar bg-white dark:bg-slate-900">
+      <div className="print-table-outer rounded-2xl border border-slate-200 dark:border-slate-700/80 overflow-hidden bg-white dark:bg-slate-900 shadow-xs">
+        <div className="print-table-scroll w-full overflow-x-auto custom-scrollbar bg-white dark:bg-slate-900">
           <table
             id="smartReportTable"
             className="w-full min-w-[1200px] border-collapse text-[10px] sm:text-[10.5px] leading-tight tabular-nums bg-white dark:bg-slate-900"
