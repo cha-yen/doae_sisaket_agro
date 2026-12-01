@@ -126,13 +126,14 @@
   }
   main {
     max-width: 100% !important;
-    padding: 0 !important;
+    padding: 2px !important;
     margin: 0 !important;
+    box-sizing: border-box !important;
   }
   .exec-card-light,
   .exec-card-dark {
     background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #cbd5e1 !important;
     box-shadow: none !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
@@ -221,6 +222,8 @@
     border-radius: 0 !important;
   }
   .print-table-outer {
+    width: 100% !important;
+    box-sizing: border-box !important;
     overflow: hidden !important;
     border: 1px solid #cbd5e1 !important;
     border-radius: 12px !important;
@@ -237,8 +240,8 @@
     table-layout: auto !important;
     border-collapse: separate !important;
     border-spacing: 0 !important;
-    font-size: 6.4pt !important;
-    line-height: 1.2 !important;
+    font-size: 5.9pt !important;
+    line-height: 1.18 !important;
   }
   #smartReportTable th,
   #smartReportTable td {
@@ -246,23 +249,24 @@
     min-width: 0 !important;
     border-radius: 0 !important;
     border-color: #cbd5e1 !important;
-    padding: 3.8px 2.5px !important;
+    padding: 3.8px 2px !important;
     white-space: nowrap !important;
   }
   #smartReportTable th:first-child,
   #smartReportTable td:first-child {
-    padding-left: 5px !important;
-    padding-right: 5px !important;
+    padding-left: 4.5px !important;
+    padding-right: 4.5px !important;
   }
   #smartReportTable tfoot td {
     padding-top: 5px !important;
     padding-bottom: 5px !important;
-    font-size: 6.5pt !important;
+    font-size: 6pt !important;
     border-bottom: none !important;
   }
   #smartReportTable tr > th:last-child,
   #smartReportTable tr > td:last-child {
     border-right: none !important;
+    padding-right: 4.5px !important;
   }
   @page {
     size: A4 landscape;
