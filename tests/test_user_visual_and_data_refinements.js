@@ -119,11 +119,11 @@ const currentAppJsx = fs.readFileSync(appJsxPath, 'utf8');
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Translucent dark glass loader overlay with optical vertical centering verified');
 
-// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.13.0)
+// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.13.1)
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
 assert(aboutModalMatch, 'About modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(aboutContent.includes('v2.13.0'), 'About modal must display version badge v2.13.0');
+assert(aboutContent.includes('v2.13.1'), 'About modal must display version badge v2.13.1');
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
 assert(aboutContent.includes('ข้อมูลระบบและวัตถุประสงค์'), 'Card 1 header must state ข้อมูลระบบและวัตถุประสงค์');
@@ -132,7 +132,7 @@ assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain clut
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.13.0) verified');
+console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.13.1) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'DataTableSection.jsx');
@@ -177,5 +177,22 @@ assert(chartsJsx.includes('animationDuration: 1000'), 'ChartsSection must use 10
 const currentApp = fs.readFileSync(appJsxPath, 'utf8');
 assert(currentApp.includes('isAnimationReady') || currentApp.includes('!loading && !screenLoading'), 'App.jsx must wire loader completion state to animations');
 console.log('✅ Test 10 Passed: Smooth taste 2.5 animations (Overlay 400ms, Counter 900ms, Charts 1000ms IntersectionObserver) verified');
+
+// Test 11: Contact Admin Modal Redesign - Frameless Avatar, No Gray Box, Fit-Content Capsule CTA (v2.13.1)
+const avatarPath = path.join(__dirname, '..', 'public', 'admin_avatar.png');
+assert(fs.existsSync(avatarPath), 'public/admin_avatar.png must exist');
+const avatarStats = fs.statSync(avatarPath);
+assert(avatarStats.size > 10000, 'public/admin_avatar.png must be a valid full image (>10KB)');
+
+const contactSectionStart = currentApp.lastIndexOf('นายอนุชิต แสงดี');
+assert(contactSectionStart !== -1, 'Contact modal must display นายอนุชิต แสงดี');
+const contactBlock = currentApp.substring(contactSectionStart - 350, contactSectionStart + 650);
+assert(contactBlock.includes('src="/admin_avatar.png"'), 'Contact modal must render frameless admin avatar from /admin_avatar.png');
+assert(contactBlock.includes('object-contain'), 'Admin avatar must use object-contain to preserve aspect ratio cleanly');
+assert(!contactBlock.includes('p-5 rounded-2xl bg-slate-50'), 'Contact modal must NOT wrap name in gray box bg-slate-50');
+assert(!contactBlock.includes('block w-full'), 'Phone CTA button must NOT be full-width (block w-full)');
+assert(contactBlock.includes('inline-flex') && contactBlock.includes('rounded-full'), 'Phone CTA button must be fit-content capsule (inline-flex rounded-full)');
+assert(contactBlock.includes('<PhoneCall'), 'Phone CTA button must include PhoneCall icon');
+console.log('✅ Test 11 Passed: Contact Admin Modal redesign (frameless avatar, no gray box, capsule CTA) verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
