@@ -119,11 +119,11 @@ const currentAppJsx = fs.readFileSync(appJsxPath, 'utf8');
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Translucent dark glass loader overlay with optical vertical centering verified');
 
-// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.13.1)
+// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.13.2)
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
 assert(aboutModalMatch, 'About modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(aboutContent.includes('v2.13.1'), 'About modal must display version badge v2.13.1');
+assert(aboutContent.includes('v2.13.2'), 'About modal must display version badge v2.13.2');
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
 assert(aboutContent.includes('ข้อมูลระบบและวัตถุประสงค์'), 'Card 1 header must state ข้อมูลระบบและวัตถุประสงค์');
@@ -132,7 +132,7 @@ assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain clut
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.13.1) verified');
+console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.13.2) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'DataTableSection.jsx');
@@ -194,5 +194,17 @@ assert(!contactBlock.includes('block w-full'), 'Phone CTA button must NOT be ful
 assert(contactBlock.includes('inline-flex') && contactBlock.includes('rounded-full'), 'Phone CTA button must be fit-content capsule (inline-flex rounded-full)');
 assert(contactBlock.includes('<PhoneCall'), 'Phone CTA button must include PhoneCall icon');
 console.log('✅ Test 11 Passed: Contact Admin Modal redesign (frameless avatar, no gray box, capsule CTA) verified');
+
+// Test 12: DataTableSection Uniform 0 vs Dash Statistical Standard (v2.13.2)
+assert(dataTableContent.includes('hasAnyReported'), 'DataTableSection totals must compute hasAnyReported');
+assert(dataTableContent.includes('const areaVal = d.reported ? rawCrop?.area : null;'), 'Crop area cell must check d.reported before formatting so unreported rows display -');
+assert(dataTableContent.includes('const hhVal = d.reported ? rawCrop?.hh : null;'), 'Crop hh cell must check d.reported before formatting so unreported rows display -');
+assert(!dataTableContent.includes("hh > 0 ? hh.toLocaleString('th-TH') : '-'"), 'Footer hh cell must NOT mix - with area 0');
+assert(!dataTableContent.includes("totals.grandHH > 0 ? totals.grandHH.toLocaleString('th-TH') : '-'"), 'Footer grandHH cell must NOT mix - with grandArea 0');
+assert(dataTableContent.includes("totals.hasAnyReported ? formatArea(area) : '-'"), 'Footer area cell must consistently use totals.hasAnyReported');
+assert(dataTableContent.includes("totals.hasAnyReported ? formatHH(hh) : '-'"), 'Footer hh cell must consistently use totals.hasAnyReported');
+assert(dataTableContent.includes("totals.hasAnyReported ? formatArea(totals.grandArea) : '-'"), 'Footer grandArea cell must consistently use totals.hasAnyReported');
+assert(dataTableContent.includes("totals.hasAnyReported ? formatHH(totals.grandHH) : '-'"), 'Footer grandHH cell must consistently use totals.hasAnyReported');
+console.log('✅ Test 12 Passed: DataTableSection uniform 0 vs dash statistical standard verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');

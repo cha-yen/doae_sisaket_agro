@@ -175,8 +175,9 @@ const DataTableSection = memo(function DataTableSection({
   const totals = useMemo(() => {
     const colSums = {};
     CROP_META.forEach(c => { colSums[c.name] = { hh: 0, area: 0 }; });
-    let grandHH = 0, grandArea = 0;
+    let grandHH = 0, grandArea = 0, reportedCount = 0;
     filteredDistricts.forEach(d => {
+      if (d.reported) reportedCount++;
       grandHH += d.totalHH || 0;
       grandArea += d.totalArea || 0;
       CROP_META.forEach(c => {
@@ -184,7 +185,7 @@ const DataTableSection = memo(function DataTableSection({
         colSums[c.name].area += d.crops?.[c.name]?.area || 0;
       });
     });
-    return { colSums, grandHH, grandArea };
+    return { colSums, grandHH, grandArea, hasAnyReported: reportedCount > 0 };
   }, [filteredDistricts]);
 
   const exportToExcel = () => {
@@ -455,8 +456,8 @@ const DataTableSection = memo(function DataTableSection({
                       </td>
                       {visibleCrops.map(c => {
                         const rawCrop = d.crops?.[c.name];
-                        const areaVal = rawCrop?.area;
-                        const hhVal = rawCrop?.hh;
+                        const areaVal = d.reported ? rawCrop?.area : null;
+                        const hhVal = d.reported ? rawCrop?.hh : null;
                         const formattedArea = formatArea(areaVal);
                         const formattedHH = formatHH(hhVal);
 
@@ -470,20 +471,20 @@ const DataTableSection = memo(function DataTableSection({
 
                         return (
                           <React.Fragment key={c.name}>
-                            <td className={`px-1 py-1.5 ${isAreaPositive ? 'text-right font-semibold text-emerald-600 dark:text-emerald-400' : isAreaZero ? 'text-center font-normal text-slate-400 dark:text-slate-500' : 'text-center opacity-30 text-slate-400'} align-middle border-r ${rowBorderBottom} ${rowBorderTop} ${borderCls} ${cropCellBg}`}>
+                            <td className={`px-1 py-1.5 ${isAreaPositive ? 'text-right font-semibold text-emerald-600 dark:text-emerald-400' : isAreaZero ? 'text-center font-normal text-slate-400 dark:text-slate-500' : 'text-center font-normal text-slate-300 dark:text-slate-600'} align-middle border-r ${rowBorderBottom} ${rowBorderTop} ${borderCls} ${cropCellBg}`}>
                               {formattedArea}
                             </td>
-                            <td className={`px-1 py-1.5 ${isHHPositive ? 'text-right font-semibold text-slate-700 dark:text-slate-200' : isHHZero ? 'text-center font-normal text-slate-400 dark:text-slate-500' : 'text-center opacity-30 text-slate-400'} align-middle border-r ${rowBorderBottom} ${rowBorderTop} ${borderCls} ${cropCellBg}`}>
+                            <td className={`px-1 py-1.5 ${isHHPositive ? 'text-right font-semibold text-slate-700 dark:text-slate-200' : isHHZero ? 'text-center font-normal text-slate-400 dark:text-slate-500' : 'text-center font-normal text-slate-300 dark:text-slate-600'} align-middle border-r ${rowBorderBottom} ${rowBorderTop} ${borderCls} ${cropCellBg}`}>
                               {formattedHH}
                             </td>
                           </React.Fragment>
                         );
                       })}
-                      <td className={`px-1 py-1.5 ${d.reported && d.totalArea > 0 ? 'text-right' : 'text-center'} align-middle font-bold border-r ${rowBorderBottom} ${rowBorderTop} ${borderCls} ${totalCellBg} ${d.reported && d.totalArea > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 font-normal'} min-w-[70px]`}>
+                      <td className={`px-1 py-1.5 ${d.reported && d.totalArea > 0 ? 'text-right font-bold text-emerald-600 dark:text-emerald-400' : d.reported ? 'text-center font-normal text-slate-400 dark:text-slate-500' : 'text-center font-normal text-slate-300 dark:text-slate-600'} align-middle border-r ${rowBorderBottom} ${rowBorderTop} ${borderCls} ${totalCellBg} min-w-[70px]`}>
                         {d.reported ? formatArea(d.totalArea) : '-'}
                       </td>
-                      <td className={`px-1 pr-2.5 py-1.5 ${d.reported && d.totalHH > 0 ? 'text-right' : 'text-center'} align-middle font-bold ${rowBorderBottom} ${rowBorderTop} ${borderCls} ${totalCellBg} ${d.reported && d.totalHH > 0 ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400 font-normal'} min-w-[65px]`}>
-                        {d.reported ? (d.totalHH > 0 ? d.totalHH.toLocaleString('th-TH') : '0') : '-'}
+                      <td className={`px-1 pr-2.5 py-1.5 ${d.reported && d.totalHH > 0 ? 'text-right font-bold text-slate-800 dark:text-slate-100' : d.reported ? 'text-center font-normal text-slate-400 dark:text-slate-500' : 'text-center font-normal text-slate-300 dark:text-slate-600'} align-middle ${rowBorderBottom} ${rowBorderTop} ${borderCls} ${totalCellBg} min-w-[65px]`}>
+                        {d.reported ? formatHH(d.totalHH) : '-'}
                       </td>
                     </tr>
                   );
@@ -499,20 +500,20 @@ const DataTableSection = memo(function DataTableSection({
                     const area = totals.colSums[c.name]?.area || 0;
                     return (
                       <React.Fragment key={c.name}>
-                        <td className={`px-1 py-3 text-right align-middle border-r ${borderCls} bg-slate-100 dark:bg-slate-800 text-emerald-700 dark:text-emerald-400`}>
-                          {formatArea(area)}
+                        <td className={`px-1 py-3 ${totals.hasAnyReported && area > 0 ? 'text-right text-emerald-700 dark:text-emerald-400' : 'text-center font-normal text-slate-400 dark:text-slate-500'} align-middle border-r ${borderCls} bg-slate-100 dark:bg-slate-800`}>
+                          {totals.hasAnyReported ? formatArea(area) : '-'}
                         </td>
-                        <td className={`px-1 py-3 text-right align-middle border-r ${borderCls} bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100`}>
-                          {hh > 0 ? hh.toLocaleString('th-TH') : '-'}
+                        <td className={`px-1 py-3 ${totals.hasAnyReported && hh > 0 ? 'text-right text-slate-900 dark:text-slate-100' : 'text-center font-normal text-slate-400 dark:text-slate-500'} align-middle border-r ${borderCls} bg-slate-100 dark:bg-slate-800`}>
+                          {totals.hasAnyReported ? formatHH(hh) : '-'}
                         </td>
                       </React.Fragment>
                     );
                   })}
-                  <td className={`px-1 py-3 text-right align-middle border-r ${borderCls} bg-slate-200/70 dark:bg-slate-700/60 text-emerald-700 dark:text-emerald-300 min-w-[70px]`}>
-                    {formatArea(totals.grandArea)}
+                  <td className={`px-1 py-3 ${totals.hasAnyReported && totals.grandArea > 0 ? 'text-right text-emerald-700 dark:text-emerald-300' : 'text-center font-normal text-slate-400 dark:text-slate-500'} align-middle border-r ${borderCls} bg-slate-200/70 dark:bg-slate-700/60 min-w-[70px]`}>
+                    {totals.hasAnyReported ? formatArea(totals.grandArea) : '-'}
                   </td>
-                  <td className={`px-1 pr-3.5 py-3 text-right align-middle font-bold ${borderCls} bg-slate-200/70 dark:bg-slate-700/60 text-slate-900 dark:text-slate-100 min-w-[65px] rounded-br-2xl`}>
-                    {totals.grandHH > 0 ? totals.grandHH.toLocaleString('th-TH') : '-'}
+                  <td className={`px-1 pr-3.5 py-3 ${totals.hasAnyReported && totals.grandHH > 0 ? 'text-right font-bold text-slate-900 dark:text-slate-100' : 'text-center font-normal text-slate-400 dark:text-slate-500'} align-middle ${borderCls} bg-slate-200/70 dark:bg-slate-700/60 min-w-[65px] rounded-br-2xl`}>
+                    {totals.hasAnyReported ? formatHH(totals.grandHH) : '-'}
                   </td>
                 </tr>
               </tfoot>
