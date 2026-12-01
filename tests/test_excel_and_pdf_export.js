@@ -120,6 +120,8 @@ assert(indexCss.includes('.print-table-outer'), 'index.css must define .print-ta
 assert(indexCss.includes('.print-table-scroll'), 'index.css must define .print-table-scroll separate from .print-table-outer');
 assert(indexCss.includes('border: 1px solid #cbd5e1 !important'), 'index.css must use crisp #cbd5e1 outer border for Page 3 PDF table');
 assert(indexCss.includes('border-radius: 12px !important'), 'index.css must set 12px rounded corners on .print-table-outer');
+assert(indexCss.includes('padding: 2px !important'), 'index.css must add 2px safe print padding on main to prevent edge shaving');
+assert(indexCss.includes('font-size: 5.9pt !important'), 'index.css must scale #smartReportTable to 5.9pt so 27 columns never overflow right border');
 
 const appJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'App.jsx'), 'utf8');
 assert(appJsx.includes('exportAllMonthsToExcel'), 'App.jsx must use exportAllMonthsToExcel for unified multi-tab export');
@@ -134,6 +136,7 @@ assert(loaderJsx.includes('no-print'), 'ScreenLoaderOverlay must carry no-print 
 const chartsJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'ChartsSection.jsx'), 'utf8');
 assert(chartsJsx.includes('beforeprint'), 'ChartsSection must handle beforeprint to resize charts cleanly for PDF');
 assert(chartsJsx.includes('print-page-break'), 'ChartsSection must mark page 2 boundary with print-page-break');
+assert(chartsJsx.includes('grid: { left: 30, right: 16'), 'overviewBarOption must use grid.left: 30 so rotated left-most crop label is never clipped');
 
 const tableJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'DataTableSection.jsx'), 'utf8');
 assert(tableJsx.includes('print-table-page'), 'DataTableSection must mark page 3 boundary with print-table-page');

@@ -113,9 +113,14 @@ function normalizeDataset(raw) {
         }
       });
     }
+  }
 
-    if (Array.isArray(copy.history)) {
-      copy.history.forEach(h => {
+  if (Array.isArray(copy.history)) {
+    copy.history.forEach(h => {
+      const isHistInverted = hasAreaHHInversion ||
+                             (h.hh % 1 !== 0 && h.area % 1 === 0) ||
+                             (h.hh > 1000000 && h.area < 500000 && h.hh > h.area);
+      if (isHistInverted) {
         const hTmp = h.area;
         h.area = h.hh;
         h.hh = hTmp;
@@ -129,8 +134,8 @@ function normalizeDataset(raw) {
             }
           });
         }
-      });
-    }
+      }
+    });
   }
   return copy;
 }
@@ -1156,7 +1161,7 @@ export default function App() {
                       <span>ข้อมูลระบบและวัตถุประสงค์</span>
                     </div>
                     <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60">
-                      v2.14.2
+                      v2.14.3
                     </span>
                   </div>
                   <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
