@@ -1101,7 +1101,7 @@ export default function App() {
             ) : (
               <div className="flex flex-col items-center text-center pt-1 pb-2">
                 <img
-                  src="/admin_avatar.png"
+                  src="/admin_avatar.png?v=2"
                   alt="นายอนุชิต แสงดี"
                   className="h-32 sm:h-36 w-auto object-contain select-none mb-3"
                 />
