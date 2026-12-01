@@ -53,7 +53,7 @@ export default function ScreenLoaderOverlay({
     <div
       role="status"
       aria-live="polite"
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-900/45 backdrop-blur-2xl select-none p-4 transition-all duration-400 ease-out ${
+      className={`no-print fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-900/45 backdrop-blur-2xl select-none p-4 transition-all duration-400 ease-out ${
         visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
     >
