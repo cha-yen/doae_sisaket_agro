@@ -116,6 +116,10 @@ assert(indexCss.includes('#smartReportTable'), 'index.css must style #smartRepor
 assert(indexCss.includes('.print-root'), 'index.css must override .print-root background to pure white #ffffff in @media print');
 assert(!indexCss.includes('border-bottom: 2px solid #059669'), 'index.css must NOT include green divider line under print header');
 assert(indexCss.includes('border: none !important'), 'index.css must remove outer card border on .print-table-page so Page 3 has single table frame');
+assert(indexCss.includes('.print-table-outer'), 'index.css must define .print-table-outer for crisp clipped rounded corners');
+assert(indexCss.includes('.print-table-scroll'), 'index.css must define .print-table-scroll separate from .print-table-outer');
+assert(indexCss.includes('border: 1px solid #cbd5e1 !important'), 'index.css must use crisp #cbd5e1 outer border for Page 3 PDF table');
+assert(indexCss.includes('border-radius: 12px !important'), 'index.css must set 12px rounded corners on .print-table-outer');
 
 const appJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'App.jsx'), 'utf8');
 assert(appJsx.includes('exportAllMonthsToExcel'), 'App.jsx must use exportAllMonthsToExcel for unified multi-tab export');
@@ -133,6 +137,7 @@ assert(chartsJsx.includes('print-page-break'), 'ChartsSection must mark page 2 b
 
 const tableJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'DataTableSection.jsx'), 'utf8');
 assert(tableJsx.includes('print-table-page'), 'DataTableSection must mark page 3 boundary with print-table-page');
+assert(tableJsx.includes('print-table-outer') && tableJsx.includes('print-table-scroll'), 'DataTableSection must separate print-table-outer and print-table-scroll wrappers');
 assert(tableJsx.includes('onExportExcel'), 'DataTableSection must accept onExportExcel prop');
 assert(!tableJsx.includes('XLSX.utils.table_to_book'), 'DataTableSection must no longer use raw unstyled table_to_book');
 console.log('✅ Test 3 Passed: Balanced 3-page A4 Landscape PDF rules, print header, ECharts beforeprint sync, and unified ExcelJS export verified');
