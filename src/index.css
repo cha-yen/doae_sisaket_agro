@@ -114,11 +114,15 @@
   html {
     font-size: 13px !important;
   }
-  body {
+  html,
+  body,
+  .print-root {
     background: #ffffff !important;
+    background-color: #ffffff !important;
     color: #0f172a !important;
     margin: 0 !important;
     padding: 0 !important;
+    min-height: auto !important;
   }
   main {
     max-width: 100% !important;
@@ -128,7 +132,7 @@
   .exec-card-light,
   .exec-card-dark {
     background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
+    border: 1px solid #e2e8f0 !important;
     box-shadow: none !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
@@ -137,9 +141,9 @@
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    padding-bottom: 8px !important;
-    margin-bottom: 10px !important;
-    border-bottom: 2px solid #059669 !important;
+    padding-bottom: 4px !important;
+    margin-bottom: 12px !important;
+    border-bottom: none !important;
   }
   .print-kpi-grid {
     display: grid !important;
@@ -212,8 +216,9 @@
     height: 100% !important;
   }
   .print-table-page {
-    padding: 12px 14px !important;
-    border-radius: 14px !important;
+    border: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
   }
   .print-table-wrap {
     overflow: visible !important;

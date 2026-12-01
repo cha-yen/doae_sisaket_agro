@@ -113,11 +113,15 @@ const indexCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.css'),
 assert(indexCss.includes('print-color-adjust: exact'), 'index.css must enforce exact print colors');
 assert(indexCss.includes('break-before: page') || indexCss.includes('page-break-before: always'), 'index.css must define explicit page breaks for balanced 3-page PDF');
 assert(indexCss.includes('#smartReportTable'), 'index.css must style #smartReportTable specifically for A4 landscape single-page fit');
+assert(indexCss.includes('.print-root'), 'index.css must override .print-root background to pure white #ffffff in @media print');
+assert(!indexCss.includes('border-bottom: 2px solid #059669'), 'index.css must NOT include green divider line under print header');
+assert(indexCss.includes('border: none !important'), 'index.css must remove outer card border on .print-table-page so Page 3 has single table frame');
 
 const appJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'App.jsx'), 'utf8');
 assert(appJsx.includes('exportAllMonthsToExcel'), 'App.jsx must use exportAllMonthsToExcel for unified multi-tab export');
 assert(appJsx.includes('onExportExcel={handleExportExcel}'), 'App.jsx must pass handleExportExcel to DataTableSection');
 assert(appJsx.includes('print-only-header'), 'App.jsx must include print-only official DOAE executive header');
+assert(appJsx.includes('print-root'), 'App.jsx must tag root container with print-root for pure-white print background');
 assert(appJsx.includes('handlePrintPDF'), 'App.jsx must use handlePrintPDF for coordinated ECharts print');
 
 const loaderJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'ScreenLoaderOverlay.jsx'), 'utf8');
