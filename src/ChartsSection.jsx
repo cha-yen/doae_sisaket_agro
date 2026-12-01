@@ -58,25 +58,35 @@ function EChartBox({ option, height = '320px', onClick, clearOnChange = true, is
     if (!ref.current) return;
     const chart = echarts.init(ref.current, null, { renderer: 'svg' });
     chartRef.current = chart;
+    let restoreRaf = null;
+    let restoreTimer = null;
+    const restoreChartSize = () => {
+      if (!chartRef.current || !ref.current) return;
+      chartRef.current.resize({ width: 'auto', height: 'auto', animation: { duration: 0 } });
+    };
     const handleBeforePrint = () => {
       isPrintingRef.current = true;
       hasAnimatedRef.current = true;
       if (!chartRef.current || !ref.current) return;
-      const w = ref.current.clientWidth;
-      const h = ref.current.clientHeight;
       chartRef.current.clear();
-      if (w > 0 && h > 0) {
-        chartRef.current.resize({ width: w, height: h, animation: { duration: 0 } });
-      } else {
-        chartRef.current.resize({ animation: { duration: 0 } });
-      }
+      chartRef.current.resize({ width: 'auto', height: 'auto', animation: { duration: 0 } });
       if (optionRef.current) {
         chartRef.current.setOption({ ...optionRef.current, animation: false, animationDuration: 0 }, true);
       }
     };
     const handleAfterPrint = () => {
       isPrintingRef.current = false;
-      if (chartRef.current) chartRef.current.resize({ animation: { duration: 0 } });
+      restoreChartSize();
+      if (restoreRaf) cancelAnimationFrame(restoreRaf);
+      restoreRaf = requestAnimationFrame(() => {
+        restoreChartSize();
+        restoreRaf = null;
+      });
+      if (restoreTimer) clearTimeout(restoreTimer);
+      restoreTimer = setTimeout(() => {
+        restoreChartSize();
+        restoreTimer = null;
+      }, 150);
     };
     const printMql = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('print') : null;
     const handlePrintMediaChange = e => {
@@ -88,7 +98,7 @@ function EChartBox({ option, height = '320px', onClick, clearOnChange = true, is
       if (printMql && printMql.matches) {
         handleBeforePrint();
       } else {
-        chart.resize({ animation: { duration: 0 } });
+        chart.resize({ width: 'auto', height: 'auto', animation: { duration: 0 } });
       }
     });
     ro.observe(ref.current);
@@ -132,6 +142,8 @@ function EChartBox({ option, height = '320px', onClick, clearOnChange = true, is
     observer.observe(ref.current);
 
     return () => {
+      if (restoreRaf) cancelAnimationFrame(restoreRaf);
+      if (restoreTimer) clearTimeout(restoreTimer);
       ro.disconnect();
       observer.disconnect();
       window.removeEventListener('beforeprint', handleBeforePrint);

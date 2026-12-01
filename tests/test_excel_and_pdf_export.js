@@ -137,6 +137,9 @@ const chartsJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'ChartsSecti
 assert(chartsJsx.includes('beforeprint'), 'ChartsSection must handle beforeprint to resize charts cleanly for PDF');
 assert(chartsJsx.includes('print-page-break'), 'ChartsSection must mark page 2 boundary with print-page-break');
 assert(chartsJsx.includes('grid: { left: 30, right: 16'), 'overviewBarOption must use grid.left: 30 so rotated left-most crop label is never clipped');
+assert(!chartsJsx.includes('resize({ width: w'), 'ChartsSection must NEVER pass numeric { width: w, height: h } to ECharts resize() because ZRender permanently locks SVGPainter dimensions');
+assert(chartsJsx.includes("resize({ width: 'auto', height: 'auto', animation: { duration: 0 } })"), 'ChartsSection must always use auto width/height in resize() so charts restore 100% full width after Print Preview');
+assert(chartsJsx.includes('restoreChartSize') && chartsJsx.includes('cancelAnimationFrame(restoreRaf)') && chartsJsx.includes('clearTimeout(restoreTimer)'), 'ChartsSection must restore chart dimensions via rAF + fallback timer on afterprint and clean up on unmount');
 
 const tableJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'DataTableSection.jsx'), 'utf8');
 assert(tableJsx.includes('print-table-page'), 'DataTableSection must mark page 3 boundary with print-table-page');
