@@ -182,12 +182,12 @@ console.log('✅ Test 10 Passed: Smooth taste 2.5 animations (Overlay 400ms, Cou
 const avatarPath = path.join(__dirname, '..', 'public', 'admin_avatar.png');
 assert(fs.existsSync(avatarPath), 'public/admin_avatar.png must exist');
 const avatarStats = fs.statSync(avatarPath);
-assert(avatarStats.size > 10000, 'public/admin_avatar.png must be a valid full image (>10KB)');
+assert.strictEqual(avatarStats.size, 67068, 'public/admin_avatar.png must match the updated avatar image (67,068 bytes)');
 
 const contactSectionStart = currentApp.lastIndexOf('นายอนุชิต แสงดี');
 assert(contactSectionStart !== -1, 'Contact modal must display นายอนุชิต แสงดี');
 const contactBlock = currentApp.substring(contactSectionStart - 350, contactSectionStart + 650);
-assert(contactBlock.includes('src="/admin_avatar.png"'), 'Contact modal must render frameless admin avatar from /admin_avatar.png');
+assert(contactBlock.includes('src="/admin_avatar.png?v=2"'), 'Contact modal must render frameless admin avatar from /admin_avatar.png?v=2');
 assert(contactBlock.includes('object-contain'), 'Admin avatar must use object-contain to preserve aspect ratio cleanly');
 assert(!contactBlock.includes('p-5 rounded-2xl bg-slate-50'), 'Contact modal must NOT wrap name in gray box bg-slate-50');
 assert(!contactBlock.includes('block w-full'), 'Phone CTA button must NOT be full-width (block w-full)');
