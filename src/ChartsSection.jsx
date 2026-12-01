@@ -357,7 +357,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
         }
       },
       legend: { show: false },
-      grid: { left: 16, right: 16, bottom: 8, top: 18, containLabel: true },
+      grid: { left: 30, right: 16, bottom: 8, top: 18, containLabel: true },
       xAxis: {
         type: 'category',
         data: displayedCrops.map(c => CROP_META.find(m => m.name === c.name)?.short || c.name),
@@ -485,7 +485,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
         }
       },
       legend: { show: false },
-      grid: { left: 16, right: 16, bottom: 8, top: 18, containLabel: true },
+      grid: { left: 30, right: 16, bottom: 8, top: 18, containLabel: true },
       xAxis: {
         type: 'category',
         data: deepDive.items.map(i => i.name),
