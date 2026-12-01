@@ -104,22 +104,147 @@
 }
 
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
   .no-print {
     display: none !important;
+  }
+  html {
+    font-size: 13px !important;
   }
   body {
     background: #ffffff !important;
     color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
   .exec-card-light,
   .exec-card-dark {
     background: #ffffff !important;
     border: 1px solid #cbd5e1 !important;
     box-shadow: none !important;
-    break-inside: avoid;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .print-only-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 10px !important;
+    border-bottom: 2px solid #059669 !important;
+  }
+  .print-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin-bottom: 12px !important;
+  }
+  .print-kpi-card {
+    padding: 12px 14px !important;
+    border-radius: 14px !important;
+  }
+  .print-page-break {
+    break-before: page !important;
+    page-break-before: always !important;
+    margin-top: 0 !important;
+  }
+  #sec-cumulative {
+    padding: 14px 18px !important;
+    border-radius: 16px !important;
+  }
+  #sec-cumulative .print-chart-box {
+    height: 390px !important;
+    overflow: hidden !important;
+  }
+  #sec-overview {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    margin-bottom: 12px !important;
+  }
+  #sec-overview > div:first-child {
+    grid-column: span 8 / span 8 !important;
+    padding: 12px 16px !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+  }
+  #sec-overview > div:last-child {
+    grid-column: span 4 / span 4 !important;
+    padding: 12px 16px !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+  }
+  #sec-overview .print-chart-box {
+    height: 225px !important;
+    overflow: hidden !important;
+  }
+  #sec-overview .print-donut-box {
+    height: 185px !important;
+    overflow: hidden !important;
+  }
+  #sec-deepdive {
+    padding: 12px 16px !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+  }
+  #sec-deepdive .print-chart-box {
+    height: 215px !important;
+    overflow: hidden !important;
+  }
+  .print-chart-box > div,
+  .print-donut-box > div {
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .print-chart-box svg,
+  .print-donut-box svg,
+  .print-chart-box canvas,
+  .print-donut-box canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .print-table-page {
+    padding: 12px 14px !important;
+    border-radius: 14px !important;
+  }
+  .print-table-wrap {
+    overflow: visible !important;
+    border-radius: 10px !important;
+  }
+  #smartReportTable {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: auto !important;
+    font-size: 6.4pt !important;
+    line-height: 1.2 !important;
+  }
+  #smartReportTable th,
+  #smartReportTable td {
+    position: static !important;
+    min-width: 0 !important;
+    padding: 3.8px 2.5px !important;
+    white-space: nowrap !important;
+  }
+  #smartReportTable th:first-child,
+  #smartReportTable td:first-child {
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+  }
+  #smartReportTable tfoot td {
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+    font-size: 6.5pt !important;
   }
   @page {
     size: A4 landscape;
-    margin: 8mm;
+    margin: 7mm 8mm;
   }
 }
