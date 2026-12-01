@@ -1071,7 +1071,7 @@ export default function App() {
                       <span>ข้อมูลระบบและวัตถุประสงค์</span>
                     </div>
                     <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60">
-                      v2.13.0
+                      v2.13.1
                     </span>
                   </div>
                   <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
@@ -1099,13 +1099,22 @@ export default function App() {
                 </p>
               </div>
             ) : (
-              <div className="text-center space-y-4">
-                <div className="p-5 rounded-2xl bg-slate-50">
+              <div className="flex flex-col items-center text-center pt-1 pb-2">
+                <img
+                  src="/admin_avatar.png"
+                  alt="นายอนุชิต แสงดี"
+                  className="h-32 sm:h-36 w-auto object-contain select-none mb-3"
+                />
+                <div className="space-y-1">
                   <div className="font-bold text-lg sm:text-xl text-slate-800">นายอนุชิต แสงดี</div>
-                  <div className="text-xs sm:text-sm text-slate-500 mt-1">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</div>
+                  <div className="text-xs sm:text-sm text-slate-500">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</div>
                 </div>
-                <a href="tel:[REDACTED_PHONE]" className="block w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm sm:text-base transition">
-                  โทร. [REDACTED_PHONE]
+                <a
+                  href="tel:[REDACTED_PHONE]"
+                  className="mt-5 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm sm:text-base shadow-[0_8px_20px_-6px_rgba(16,185,129,0.5)] hover:shadow-[0_12px_24px_-6px_rgba(16,185,129,0.55)] hover:-translate-y-0.5 active:scale-95 transition-all duration-200"
+                >
+                  <PhoneCall className="w-4 h-4 shrink-0" />
+                  <span>โทร. [REDACTED_PHONE]</span>
                 </a>
               </div>
             )}
