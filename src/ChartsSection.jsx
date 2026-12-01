@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState, useMemo, memo } from 'react';
 import * as echarts from 'echarts/core';
 import { BarChart, LineChart, PieChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent, LegendComponent, MarkLineComponent } from 'echarts/components';
-import { CanvasRenderer } from 'echarts/renderers';
+import { SVGRenderer } from 'echarts/renderers';
 import { TrendingUp, PieChart as PieIcon, BarChart3, Layers, ArrowUpRight, Sparkles, ChevronDown } from 'lucide-react';
 
-echarts.use([BarChart, LineChart, PieChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, CanvasRenderer]);
+echarts.use([BarChart, LineChart, PieChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, SVGRenderer]);
 export const CROP_META = [
   { name: 'ข้าวขาวดอกมะลิ 105', short: 'ข้าวหอมมะลิ', group: 'สินค้าข้าว', icon: './icon_plant/ข้าวหอมมะลิ.png', image: './crops/jasmine-rice.jpg' },
   { name: 'หอมแดง', short: 'หอมแดง', group: 'พืชผัก', icon: './icon_plant/หอมแดง.png', image: './crops/shallot.jpg' },
@@ -43,21 +43,54 @@ const SPROUT_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" 
 const USERS_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:6px;flex-shrink:0;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`;
 const MAPPIN_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:6px;flex-shrink:0;"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
 
-function EChartBox({ option, height = '320px', onClick, clearOnChange = true, isReady = true }) {
+function EChartBox({ option, height = '320px', onClick, clearOnChange = true, isReady = true, printClassName = 'print-chart-box' }) {
   const ref = useRef(null);
   const chartRef = useRef(null);
   const onClickRef = useRef(onClick);
   onClickRef.current = onClick;
   const inViewRef = useRef(false);
   const hasAnimatedRef = useRef(false);
+  const isPrintingRef = useRef(false);
   const optionRef = useRef(option);
   optionRef.current = option;
 
   useEffect(() => {
     if (!ref.current) return;
-    const chart = echarts.init(ref.current);
+    const chart = echarts.init(ref.current, null, { renderer: 'svg' });
     chartRef.current = chart;
-    const ro = new ResizeObserver(() => chart.resize());
+    const handleBeforePrint = () => {
+      isPrintingRef.current = true;
+      hasAnimatedRef.current = true;
+      if (!chartRef.current || !ref.current) return;
+      const w = ref.current.clientWidth;
+      const h = ref.current.clientHeight;
+      chartRef.current.clear();
+      if (w > 0 && h > 0) {
+        chartRef.current.resize({ width: w, height: h, animation: { duration: 0 } });
+      } else {
+        chartRef.current.resize({ animation: { duration: 0 } });
+      }
+      if (optionRef.current) {
+        chartRef.current.setOption({ ...optionRef.current, animation: false, animationDuration: 0 }, true);
+      }
+    };
+    const handleAfterPrint = () => {
+      isPrintingRef.current = false;
+      if (chartRef.current) chartRef.current.resize({ animation: { duration: 0 } });
+    };
+    const printMql = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('print') : null;
+    const handlePrintMediaChange = e => {
+      if (e.matches) handleBeforePrint();
+      else handleAfterPrint();
+    };
+
+    const ro = new ResizeObserver(() => {
+      if (printMql && printMql.matches) {
+        handleBeforePrint();
+      } else {
+        chart.resize({ animation: { duration: 0 } });
+      }
+    });
     ro.observe(ref.current);
 
     const handleClick = params => {
@@ -65,11 +98,18 @@ function EChartBox({ option, height = '320px', onClick, clearOnChange = true, is
     };
     chart.on('click', handleClick);
 
+    window.addEventListener('beforeprint', handleBeforePrint);
+    window.addEventListener('afterprint', handleAfterPrint);
+    if (printMql && printMql.addEventListener) {
+      printMql.addEventListener('change', handlePrintMediaChange);
+    }
+
     const observer = new IntersectionObserver(
       entries => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             inViewRef.current = true;
+            if (isPrintingRef.current) return;
             if (chartRef.current && optionRef.current && isReady && !hasAnimatedRef.current) {
               hasAnimatedRef.current = true;
               chartRef.current.clear();
@@ -94,6 +134,11 @@ function EChartBox({ option, height = '320px', onClick, clearOnChange = true, is
     return () => {
       ro.disconnect();
       observer.disconnect();
+      window.removeEventListener('beforeprint', handleBeforePrint);
+      window.removeEventListener('afterprint', handleAfterPrint);
+      if (printMql && printMql.removeEventListener) {
+        printMql.removeEventListener('change', handlePrintMediaChange);
+      }
       chart.off('click', handleClick);
       chart.dispose();
       chartRef.current = null;
@@ -126,7 +171,7 @@ function EChartBox({ option, height = '320px', onClick, clearOnChange = true, is
     }
   }, [option, clearOnChange, isReady]);
 
-  return <div ref={ref} style={{ width: '100%', height }} />;
+  return <div ref={ref} className={printClassName} style={{ width: '100%', height }} />;
 }
 
 function formatPct(val, total) {
@@ -803,7 +848,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
               <p className="text-xs opacity-55">แสดงข้อมูลพื้นที่เพาะปลูกและจำนวนเกษตรกรตามจริงในแต่ละเดือน</p>
             </div>
           </div>
-          <div className="inline-flex rounded-full p-1 bg-slate-500/8">
+          <div className="no-print inline-flex rounded-full p-1 bg-slate-500/8">
             <button
               type="button"
               onClick={() => setTrendMetric('all')}
@@ -837,7 +882,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
         </div>
         <EChartBox option={cumulativeLineOption} height="340px" isReady={isReady} />
       </div>
-      <div id="sec-overview" className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div id="sec-overview" className="print-page-break grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className={`lg:col-span-8 rounded-3xl p-6 ${cardCls}`}>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2.5">
@@ -866,16 +911,16 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
               <PieIcon className="w-6 h-6 text-emerald-500 shrink-0" />
               <h2 className="font-heading font-bold text-base">สัดส่วน 5 กลุ่มพืช</h2>
             </div>
-            <div className="inline-flex rounded-full p-1 bg-slate-500/8">
+            <div className="no-print inline-flex rounded-full p-1 bg-slate-500/8">
               <button onClick={() => setDonutMetric('area')} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'area' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ไร่</button>
               <button onClick={() => setDonutMetric('hh')} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'hh' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ครัวเรือน</button>
             </div>
           </div>
           <div className="flex-1 flex flex-col items-center justify-center">
             <div className="w-full">
-              <EChartBox option={donutOption} height="285px" clearOnChange={true} isReady={isReady} />
+              <EChartBox option={donutOption} height="285px" clearOnChange={true} isReady={isReady} printClassName="print-donut-box" />
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 -mt-2">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 -mt-2 print:mt-1.5 print:gap-x-3">
               {donutEntries.map(e => (
                 <div key={e.name} className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
                   <span className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs" style={{ backgroundColor: e.color }} />
@@ -896,7 +941,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
             </div>
           </div>
 
-          <div className="relative" ref={cropDropdownRef}>
+          <div className="no-print relative" ref={cropDropdownRef}>
             <button
               type="button"
               onClick={() => setCropDropdownOpen(!cropDropdownOpen)}

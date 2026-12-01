@@ -1,5 +1,4 @@
 import React, { useState, useMemo, memo, useRef, useEffect, useLayoutEffect } from 'react';
-import * as XLSX from 'xlsx';
 import { Table, Search, FileSpreadsheet, Clock, ChevronDown, ArrowUpDown, Info, ExternalLink, Calendar, X } from 'lucide-react';
 import { CROP_META } from './ChartsSection.jsx';
 import Tooltip from './Tooltip.jsx';
@@ -111,7 +110,8 @@ const DataTableSection = memo(function DataTableSection({
   selectedDistrict,
   currentMonth,
   darkMode,
-  onToast
+  onToast,
+  onExportExcel
 }) {
   const [search, setSearch] = useState('');
   const [activeGroup, setActiveGroup] = useState('ALL');
@@ -189,11 +189,11 @@ const DataTableSection = memo(function DataTableSection({
   }, [filteredDistricts]);
 
   const exportToExcel = () => {
-    const tableEl = document.getElementById('smartReportTable');
-    if (!tableEl) return;
-    const wb = XLSX.utils.table_to_book(tableEl, { sheet: currentMonth || 'ข้อมูลการเกษตร' });
-    XLSX.writeFile(wb, `รายงานพืชเศรษฐกิจ_ศรีสะเกษ_${currentMonth || 'ล่าสุด'}.xlsx`);
-    if (onToast) onToast('ส่งออกไฟล์ Excel สำเร็จเรียบร้อย');
+    if (typeof onExportExcel === 'function') {
+      onExportExcel();
+    } else if (onToast) {
+      onToast('ไม่พบฟังก์ชันส่งออก Excel');
+    }
   };
 
   const cardCls = darkMode ? 'exec-card-dark text-slate-100 card-lift' : 'exec-card-light text-slate-800 bg-white card-lift border border-slate-200/60';
@@ -203,7 +203,7 @@ const DataTableSection = memo(function DataTableSection({
   const currentSortMeta = SORT_OPTIONS.find(s => s.value === sortBy) || SORT_OPTIONS[0];
 
   return (
-    <div className={`rounded-3xl ${cardCls} p-6 sm:p-7 space-y-5`}>
+    <div className={`print-page-break print-table-page rounded-3xl ${cardCls} p-6 sm:p-7 space-y-5`}>
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
@@ -213,7 +213,7 @@ const DataTableSection = memo(function DataTableSection({
                 ตารางฐานข้อมูลรายอำเภอ (พืชเศรษฐกิจ 12 ชนิด)
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                แสดงรายละเอียดพื้นที่เพาะปลูกและจำนวนเกษตรกรแยกรายอำเภอ ครอบคลุมพืชเศรษฐกิจ 12 ชนิด
+                แสดงรายละเอียดพื้นที่เพาะปลูกและจำนวนเกษตรกรแยกรายอำเภอ ครอบคลุมพืชเศรษฐกิจ 12 ชนิด · ประจำเดือน{currentMonth || ''}
               </p>
             </div>
           </div>
@@ -221,7 +221,7 @@ const DataTableSection = memo(function DataTableSection({
           <button
             type="button"
             onClick={exportToExcel}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_8px_25px_-6px_rgba(16,185,129,0.4)] transition cursor-pointer shrink-0"
+            className="no-print flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_8px_25px_-6px_rgba(16,185,129,0.4)] transition cursor-pointer shrink-0"
           >
             <FileSpreadsheet className="w-4 h-4" />
             <span>ส่งออก Excel</span>
@@ -376,8 +376,8 @@ const DataTableSection = memo(function DataTableSection({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-700/80 overflow-hidden bg-white dark:bg-slate-900 shadow-xs">
-        <div className="w-full overflow-x-auto custom-scrollbar bg-white dark:bg-slate-900">
+      <div className="print-table-wrap rounded-2xl border border-slate-200 dark:border-slate-700/80 overflow-hidden bg-white dark:bg-slate-900 shadow-xs">
+        <div className="print-table-wrap w-full overflow-x-auto custom-scrollbar bg-white dark:bg-slate-900">
           <table
             id="smartReportTable"
             className="w-full min-w-[1200px] border-collapse text-[10px] sm:text-[10.5px] leading-tight tabular-nums bg-white dark:bg-slate-900"
@@ -532,11 +532,14 @@ const DataTableSection = memo(function DataTableSection({
           href="https://tinyurl.com/ssk-crop"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-semibold hover:underline self-start sm:self-auto shrink-0 transition"
+          className="no-print inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-semibold hover:underline self-start sm:self-auto shrink-0 transition"
         >
           <span>แดชบอร์ดกลุ่มส่งเสริมและพัฒนาการผลิต (ssk-crop)</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </a>
+        <span className="hidden print:inline text-slate-400 font-medium shrink-0">
+          © 2569 กรมส่งเสริมการเกษตร
+        </span>
       </div>
   </div>
 );

@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import * as XLSX from 'xlsx';
 import {
   Calendar, MapPin, RefreshCw, Printer, ExternalLink, PhoneCall,
   CheckCircle2, Clock, Sprout, Users, Compass, MoreVertical,
@@ -13,6 +12,7 @@ import DistrictUpdateModal, { getNowThaiDateTimeString, getCurrentThaiMonthStrin
 import Tooltip from './Tooltip.jsx';
 import ScreenLoaderOverlay from './ScreenLoaderOverlay.jsx';
 import { useAnimatedCounter } from './useAnimatedCounter.js';
+import { exportAllMonthsToExcel } from './exportExcel.js';
 
 const DEFAULT_FORM_URL = (typeof import.meta !== 'undefined' && (import.meta.env?.VITE_DEFAULT_FORM_URL || import.meta.env?.DEFAULT_FORM_URL)) || '';
 const DISTRICT_NAMES = [
@@ -312,29 +312,92 @@ export default function App() {
       }, remaining);
     }
   };
-  const handleExportExcel = () => {
+  const fetchMonthDatasetForExport = useCallback(async (monthName) => {
+    const cacheKey = 'doae_sisaket_cache_v7_' + (monthName || 'latest');
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = normalizeDataset(JSON.parse(cached));
+        if (parsed && Array.isArray(parsed.districts)) {
+          return parsed;
+        }
+      }
+    } catch {}
+
+    try {
+      if (typeof window !== 'undefined' && window.google?.script?.run) {
+        return await new Promise(resolve => {
+          window.google.script.run
+            .withSuccessHandler(res => {
+              if (res && Array.isArray(res.districts)) {
+                const clean = normalizeDataset(res);
+                try { localStorage.setItem(cacheKey, JSON.stringify(clean)); } catch {}
+                resolve(clean);
+              } else {
+                resolve(null);
+              }
+            })
+            .withFailureHandler(() => resolve(null))
+            .getDashboardData(monthName || null, false);
+        });
+      }
+      const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
+      const url = new URL('/api/dashboard', baseUrl);
+      if (monthName) url.searchParams.set('month', monthName);
+      const resp = await fetch(url.toString(), {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+      });
+      const json = await resp.json();
+      if (json && Array.isArray(json.districts)) {
+        const clean = normalizeDataset(json);
+        try { localStorage.setItem(cacheKey, JSON.stringify(clean)); } catch {}
+        return clean;
+      }
+    } catch {}
+    return null;
+  }, []);
+
+  const handleExportExcel = async () => {
     setOpenDropdown(null);
-    const tableEl = document.getElementById('smartReportTable');
-    if (!tableEl) return;
+    if (!data || !Array.isArray(data.districts)) {
+      showToast('ยังไม่มีข้อมูลสำหรับส่งออก');
+      return;
+    }
+    const monthsToExport = Array.isArray(data.months) && data.months.length > 0
+      ? data.months
+      : [selectedMonth || data.currentMonth || getCurrentThaiMonthString()];
     setScreenLoadingType('excel');
-    setScreenLoadingMsg(`กำลังจัดเตรียมไฟล์รายงาน Excel (${selectedMonth || 'ประจำเดือน'})...`);
+    setScreenLoadingMsg(`กำลังจัดเตรียมไฟล์ Excel (${monthsToExport.length} แท็บเดือน)...`);
     setScreenLoading(true);
     const startMs = Date.now();
     try {
-      const wb = XLSX.utils.table_to_book(tableEl, { sheet: selectedMonth || 'ข้อมูลการเกษตร' });
-      XLSX.writeFile(wb, `รายงานพืชเศรษฐกิจ_ศรีสะเกษ_${selectedMonth || 'ล่าสุด'}.xlsx`);
-      showToast('ส่งออกไฟล์ Excel สำเร็จเรียบร้อย');
+      const res = await exportAllMonthsToExcel({
+        months: monthsToExport,
+        currentData: data,
+        fetchMonthDataset: fetchMonthDatasetForExport,
+        fileName: `รายงานพืชเศรษฐกิจ_12_ชนิด_ศรีสะเกษ_${monthsToExport[0] || 'ล่าสุด'}.xlsx`
+      });
+      showToast(`ส่งออกไฟล์ Excel สำเร็จ (${res.tabCount} แท็บเดือน · เฉพาะข้อมูลสาธารณะ)`);
     } catch (err) {
-      showToast('เกิดข้อผิดพลาดในการส่งออกไฟล์');
+      showToast('เกิดข้อผิดพลาดในการส่งออกไฟล์ Excel');
     } finally {
       const elapsed = Date.now() - startMs;
-      const minDuration = 3000;
+      const minDuration = 1200;
       const remaining = Math.max(0, minDuration - elapsed);
       setTimeout(() => {
         setScreenLoading(false);
         setScreenLoadingType('main');
       }, remaining);
     }
+  };
+
+  const handlePrintPDF = () => {
+    setOpenDropdown(null);
+    window.dispatchEvent(new Event('beforeprint'));
+    setTimeout(() => {
+      window.print();
+    }, 220);
   };
   const kpi = useMemo(() => {
     if (!data) return { area: 0, hh: 0, avg: 0, activeCrops: 0, reported: 0, totalDist: 22, pct: 0 };
@@ -726,7 +789,7 @@ export default function App() {
                     <span>ส่งออกไฟล์ Excel (.xlsx)</span>
                   </button>
                   <button
-                    onClick={() => { setOpenDropdown(null); setTimeout(() => window.print(), 150); }}
+                    onClick={handlePrintPDF}
                     className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                   >
                     <Printer className="w-4 h-4 text-rose-500 shrink-0" />
@@ -784,8 +847,29 @@ export default function App() {
         </div>
       </header>
       <main className="max-w-[1560px] mx-auto px-4 lg:px-8 mt-2 space-y-6 tabular-nums">
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-          <div className={`relative overflow-hidden rounded-3xl p-6 ${cardCls} card-lift border border-slate-200/60`}>
+        <div className="hidden print-only-header">
+          <div className="flex items-center gap-3">
+            <img src="/doae_logo.png" alt="DOAE Logo" className="w-11 h-11 object-contain shrink-0" />
+            <div>
+              <div className="font-bold text-base text-slate-900 leading-tight">
+                รายงานสถานการณ์พืชเศรษฐกิจ 12 ชนิด จังหวัดศรีสะเกษ
+              </div>
+              <div className="text-xs text-slate-500">
+                กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร
+              </div>
+            </div>
+          </div>
+          <div className="text-right text-xs text-slate-600 space-y-0.5">
+            <div className="font-bold text-emerald-700">
+              รอบข้อมูล: ประจำเดือน{selectedMonth || data?.currentMonth || getCurrentThaiMonthString()}
+            </div>
+            <div>
+              ขอบเขต: {selectedDistrict === 'ALL' ? `ภาพรวมทั้งจังหวัด (${kpi.totalDist} อำเภอ)` : `อำเภอ${selectedDistrict}`} · พิมพ์เมื่อ {getNowThaiDateTimeString()}
+            </div>
+          </div>
+        </div>
+        <div className="print-kpi-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          <div className={`print-kpi-card relative overflow-hidden rounded-3xl p-6 ${cardCls} card-lift border border-slate-200/60`}>
             <div
               className="pointer-events-none absolute -top-6 -right-6 w-36 h-36"
               style={{ background: 'radial-gradient(circle at top right, rgba(14, 165, 233, 0.24) 0%, rgba(14, 165, 233, 0.06) 45%, transparent 72%)' }}
@@ -802,7 +886,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className={`relative overflow-hidden rounded-3xl p-6 ${cardCls} card-lift border border-slate-200/60`}>
+          <div className={`print-kpi-card relative overflow-hidden rounded-3xl p-6 ${cardCls} card-lift border border-slate-200/60`}>
             <div
               className="pointer-events-none absolute -top-6 -right-6 w-36 h-36"
               style={{ background: 'radial-gradient(circle at top right, rgba(16, 185, 129, 0.25) 0%, rgba(16, 185, 129, 0.06) 45%, transparent 72%)' }}
@@ -819,7 +903,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className={`relative overflow-hidden rounded-3xl p-6 ${cardCls} card-lift border border-slate-200/60`}>
+          <div className={`print-kpi-card relative overflow-hidden rounded-3xl p-6 ${cardCls} card-lift border border-slate-200/60`}>
             <div
               className="pointer-events-none absolute -top-6 -right-6 w-36 h-36"
               style={{ background: 'radial-gradient(circle at top right, rgba(245, 158, 11, 0.25) 0%, rgba(245, 158, 11, 0.06) 45%, transparent 72%)' }}
@@ -837,7 +921,7 @@ export default function App() {
           </div>
 
           <Tooltip content={cycleInfo.scheduleTip} position="bottom" className="w-full h-full block">
-            <div className={`relative overflow-hidden rounded-3xl p-6 h-full ${cardCls} card-lift border border-slate-200/60`}>
+            <div className={`print-kpi-card relative overflow-hidden rounded-3xl p-6 h-full ${cardCls} card-lift border border-slate-200/60`}>
               <div
                 className="pointer-events-none absolute -top-6 -right-6 w-36 h-36"
                 style={{ background: 'radial-gradient(circle at top right, rgba(139, 92, 246, 0.24) 0%, rgba(139, 92, 246, 0.06) 45%, transparent 72%)' }}
@@ -1004,6 +1088,7 @@ export default function App() {
           currentMonth={selectedMonth || data?.currentMonth || getCurrentThaiMonthString()}
           darkMode={false}
           onToast={showToast}
+          onExportExcel={handleExportExcel}
         />
       </main>
       </div>
@@ -1071,7 +1156,7 @@ export default function App() {
                       <span>ข้อมูลระบบและวัตถุประสงค์</span>
                     </div>
                     <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60">
-                      v2.13.2
+                      v2.14.0
                     </span>
                   </div>
                   <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
