@@ -456,9 +456,8 @@ export default function App() {
     const now = new Date(nowMs);
     const year = now.getFullYear();
     const month = now.getMonth();
-    const date = now.getDate();
 
-    const openTimeMs = new Date(year, month, 5, 0, 0, 0, 0).getTime();
+    const openTimeMs = new Date(year, month, 1, 0, 0, 0, 0).getTime();
     const closeTimeMs = new Date(year, month, 25, 23, 59, 59, 999).getTime();
     const currentMonthThai = thaiMonthsShort[month];
     const currentYearThai = year + 543;
@@ -478,34 +477,11 @@ export default function App() {
         mainNumber: days > 0 ? `${days} วัน ${timeStr}` : timeStr,
         unit: '',
         subText: `ตัดยอด 25 ${currentMonthThai} ${currentYearThai} เวลา 23:59 น.`,
-        scheduleTip: 'เปิดรับข้อมูลทุกวันที่ 5 เวลา 00:00 น. ถึง วันที่ 25 เวลา 23:59 น. ของทุกเดือน'
+        scheduleTip: 'เปิดรับข้อมูลทุกวันที่ 1 เวลา 00:00 น. ถึง วันที่ 25 เวลา 23:59 น. ของทุกเดือน'
       };
     }
 
-    if (nowMs < openTimeMs) {
-      const nextOpenDate = new Date(year, month, 5, 0, 0, 0, 0);
-      const nextDiffSec = Math.max(0, Math.floor((nextOpenDate.getTime() - nowMs) / 1000));
-      const nextDays = Math.floor(nextDiffSec / 86400);
-      const nextHours = Math.floor((nextDiffSec % 86400) / 3600);
-      const nextMinutes = Math.floor((nextDiffSec % 3600) / 60);
-      const nextSeconds = nextDiffSec % 60;
-      const nextTimeStr = `${pad(nextHours)}:${pad(nextMinutes)}:${pad(nextSeconds)}`;
-      const nextCountdownDisplay = nextDays > 0 ? `${nextDays} วัน ${nextTimeStr}` : nextTimeStr;
-      const targetMonthThai = thaiMonthsShort[month];
-      const targetYearThai = year + 543;
-
-      return {
-        status: 'upcoming',
-        isOpen: false,
-        title: 'สถานะรอบรับข้อมูล',
-        mainNumber: 'รอเปิดรับข้อมูล',
-        unit: '',
-        subText: `เปิดรอบใหม่ 5 ${targetMonthThai} (เหลืออีก ${nextCountdownDisplay})`,
-        scheduleTip: `รอบประจำเดือน ${targetMonthThai} ${targetYearThai} จะเปิดรับข้อมูลในวันที่ 5 ${targetMonthThai} เวลา 00:00 น. ในอีก ${nextCountdownDisplay}`
-      };
-    }
-
-    const nextOpenDate = new Date(year, month + 1, 5, 0, 0, 0, 0);
+    const nextOpenDate = new Date(year, month + 1, 1, 0, 0, 0, 0);
     const nextDiffSec = Math.max(0, Math.floor((nextOpenDate.getTime() - nowMs) / 1000));
     const nextDays = Math.floor(nextDiffSec / 86400);
     const nextHours = Math.floor((nextDiffSec % 86400) / 3600);
@@ -522,17 +498,17 @@ export default function App() {
       title: 'สถานะรอบรับข้อมูล',
       mainNumber: 'ปิดรับข้อมูลแล้ว',
       unit: '',
-      subText: `เปิดรอบใหม่ 5 ${nextMonthThai} (เหลืออีก ${nextCountdownDisplay})`,
-      scheduleTip: `ปิดรับข้อมูลเพื่อประมวลผลสรุปยอด / เปิดรอบถัดไปวันที่ 5 ${nextMonthThai} ${nextYearThai} ในอีก ${nextCountdownDisplay}`
+      subText: `เปิดรอบใหม่ 1 ${nextMonthThai} (เหลืออีก ${nextCountdownDisplay})`,
+      scheduleTip: `ปิดรับข้อมูลเพื่อประมวลผลสรุปยอด / เปิดรอบถัดไปวันที่ 1 ${nextMonthThai} ${nextYearThai} ในอีก ${nextCountdownDisplay}`
     };
   }, [selectedMonth, data?.months, data?.currentMonth, nowMs]);
 
   const temporalSummary = useMemo(() => {
     const currentMonthLabel = selectedMonth || data?.currentMonth || getCurrentThaiMonthString();
     return {
-      earliestDate: `5 ${currentMonthLabel}`,
+      earliestDate: `1 ${currentMonthLabel}`,
       latestTime: `25 ${currentMonthLabel} เวลา 23:59 น.`,
-      rangeText: `5 – 25 ${currentMonthLabel}`
+      rangeText: `1 – 25 ${currentMonthLabel}`
     };
   }, [data?.currentMonth, selectedMonth]);
 
@@ -1136,9 +1112,9 @@ export default function App() {
                     <span>รอบเวลาเปิด-ปิดรับข้อมูลประจำเดือน</span>
                   </div>
                   <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
-                    <li><strong>เปิดรับข้อมูล:</strong> ทุกวันที่ 5 เวลา 00:00 น. ของทุกเดือน</li>
+                    <li><strong>เปิดรับข้อมูล:</strong> ทุกวันที่ 1 เวลา 00:00 น. ของทุกเดือน</li>
                     <li><strong>ปิดรับข้อมูล (ตัดยอด):</strong> ทุกวันที่ 25 เวลา 23:59 น. ของทุกเดือน</li>
-                    <li><strong>ช่วงพักระบบและสรุปผล:</strong> วันที่ 26 จนถึงสิ้นเดือน และวันที่ 1–4 ของเดือนถัดไป (เพื่อให้ระบบประมวลผลสรุปยอด)</li>
+                    <li><strong>ช่วงพักระบบและสรุปผล:</strong> วันที่ 26 จนถึงสิ้นเดือนของทุกเดือน (เพื่อให้ระบบประมวลผลสรุปยอด)</li>
                   </ul>
                 </div>
                 <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/50 border border-emerald-100/80 space-y-2.5 text-xs sm:text-[14px] leading-relaxed">
@@ -1161,13 +1137,13 @@ export default function App() {
                       <span>ข้อมูลระบบและวัตถุประสงค์</span>
                     </div>
                     <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60">
-                      v2.14.4
+                      v2.15.0
                     </span>
                   </div>
                   <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
                     <li><strong>ชื่อระบบ:</strong> ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด จังหวัดศรีสะเกษ</li>
                     <li><strong>วัตถุประสงค์:</strong> เพื่อติดตาม รวบรวม และประมวลผลข้อมูลทะเบียนเกษตรกรและพื้นที่เพาะปลูกประจำเดือนจากทั้ง 22 อำเภอ สนับสนุนการวางแผนยุทธศาสตร์และการตัดสินใจเชิงนโยบาย</li>
-                    <li><strong>รอบข้อมูล:</strong> ประจำเดือนพฤศจิกายน 2569 (ตัดยอดทุกวันที่ 25 ของเดือน)</li>
+                    <li><strong>รอบข้อมูล:</strong> เปิดรับข้อมูลทุกวันที่ 1 – 25 ของทุกเดือน (ตัดยอดทุกวันที่ 25 เวลา 23:59 น.)</li>
                   </ul>
                 </div>
                 <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/50 border border-emerald-100/80 space-y-2 text-xs sm:text-[14px] leading-relaxed">

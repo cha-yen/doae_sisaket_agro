@@ -13,17 +13,8 @@ function getSubmissionCycleInfo(targetDate = new Date()) {
   const year = targetDate.getFullYear();
   const month = targetDate.getMonth();
 
-  const cycleStart = new Date(year, month, 5, 0, 0, 0);
+  const cycleStart = new Date(year, month, 1, 0, 0, 0);
   const cycleEnd = new Date(year, month, 25, 23, 59, 59);
-
-  if (day < 5) {
-    return {
-      isOpen: false,
-      cycleStart,
-      cycleEnd,
-      reason: 'ระบบจะเปิดให้บันทึกข้อมูลวันที่ 5 ของเดือน เวลา 00:00 น.'
-    };
-  }
 
   if (day > 25) {
     return {
@@ -53,10 +44,13 @@ const cycleNov10 = getSubmissionCycleInfo(nov10);
 assert.strictEqual(cycleNov10.isOpen, true, 'Nov 10, 2026 must be open (isOpen: true)');
 console.log('✓ Nov 10, 2026 cycle calculation correctly results in isOpen = true');
 
-const nov2 = new Date(2026, 10, 2);
-const cycleNov2 = getSubmissionCycleInfo(nov2);
-assert.strictEqual(cycleNov2.isOpen, false, 'Nov 2, 2026 must be closed (isOpen: false)');
-console.log('✓ Nov 2, 2026 cycle calculation correctly results in isOpen = false before 5th');
+const dec1 = new Date(2026, 11, 1);
+const cycleDec1 = getSubmissionCycleInfo(dec1);
+assert.strictEqual(cycleDec1.isOpen, true, 'Dec 1, 2026 must be open (isOpen: true)');
+const dec2 = new Date(2026, 11, 2);
+const cycleDec2 = getSubmissionCycleInfo(dec2);
+assert.strictEqual(cycleDec2.isOpen, true, 'Dec 2, 2026 must be open (isOpen: true)');
+console.log('✓ Dec 1 and Dec 2, 2026 cycle calculations correctly result in isOpen = true (days 1-25)');
 
 const appContent = fs.readFileSync(path.join(__dirname, '..', 'src', 'App.jsx'), 'utf-8');
 
