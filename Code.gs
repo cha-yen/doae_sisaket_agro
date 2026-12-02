@@ -354,7 +354,7 @@ function fillBlankWithZeroForCompletedMonth_(sheet) {
 function isSubmissionCycleOpen_(dateObj) {
   const d = dateObj || new Date();
   const day = Number(Utilities.formatDate(d, 'Asia/Bangkok', 'd'));
-  return day >= 5 && day <= 25;
+  return day >= 1 && day <= 25;
 }
 
 function formatContactInfo_() {
@@ -382,7 +382,7 @@ function buildConfirmationMessage_(monthYear) {
 function buildClosedMessageBeforeFifth_(monthYear) {
   const office = CONFIG.OFFICE_NAME || 'สำนักงานเกษตรจังหวัดศรีสะเกษ';
   const reportTitle = `แบบรายงานข้อมูลสถานการณ์การปลูกพืชเศรษฐกิจ 12 ชนิด ประจำเดือน ${monthYear}`;
-  const statusMsg = `ระบบจะเปิดรับข้อมูลในวันที่ 5 ${monthYear} เวลา 00:00 น.`;
+  const statusMsg = `ระบบจะเปิดรับข้อมูลในวันที่ 1 ${monthYear} เวลา 00:00 น.`;
   const dashLine = formatDashboardUrl_();
   const contactLine = `ผู้ประสานงาน: ${formatContactInfo_()}`;
   return `${office}\n${reportTitle}\n\n${statusMsg}\n\n${dashLine}\n\n${contactLine}`;
@@ -393,7 +393,7 @@ function buildClosedMessageCompletedAll_(monthYear) {
   const reportTitle = `แบบรายงานข้อมูลสถานการณ์การปลูกพืชเศรษฐกิจ 12 ชนิด ประจำเดือน ${monthYear}`;
   const nextMonthName = getNextMonthSheetName();
   const statusMsg = `ขณะนี้เจ้าหน้าที่ผู้รับผิดชอบระดับอำเภอ ได้รายงานข้อมูลครบถ้วนทั้ง ${CONFIG.TOTAL_DISTRICTS} อำเภอเรียบร้อยแล้ว ขอขอบคุณทุกท่านครับ`;
-  const nextMsg = `ระบบจะเปิดรับข้อมูลรอบถัดไป (ประจำเดือน ${nextMonthName}) ในวันที่ 5 ${nextMonthName} เวลา 00:00 น.`;
+  const nextMsg = `ระบบจะเปิดรับข้อมูลรอบถัดไป (ประจำเดือน ${nextMonthName}) ในวันที่ 1 ${nextMonthName} เวลา 00:00 น.`;
   const dashLine = formatDashboardUrl_();
   const contactLine = `ผู้ประสานงาน: ${formatContactInfo_()}`;
   return `${office}\n${reportTitle}\n\n${statusMsg}\n\n${nextMsg}\n\n${dashLine}\n\n${contactLine}`;
@@ -404,7 +404,7 @@ function buildClosedMessageAfterTwentyFifth_(monthYear) {
   const reportTitle = `แบบรายงานข้อมูลสถานการณ์การปลูกพืชเศรษฐกิจ 12 ชนิด ประจำเดือน ${monthYear}`;
   const nextMonthName = getNextMonthSheetName();
   const statusMsg = `สิ้นสุดระยะเวลารับข้อมูลประจำเดือน ${monthYear} แล้ว`;
-  const nextMsg = `ระบบจะเปิดรับข้อมูลรอบถัดไป (ประจำเดือน ${nextMonthName}) ในวันที่ 5 ${nextMonthName} เวลา 00:00 น.`;
+  const nextMsg = `ระบบจะเปิดรับข้อมูลรอบถัดไป (ประจำเดือน ${nextMonthName}) ในวันที่ 1 ${nextMonthName} เวลา 00:00 น.`;
   const dashLine = formatDashboardUrl_();
   const contactLine = `ผู้ประสานงาน: ${formatContactInfo_()}`;
   return `${office}\n${reportTitle}\n\n${statusMsg}\n\n${nextMsg}\n\n${dashLine}\n\n${contactLine}`;
@@ -419,7 +419,7 @@ function buildFormDescription_(monthYear) {
   const reportTitle = `แบบรายงานข้อมูลสถานการณ์การปลูกพืชเศรษฐกิจ 12 ชนิด ประจำเดือน ${monthYear}`;
   const instruction = 'ขอความอนุเคราะห์เจ้าหน้าที่ผู้รับผิดชอบระดับอำเภอ กรอกข้อมูลจำนวนครัวเรือนและพื้นที่เพาะปลูก (ไร่)';
   const note = '(หมายเหตุ: หากพืชชนิดใดไม่มีการเพาะปลูกในพื้นที่ให้ใส่ 0 และพื้นที่เพาะปลูก (ไร่) สามารถกรอกทศนิยมได้สูงสุด 2 ตำแหน่ง)';
-  const cycleLine = 'รอบการรับข้อมูล: วันที่ 5 เวลา 00:00 น. ถึงวันที่ 25 เวลา 23:59 น. ของทุกเดือน';
+  const cycleLine = 'รอบการรับข้อมูล: วันที่ 1 เวลา 00:00 น. ถึงวันที่ 25 เวลา 23:59 น. ของทุกเดือน';
   const contactLine = `ผู้ประสานงาน: ${formatContactInfo_()}`;
   return `${office}\n${reportTitle}\n${instruction}\n\n${note}\n\n${cycleLine}\n\n${contactLine}`;
 }
@@ -466,7 +466,7 @@ function syncForm_(monthYear, remainingDistricts) {
   }
 
   if (!isOpen) {
-    const closedMsg = day < 5 ? buildClosedMessageBeforeFifth_(monthYear) : buildClosedMessageAfterTwentyFifth_(monthYear);
+    const closedMsg = buildClosedMessageAfterTwentyFifth_(monthYear);
     setClosedFormState_(form, closedMsg);
     return;
   }
@@ -486,7 +486,7 @@ function updateFormDistrictChoices(form, districtList) {
 function onFormSubmit(e) {
   if (!e || !e.namedValues) return;
   if (!isSubmissionCycleOpen_(new Date())) {
-    logEvent_('WARN', 'onFormSubmit', 'ได้รับข้อมูลนอกช่วงเวลารับข้อมูล (วันที่ 5-25)');
+    logEvent_('WARN', 'onFormSubmit', 'ได้รับข้อมูลนอกช่วงเวลารับข้อมูล (วันที่ 1-25)');
     return;
   }
   const lock = LockService.getScriptLock();
