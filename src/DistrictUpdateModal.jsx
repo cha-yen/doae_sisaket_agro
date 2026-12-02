@@ -118,15 +118,15 @@ export default function DistrictUpdateModal({
 
   useEffect(() => {
     if (currentDistrictObj) {
+      const isReported = Boolean(currentDistrictObj.reported);
       const initialMap = {};
       CROP_META.forEach(c => {
         const existing = currentDistrictObj.crops?.[c.name];
-
         const hasHH = existing && existing.hh !== undefined && existing.hh !== null && existing.hh !== '';
         const hasArea = existing && existing.area !== undefined && existing.area !== null && existing.area !== '';
         initialMap[c.name] = {
-          hh: hasHH ? String(existing.hh) : '',
-          area: hasArea ? String(existing.area) : ''
+          hh: (isReported && hasHH) ? String(existing.hh) : '',
+          area: (isReported && hasArea) ? String(existing.area) : ''
         };
       });
       setCropInputs(initialMap);
@@ -313,12 +313,13 @@ export default function DistrictUpdateModal({
     if (reporterPhone.replace(/\D/g, '') !== '') return true;
 
     if (selectedDistrictName) {
+      const isReported = Boolean(currentDistrictObj?.reported);
       for (const c of CROP_META) {
         const current = cropInputs[c.name] || { hh: '', area: '' };
         const initialHH = currentDistrictObj?.crops?.[c.name]?.hh;
         const initialArea = currentDistrictObj?.crops?.[c.name]?.area;
-        const origHHStr = (initialHH !== undefined && initialHH !== null && initialHH !== '') ? String(initialHH) : '';
-        const origAreaStr = (initialArea !== undefined && initialArea !== null && initialArea !== '') ? String(initialArea) : '';
+        const origHHStr = (isReported && initialHH !== undefined && initialHH !== null && initialHH !== '') ? String(initialHH) : '';
+        const origAreaStr = (isReported && initialArea !== undefined && initialArea !== null && initialArea !== '') ? String(initialArea) : '';
 
         if (current.hh !== origHHStr) return true;
         if (current.area !== origAreaStr) return true;
@@ -758,7 +759,7 @@ export default function DistrictUpdateModal({
                                   value={vals.area}
                                   placeholder="0.00"
                                   onChange={e => handleCropChange(crop.name, 'area', e.target.value)}
-                                  className="w-full px-3 py-2 rounded-xl text-sm font-bold bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-2xs"
+                                  className="w-full px-3 py-2 rounded-xl text-sm font-bold bg-slate-50 border border-slate-200 text-slate-800 placeholder:font-normal placeholder:text-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-2xs"
                                 />
                               </div>
                               <div>
@@ -770,7 +771,7 @@ export default function DistrictUpdateModal({
                                   value={vals.hh}
                                   placeholder="0"
                                   onChange={e => handleCropChange(crop.name, 'hh', e.target.value)}
-                                  className="w-full px-3 py-2 rounded-xl text-sm font-bold bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-2xs"
+                                  className="w-full px-3 py-2 rounded-xl text-sm font-bold bg-slate-50 border border-slate-200 text-slate-800 placeholder:font-normal placeholder:text-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-2xs"
                                 />
                               </div>
                             </div>

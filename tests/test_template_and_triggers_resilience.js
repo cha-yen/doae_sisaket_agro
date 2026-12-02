@@ -64,4 +64,11 @@ assert(ensureMatch, 'ensureMonthReady must exist in Code.gs');
 assert(ensureMatch[0].includes('clearOrphanMetadata_') || ensureMatch[0].includes('clearContent()'), 'ensureMonthReady must clear orphan AC-AF metadata on unreported rows');
 console.log('✓ ensureMonthReady cleans orphan AC-AF metadata on unreported rows');
 
+assert(codeGs.includes("SCRIPT_VERSION: 'v2.16.3'") && codeGs.includes('scriptVersion: CONFIG.SCRIPT_VERSION'), 'Code.gs must expose SCRIPT_VERSION v2.16.3 in getDashboardData to detect stale Web App deployments');
+const handleUpdateMatch = codeGs.match(/function handleDistrictUpdate_\([\s\S]*?function getDistrictRows_/);
+assert(handleUpdateMatch, 'handleDistrictUpdate_ must exist in Code.gs');
+assert(handleUpdateMatch[0].includes('SpreadsheetApp.flush()'), 'handleDistrictUpdate_ must call SpreadsheetApp.flush() before reading remaining districts');
+assert(handleUpdateMatch[0].includes('monthName === getCurrentMonthSheetName()'), 'handleDistrictUpdate_ must only sync Google Forms when editing the current month');
+console.log('✓ handleDistrictUpdate_ hardened with flush, current-month guard, and SCRIPT_VERSION stamp');
+
 console.log('\n--- ALL TEMPLATE & TRIGGERS RESILIENCE TESTS PASSED ---');

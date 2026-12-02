@@ -607,6 +607,11 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
 
     const areaBounds = calcNiceBounds(areaVals, false);
     const hhBounds = calcNiceBounds(hhVals, trendMetric === 'all');
+    const areaSpan = (areaBounds.max - areaBounds.min) || 1;
+    const hhSpan = (hhBounds.max - hhBounds.min) || 1;
+    const getAreaRatio = idx => (areaVals[idx] - areaBounds.min) / areaSpan;
+    const getHHRatio = idx => (hhVals[idx] - hhBounds.min) / hhSpan;
+    const hasLowBottomLabel = showArea && showHH && areaVals.some((_, idx) => Math.min(getAreaRatio(idx), getHHRatio(idx)) < 0.16);
 
     const pillRich = {
       up: {
@@ -668,7 +673,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
         lineStyle: { width: 0, opacity: 0 },
         itemStyle: { color: '#10b981', borderColor: '#fff', borderWidth: 3, opacity: 1 },
         emphasis: { scale: 1.25, itemStyle: { color: '#10b981', borderColor: '#fff', borderWidth: 3, opacity: 1 } },
-        labelLayout: { hideOverlap: true },
+        labelLayout: { hideOverlap: false },
         label: {
           show: showPointLabels,
           position: 'top',
@@ -688,7 +693,16 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
             return `{${pt.trend}|}{txt|${numStr}}`;
           }
         },
-        data: areaVals.map((v, idx) => [idx, v])
+        data: areaVals.map((v, idx) => {
+          const isHigher = !(showArea && showHH) || getAreaRatio(idx) >= getHHRatio(idx);
+          return {
+            value: [idx, v],
+            label: {
+              position: isHigher ? 'top' : 'bottom',
+              distance: isHigher ? 14 : 12
+            }
+          };
+        })
       });
     }
 
@@ -725,7 +739,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
         lineStyle: { width: 0, opacity: 0 },
         itemStyle: { color: '#f59e0b', borderColor: '#fff', borderWidth: 3, opacity: 1 },
         emphasis: { scale: 1.25, itemStyle: { color: '#f59e0b', borderColor: '#fff', borderWidth: 3, opacity: 1 } },
-        labelLayout: { hideOverlap: true },
+        labelLayout: { hideOverlap: false },
         label: {
           show: showPointLabels,
           position: trendMetric === 'all' ? 'bottom' : 'top',
@@ -745,7 +759,16 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
             return `{${pt.trend}|}{txt|${numStr}}`;
           }
         },
-        data: hhVals.map((v, idx) => [idx, v])
+        data: hhVals.map((v, idx) => {
+          const isHigher = !(showArea && showHH) || getHHRatio(idx) > getAreaRatio(idx);
+          return {
+            value: [idx, v],
+            label: {
+              position: isHigher ? 'top' : 'bottom',
+              distance: isHigher ? 14 : 12
+            }
+          };
+        })
       });
     }
 
@@ -787,7 +810,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
         }
       },
       legend: { show: false },
-      grid: { left: 24, right: 24, bottom: 44, top: 40, containLabel: true },
+      grid: { left: 24, right: 24, bottom: hasLowBottomLabel ? 54 : 44, top: 40, containLabel: true },
       xAxis: [
         {
           type: 'value',
@@ -800,7 +823,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
             color: subTextColor,
             fontFamily: "'Noto Sans Thai', sans-serif",
             fontWeight: 700,
-            margin: 14,
+            margin: hasLowBottomLabel ? 36 : 14,
             hideOverlap: true,
             formatter: val => {
               const idx = Math.round(val);

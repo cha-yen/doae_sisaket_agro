@@ -1,6 +1,12 @@
 // test_auto_zero_submission.js
 // TDD Unit Test for Auto-Zero Crop Submission in doae_sisaket_crops
 import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const CROP_META = [
   { name: 'ข้าวขาวดอกมะลิ 105', group: 'ข้าว' },
@@ -95,5 +101,13 @@ Object.values(formatted).forEach(c => {
 assert.strictEqual(totalArea, 1520.75, 'Total area should accurately sum only cultivated crops');
 assert.strictEqual(totalHH, 190, 'Total HH should accurately sum only cultivated crops');
 console.log('✓ PASS: Total sums are exactly 1,520.75 rai and 190 households!');
+
+console.log('--- TEST 4: Blank Initial Inputs for Unreported Districts (v2.16.3) ---');
+const modalContent = fs.readFileSync(path.join(__dirname, '..', 'src', 'DistrictUpdateModal.jsx'), 'utf8');
+assert(modalContent.includes('const isReported = Boolean(currentDistrictObj.reported);'), 'DistrictUpdateModal must check currentDistrictObj.reported before pre-filling crop inputs');
+assert(modalContent.includes("hh: (isReported && hasHH) ? String(existing.hh) : ''"), 'DistrictUpdateModal must keep hh blank ("") for unreported districts until user types or submits');
+assert(modalContent.includes("area: (isReported && hasArea) ? String(existing.area) : ''"), 'DistrictUpdateModal must keep area blank ("") for unreported districts until user types or submits');
+assert(modalContent.includes('const isReported = Boolean(currentDistrictObj?.reported);'), 'hasUnsavedChanges must mirror reported baseline so closing an untouched unreported district does not trigger exit confirmation');
+console.log('✓ PASS: Unreported districts initialize with truly blank inputs ("") and convert blanks to 0 only on submit!');
 
 console.log('\nALL AUTO-ZERO TDD UNIT TESTS PASSED 100%!');
