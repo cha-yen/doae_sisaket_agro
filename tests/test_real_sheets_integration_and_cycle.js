@@ -1,6 +1,7 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -128,6 +129,8 @@ function formatTimelineTooltip(district) {
     if (district.submittedAt) lines.push(`ส่งเมื่อ: ${district.submittedAt}`);
     lines.push('ช่องทาง: Dashboard');
   } else if (district.channel === 'Google Forms') {
+    if (district.reporterName && district.reporterName !== '-') lines.push(`ผู้บันทึก: ${district.reporterName}`);
+    if (district.reporterPhone && district.reporterPhone !== '-') lines.push(`เบอร์โทร: ${district.reporterPhone}`);
     if (district.submittedAt) lines.push(`ส่งเมื่อ: ${district.submittedAt}`);
     lines.push('ช่องทาง: Google Forms');
   } else if (district.channel === 'เจ้าหน้าที่แก้ไขโดยตรง') {
@@ -168,6 +171,31 @@ assert(!ttForms.includes('ผู้บันทึก:'), 'Google Forms tooltip 
 assert(!ttForms.includes('เบอร์โทร:'), 'Google Forms tooltip must NOT show empty phone');
 assert(ttForms.includes('ช่องทาง: Google Forms'), 'Google Forms tooltip must show channel');
 
+const formsDistrictWithReporter = {
+  name: 'กันทรารมย์',
+  reported: true,
+  submittedAt: '2 ธ.ค. 2569 เวลา 10:05 น.',
+  reporterName: 'นางสาวสมใจ ใจดี',
+  reporterPhone: '089-123-4567',
+  channel: 'Google Forms'
+};
+const ttFormsWithReporter = formatTimelineTooltip(formsDistrictWithReporter);
+assert(ttFormsWithReporter.includes('ผู้บันทึก: นางสาวสมใจ ใจดี'), 'Google Forms tooltip must show reporter name when present');
+assert(ttFormsWithReporter.includes('เบอร์โทร: 089-123-4567'), 'Google Forms tooltip must show reporter phone when present');
+assert(ttFormsWithReporter.includes('ช่องทาง: Google Forms'), 'Google Forms tooltip must show channel');
+
+const formsDistrictDash = {
+  name: 'ขุขันธ์',
+  reported: true,
+  submittedAt: '20 พ.ย. 2569 เวลา 11:15 น.',
+  reporterName: '-',
+  reporterPhone: '-',
+  channel: 'Google Forms'
+};
+const ttFormsDash = formatTimelineTooltip(formsDistrictDash);
+assert(!ttFormsDash.includes('ผู้บันทึก:'), 'Google Forms tooltip must hide "-" placeholder reporter name');
+assert(!ttFormsDash.includes('เบอร์โทร:'), 'Google Forms tooltip must hide "-" placeholder phone');
+
 const directDistrict = {
   name: 'เมืองศรีสะเกษ',
   reported: true,
@@ -180,6 +208,44 @@ const ttDirect = formatTimelineTooltip(directDistrict);
 assert(ttDirect.includes('ผู้บันทึก: เจ้าหน้าที่เกษตรจังหวัด'), 'Direct edit must show เจ้าหน้าที่เกษตรจังหวัด');
 assert(ttDirect.includes('ช่องทาง: เจ้าหน้าที่แก้ไขโดยตรง'), 'Direct edit must show channel');
 
-console.log('✅ Test 5 Passed: Timeline tooltips format correctly across all 3 channels');
+console.log('✅ Test 5 Passed: Timeline tooltips format correctly across all 3 channels (including Google Forms with/without reporter)');
+
+// Test 6: Google Forms Reporter Name & Phone Extraction + Leading-Zero Safe Formatting (v2.15.1)
+assert(codeGsContent.includes('function extractTextFromResponses_'), 'Code.gs must define extractTextFromResponses_');
+assert(codeGsContent.includes('function formatThaiPhone_'), 'Code.gs must define formatThaiPhone_');
+assert(codeGsContent.includes(".setNumberFormat('@')"), 'Code.gs must set plain text number format (@) on phone cell to preserve leading zeros');
+const onFormSubmitMatch = codeGsContent.match(/function onFormSubmit\(e\)[\s\S]*?function onSheetEdit/);
+assert(onFormSubmitMatch, 'onFormSubmit function must exist in Code.gs');
+assert(onFormSubmitMatch[0].includes('extractTextFromResponses_'), 'onFormSubmit must extract reporter name and phone via extractTextFromResponses_');
+assert(onFormSubmitMatch[0].includes('formatThaiPhone_'), 'onFormSubmit must format Thai phone numbers via formatThaiPhone_');
+assert(!onFormSubmitMatch[0].includes("sheet.getRange(target.row, SHEET.REPORTER_NAME_COL).setValue('-');"), 'onFormSubmit must not hardcode "-" for REPORTER_NAME_COL');
+assert(appJsxContent.includes("d.reporterName !== '-'"), 'App.jsx must guard timeline tooltip against "-" placeholder');
+
+const gasSandbox = {};
+vm.runInNewContext(codeGsContent, gasSandbox);
+const sampleResponses1 = {
+  'อำเภอ': ['กันทรลักษ์'],
+  'ชื่อ-นามสกุลผู้บันทึกข้อมูล': ['  นายสมชาย   ใจดี  '],
+  'เบอร์โทรศัพท์ติดต่อ': ['0891234567'],
+  'ข้าวขาวดอกมะลิ 105 (ไร่)': ['100']
+};
+assert.strictEqual(
+  gasSandbox.extractTextFromResponses_(sampleResponses1, ['ชื่อ', 'นามสกุล', 'ผู้บันทึก', 'ผู้รายงาน', 'ผู้กรอก', 'ผู้ส่ง'], ['อำเภอ', 'พืช', 'ไร่', 'ครัวเรือน', 'โทร', 'เบอร์']),
+  'นายสมชาย ใจดี',
+  'extractTextFromResponses_ must extract and normalize reporter name cleanly'
+);
+assert.strictEqual(
+  gasSandbox.formatThaiPhone_(gasSandbox.extractTextFromResponses_(sampleResponses1, ['เบอร์', 'โทร', 'มือถือ', 'ติดต่อ', 'phone'], ['ไร่', 'ครัวเรือน'])),
+  '089-123-4567',
+  'formatThaiPhone_ must format 10-digit mobile numbers as 0XX-XXX-XXXX preserving leading 0'
+);
+assert.strictEqual(gasSandbox.formatThaiPhone_('045612345'), '045-612-345', 'formatThaiPhone_ must format 9-digit landlines as 0XX-XXX-XXX');
+const sampleResponsesOld = { 'อำเภอ': ['ขุขันธ์'], 'ข้าวขาวดอกมะลิ 105 (ไร่)': ['50'] };
+assert.strictEqual(
+  gasSandbox.extractTextFromResponses_(sampleResponsesOld, ['ชื่อ', 'นามสกุล', 'ผู้บันทึก', 'ผู้รายงาน', 'ผู้กรอก', 'ผู้ส่ง'], ['อำเภอ', 'พืช', 'ไร่', 'ครัวเรือน', 'โทร', 'เบอร์']),
+  '',
+  'Old form payloads without reporter fields must safely return empty string'
+);
+console.log('✅ Test 6 Passed: Code.gs & App.jsx support Google Forms reporter name/phone extraction with leading-zero protection');
 
 console.log('\n🎉 ALL TDD SPECIFICATION CHECKS PASSED!\n');

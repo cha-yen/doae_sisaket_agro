@@ -992,21 +992,23 @@ export default function App() {
                     tooltipLines.push('ยังไม่มีการส่งข้อมูลประจำเดือน (รอข้อมูล)');
                   } else {
                     if (channel === 'Dashboard') {
-                      if (d.reporterName) tooltipLines.push(`ผู้บันทึก: ${d.reporterName}`);
-                      if (d.reporterPhone) tooltipLines.push(`เบอร์โทร: ${d.reporterPhone}`);
+                      if (d.reporterName && d.reporterName !== '-') tooltipLines.push(`ผู้บันทึก: ${d.reporterName}`);
+                      if (d.reporterPhone && d.reporterPhone !== '-') tooltipLines.push(`เบอร์โทร: ${d.reporterPhone}`);
                       if (d.submittedAt) tooltipLines.push(`ส่งเมื่อ: ${d.submittedAt}`);
                       tooltipLines.push('ช่องทาง: Dashboard');
                     } else if (channel === 'Google Forms') {
+                      if (d.reporterName && d.reporterName !== '-') tooltipLines.push(`ผู้บันทึก: ${d.reporterName}`);
+                      if (d.reporterPhone && d.reporterPhone !== '-') tooltipLines.push(`เบอร์โทร: ${d.reporterPhone}`);
                       if (d.submittedAt) tooltipLines.push(`ส่งเมื่อ: ${d.submittedAt}`);
                       tooltipLines.push('ช่องทาง: Google Forms');
                     } else if (channel === 'เจ้าหน้าที่แก้ไขโดยตรง') {
-                      tooltipLines.push(`ผู้บันทึก: ${d.reporterName || 'เจ้าหน้าที่เกษตรจังหวัด'}`);
-                      if (d.reporterPhone) tooltipLines.push(`เบอร์โทร: ${d.reporterPhone}`);
+                      tooltipLines.push(`ผู้บันทึก: ${(d.reporterName && d.reporterName !== '-') ? d.reporterName : 'เจ้าหน้าที่เกษตรจังหวัด'}`);
+                      if (d.reporterPhone && d.reporterPhone !== '-') tooltipLines.push(`เบอร์โทร: ${d.reporterPhone}`);
                       if (d.submittedAt) tooltipLines.push(`แก้ไขล่าสุดเมื่อ: ${d.submittedAt}`);
                       tooltipLines.push('ช่องทาง: เจ้าหน้าที่แก้ไขโดยตรง');
                     } else {
-                      if (d.reporterName) tooltipLines.push(`ผู้บันทึก: ${d.reporterName}`);
-                      if (d.reporterPhone) tooltipLines.push(`เบอร์โทร: ${d.reporterPhone}`);
+                      if (d.reporterName && d.reporterName !== '-') tooltipLines.push(`ผู้บันทึก: ${d.reporterName}`);
+                      if (d.reporterPhone && d.reporterPhone !== '-') tooltipLines.push(`เบอร์โทร: ${d.reporterPhone}`);
                       if (d.submittedAt) tooltipLines.push(`ส่งเมื่อ: ${d.submittedAt}`);
                       if (channel) tooltipLines.push(`ช่องทาง: ${channel}`);
                     }
@@ -1137,7 +1139,7 @@ export default function App() {
                       <span>ข้อมูลระบบและวัตถุประสงค์</span>
                     </div>
                     <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60">
-                      v2.15.0
+                      v2.15.1
                     </span>
                   </div>
                   <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">

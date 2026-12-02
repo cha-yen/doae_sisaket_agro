@@ -192,9 +192,10 @@ function handleDistrictUpdate_(payload) {
     sheet.getRange(target.row, SHEET.FIRST_CROP_COL, 1, width).setValues([newValues]);
 
     const nowFormatted = formatThaiDateTime_(new Date());
+    const formattedPhone = formatThaiPhone_(reporterPhone);
     sheet.getRange(target.row, SHEET.TIMESTAMP_COL).setValue(nowFormatted);
     sheet.getRange(target.row, SHEET.REPORTER_NAME_COL).setValue(reporterName || '-');
-    sheet.getRange(target.row, SHEET.REPORTER_PHONE_COL).setValue(reporterPhone || '-');
+    sheet.getRange(target.row, SHEET.REPORTER_PHONE_COL).setNumberFormat('@').setValue(formattedPhone || '-');
     sheet.getRange(target.row, SHEET.NOTE_COL).setValue('Dashboard');
 
     enforceStandardFormulas_(sheet);
@@ -515,10 +516,22 @@ function onFormSubmit(e) {
         (hasAdminData && formHH === 0 && oldHH > 0) ? oldHH : formHH
       );
     });
+    const formReporterName = extractTextFromResponses_(
+      responses,
+      ['ชื่อ', 'นามสกุล', 'ผู้บันทึก', 'ผู้รายงาน', 'ผู้กรอก', 'ผู้ส่ง'],
+      ['อำเภอ', 'พืช', 'ไร่', 'ครัวเรือน', 'โทร', 'เบอร์']
+    );
+    const formReporterPhone = formatThaiPhone_(
+      extractTextFromResponses_(
+        responses,
+        ['เบอร์', 'โทร', 'มือถือ', 'ติดต่อ', 'phone'],
+        ['ไร่', 'ครัวเรือน']
+      )
+    );
     sheet.getRange(target.row, SHEET.FIRST_CROP_COL, 1, width).setValues([newValues]);
     sheet.getRange(target.row, SHEET.TIMESTAMP_COL).setValue(formatThaiDateTime_(new Date()));
-    sheet.getRange(target.row, SHEET.REPORTER_NAME_COL).setValue('-');
-    sheet.getRange(target.row, SHEET.REPORTER_PHONE_COL).setValue('-');
+    sheet.getRange(target.row, SHEET.REPORTER_NAME_COL).setValue(formReporterName || '-');
+    sheet.getRange(target.row, SHEET.REPORTER_PHONE_COL).setNumberFormat('@').setValue(formReporterPhone || '-');
     sheet.getRange(target.row, SHEET.NOTE_COL).setValue('Google Forms');
     enforceStandardFormulas_(sheet);
     clearMonthCache_(currentMonthYear);
@@ -769,6 +782,35 @@ function extractValueFromResponses(responses, cropKeyword, unitKeyword) {
     if (key.indexOf(cropKeyword) !== -1 && key.indexOf(unitKeyword) !== -1) return parseNum_(responses[key][0]);
   }
   return 0;
+}
+function extractTextFromResponses_(responses, keywords, excludeKeywords) {
+  if (!responses || !Array.isArray(keywords)) return '';
+  const excludes = Array.isArray(excludeKeywords) ? excludeKeywords : [];
+  for (let key in responses) {
+    const keyLower = key.toLowerCase();
+    const isExcluded = excludes.some(ex => keyLower.indexOf(ex.toLowerCase()) !== -1);
+    if (isExcluded) continue;
+    const isMatched = keywords.some(kw => keyLower.indexOf(kw.toLowerCase()) !== -1);
+    if (isMatched) {
+      const rawVal = Array.isArray(responses[key]) ? responses[key][0] : responses[key];
+      const cleaned = (rawVal === null || rawVal === undefined) ? '' : rawVal.toString().trim().replace(/\s+/g, ' ');
+      if (cleaned) return cleaned;
+    }
+  }
+  return '';
+}
+function formatThaiPhone_(raw) {
+  if (raw === null || raw === undefined) return '';
+  const text = raw.toString().trim();
+  if (!text || text === '-') return '';
+  const digits = text.replace(/\D/g, '');
+  if (digits.length === 10 && digits.charAt(0) === '0') {
+    return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6, 10)}`;
+  }
+  if (digits.length === 9 && digits.charAt(0) === '0') {
+    return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6, 9)}`;
+  }
+  return text;
 }
 function formatThaiDateTime_(dateObj) {
   const d = dateObj || new Date();
