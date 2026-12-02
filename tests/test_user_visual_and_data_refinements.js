@@ -21,9 +21,13 @@ assert(!donutLegendSection.includes('<img'), 'Donut legend at the bottom must NO
 assert(donutLegendSection.includes('w-2.5 h-2.5 rounded-full'), 'Donut legend must contain colored dot');
 
 assert(!donutLegendSection.includes('border-t border-slate-500/10'), 'Donut legend must NOT contain sneakily added border-t divider line');
-assert(chartsContent.includes("radius: ['60%', '86%']"), 'Donut chart radius must be enlarged to at least 86% for prominent display');
+assert(chartsContent.includes('TitleComponent'), 'ChartsSection must register TitleComponent for centered donut total readout');
+assert(chartsContent.includes("radius: ['38%', '55%']"), 'Donut chart radius must be balanced at 38%-55% to fit outer leader lines cleanly in both Rai and HH modes');
+assert(chartsContent.includes('minAngle: 16'), 'Donut chart must enforce minAngle: 16 so small crop groups remain clearly visible');
+assert(chartsContent.includes('startAngle: 325'), 'Donut chart must set startAngle: 325 to separate small groups on right from rice on left');
+assert(chartsContent.includes("position: 'outside'") && chartsContent.includes("overflow: 'none'") && chartsContent.includes('labelLine') && chartsContent.includes("moveOverlap: 'shiftY'"), 'Donut chart must configure outside callout labels with overflow none, leader lines, and anti-overlap shiftY');
 assert(chartsContent.includes('height="285px"') || chartsContent.includes('height="270px"'), 'Donut chart height must be expanded for prominent display');
-console.log('✅ Test 2 Passed: Donut legend icons cleanly removed, divider removed, and donut radius enlarged to 86%');
+console.log('✅ Test 2 Passed: Donut chart minAngle, balanced callout radius, color-coded leader lines, and centered total verified');
 
 const appJsxPath = path.join(__dirname, '..', 'src', 'App.jsx');
 assert(fs.existsSync(appJsxPath), 'App.jsx must exist');
@@ -119,11 +123,11 @@ const currentAppJsx = fs.readFileSync(appJsxPath, 'utf8');
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Translucent dark glass loader overlay with optical vertical centering verified');
 
-// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.15.1)
+// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.16.0)
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
 assert(aboutModalMatch, 'About modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(aboutContent.includes('v2.15.1'), 'About modal must display version badge v2.15.1');
+assert(aboutContent.includes('v2.16.0'), 'About modal must display version badge v2.16.0');
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
 assert(aboutContent.includes('ข้อมูลระบบและวัตถุประสงค์'), 'Card 1 header must state ข้อมูลระบบและวัตถุประสงค์');
@@ -132,7 +136,7 @@ assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain clut
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.15.1) verified');
+console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.16.0) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'DataTableSection.jsx');
