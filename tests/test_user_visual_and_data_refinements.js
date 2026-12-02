@@ -119,11 +119,11 @@ const currentAppJsx = fs.readFileSync(appJsxPath, 'utf8');
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Translucent dark glass loader overlay with optical vertical centering verified');
 
-// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.14.4)
+// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.15.0)
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
 assert(aboutModalMatch, 'About modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(aboutContent.includes('v2.14.4'), 'About modal must display version badge v2.14.4');
+assert(aboutContent.includes('v2.15.0'), 'About modal must display version badge v2.15.0');
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
 assert(aboutContent.includes('ข้อมูลระบบและวัตถุประสงค์'), 'Card 1 header must state ข้อมูลระบบและวัตถุประสงค์');
@@ -132,7 +132,7 @@ assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain clut
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.14.4) verified');
+console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.15.0) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'DataTableSection.jsx');
@@ -153,11 +153,16 @@ assert(!manualModalMatch[0].includes('3. <strong>'), 'Manual modal Card 2 must N
 assert(!manualModalMatch[0].includes('border-t border-slate-100'), 'Manual modal footer must NOT contain border-t divider line');
 console.log('✅ Test 8 Passed: Visual clutter removal (3 divider lines, bullet dots, and numbers) verified');
 
-// Test 9: Upcoming Cycle Status for Days 1-4 (v2.12.1)
+// Test 9: Monthly Cycle 1-25 Enforcement Across App, Modal & Code.gs (v2.15.0)
 const freshAppJsx = fs.readFileSync(appJsxPath, 'utf8');
-assert(freshAppJsx.includes("status: 'upcoming'"), "App.jsx must define 'upcoming' status for days 1-4 before 5th");
-assert(freshAppJsx.includes("mainNumber: 'รอเปิดรับข้อมูล'"), "App.jsx must display 'รอเปิดรับข้อมูล' instead of 'ปิดรับข้อมูลแล้ว' for upcoming cycle");
-console.log('✅ Test 9 Passed: Upcoming cycle status for days 1-4 displays รอเปิดรับข้อมูล verified');
+const freshModalJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'DistrictUpdateModal.jsx'), 'utf8');
+assert(freshAppJsx.includes('new Date(year, month, 1, 0, 0, 0, 0)'), 'App.jsx must open monthly cycle on day 1 at 00:00');
+assert(freshAppJsx.includes('new Date(year, month + 1, 1, 0, 0, 0, 0)'), 'App.jsx must count down to day 1 of next month after day 25');
+assert(!freshAppJsx.includes('วันที่ 5 '), 'App.jsx must NOT contain legacy วันที่ 5 cycle text');
+assert(!freshAppJsx.includes('1–4 ของเดือนถัดไป'), 'App.jsx manual must NOT reference legacy 1-4 resting days');
+assert(freshModalJsx.includes('วันที่ 1 เวลา 00:00 น. ถึง วันที่ 25 เวลา 23:59 น.'), 'DistrictUpdateModal.jsx must display cycle days 1-25');
+assert(!freshModalJsx.includes('วันที่ 5 '), 'DistrictUpdateModal.jsx must NOT contain legacy วันที่ 5 cycle text');
+console.log('✅ Test 9 Passed: Monthly cycle 1-25 verified across App.jsx and DistrictUpdateModal.jsx');
 
 // Test 10: Smooth taste 2.5 Animations (v2.13.0)
 const loaderPath = path.join(__dirname, '..', 'src', 'ScreenLoaderOverlay.jsx');

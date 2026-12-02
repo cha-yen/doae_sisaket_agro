@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-console.log('🧪 Running TDD tests: real sheets integration, 4-column schema, and cycle 5-25...\n');
+console.log('🧪 Running TDD tests: real sheets integration, 4-column schema, and cycle 1-25...\n');
 
 // 1. Verify Code.gs Schema & Channel Logic
 const codeGsPath = path.join(__dirname, '..', 'Code.gs');
@@ -40,25 +40,19 @@ assert(!appJsxContent.includes('buildDatasetByScale'), 'App.jsx must NOT contain
 assert(!appJsxContent.includes('enrichWithMockOctober'), 'App.jsx must NOT contain enrichWithMockOctober');
 console.log('✅ Test 3 Passed: App.jsx completely purged of mock data arrays and scaling generators');
 
-// Test 4: Dynamic Month and Round 5-25 Logic
-// Emulate the cycle calculation function
+// Test 4: Dynamic Month and Round 1-25 Logic
 function computeCycleInfo(nowMs, currentMonthStr) {
   const pad = n => String(n).padStart(2, '0');
   const now = new Date(nowMs);
   const year = now.getFullYear();
   const month = now.getMonth();
-  const date = now.getDate();
 
-  const openTimeMs = new Date(year, month, 5, 0, 0, 0, 0).getTime();
+  const openTimeMs = new Date(year, month, 1, 0, 0, 0, 0).getTime();
   const closeTimeMs = new Date(year, month, 25, 23, 59, 59, 999).getTime();
 
   const thaiMonths = [
     'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
     'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
-  ];
-  const thaiMonthsFull = [
-    'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
-    'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
   ];
   const currentMonthThai = thaiMonths[month];
   const currentYearThai = year + 543;
@@ -77,13 +71,11 @@ function computeCycleInfo(nowMs, currentMonthStr) {
       title: 'นับถอยหลังปิดรับข้อมูล',
       mainNumber: days > 0 ? `${days} วัน ${timeStr}` : timeStr,
       subText: `ตัดยอด 25 ${currentMonthThai} ${currentYearThai} เวลา 23:59 น.`,
-      scheduleTip: 'เปิดรับข้อมูลทุกวันที่ 5 เวลา 00:00 น. ถึง วันที่ 25 เวลา 23:59 น. ของทุกเดือน'
+      scheduleTip: 'เปิดรับข้อมูลทุกวันที่ 1 เวลา 00:00 น. ถึง วันที่ 25 เวลา 23:59 น. ของทุกเดือน'
     };
   }
 
-  const nextOpenDate = date < 5
-    ? new Date(year, month, 5, 0, 0, 0, 0)
-    : new Date(year, month + 1, 5, 0, 0, 0, 0);
+  const nextOpenDate = new Date(year, month + 1, 1, 0, 0, 0, 0);
   const nextDiffSec = Math.max(0, Math.floor((nextOpenDate.getTime() - nowMs) / 1000));
   const nextDays = Math.floor(nextDiffSec / 86400);
   const nextHours = Math.floor((nextDiffSec % 86400) / 3600);
@@ -98,23 +90,31 @@ function computeCycleInfo(nowMs, currentMonthStr) {
     isOpen: false,
     title: 'สถานะรอบรับข้อมูล',
     mainNumber: 'ปิดรับข้อมูลแล้ว',
-    subText: `เปิดรอบใหม่ 5 ${nextMonthThai} (เหลืออีก ${nextCountdownDisplay})`,
-    scheduleTip: `ปิดรับข้อมูลเพื่อประมวลผลสรุปยอด / เปิดรอบถัดไปวันที่ 5 ${nextMonthThai} ${nextOpenDate.getFullYear() + 543} ในอีก ${nextCountdownDisplay}`
+    subText: `เปิดรอบใหม่ 1 ${nextMonthThai} (เหลืออีก ${nextCountdownDisplay})`,
+    scheduleTip: `ปิดรับข้อมูลเพื่อประมวลผลสรุปยอด / เปิดรอบถัดไปวันที่ 1 ${nextMonthThai} ${nextOpenDate.getFullYear() + 543} ในอีก ${nextCountdownDisplay}`
   };
 }
 
+// Test cycle on Dec 1, 2026 & Dec 2, 2026 (Days 1-2 = in cycle)
+const testDec1Ms = new Date(2026, 11, 1, 0, 0, 0).getTime();
+const resDec1 = computeCycleInfo(testDec1Ms, 'ธันวาคม 2569');
+assert.strictEqual(resDec1.isOpen, true, 'Dec 1 must be in open cycle');
+const testDec2Ms = new Date(2026, 11, 2, 9, 15, 0).getTime();
+const resDec2 = computeCycleInfo(testDec2Ms, 'ธันวาคม 2569');
+assert.strictEqual(resDec2.isOpen, true, 'Dec 2 must be in open cycle');
+
 // Test cycle on Dec 10, 2026 (Day 10 = in cycle)
-const testDec10Ms = new Date(2026, 11, 10, 10, 0, 0).getTime(); // Dec is month index 11
+const testDec10Ms = new Date(2026, 11, 10, 10, 0, 0).getTime();
 const resDec10 = computeCycleInfo(testDec10Ms, 'ธันวาคม 2569');
 assert.strictEqual(resDec10.isOpen, true, 'Dec 10 must be in open cycle');
 assert(resDec10.subText.includes('25 ธ.ค. 2569'), 'Dec cycle subText must show 25 ธ.ค. 2569');
 
-// Test cycle on Dec 27, 2026 (Day 27 = summary period, countdown to Jan 5)
+// Test cycle on Dec 27, 2026 (Day 27 = summary period, countdown to Jan 1)
 const testDec27Ms = new Date(2026, 11, 27, 10, 0, 0).getTime();
 const resDec27 = computeCycleInfo(testDec27Ms, 'ธันวาคม 2569');
 assert.strictEqual(resDec27.isOpen, false, 'Dec 27 must be closed/summary period');
-assert(resDec27.subText.includes('5 ม.ค.'), 'Dec 27 must count down to Jan 5');
-console.log('✅ Test 4 Passed: Dynamic cycle 5-25 correctly calculates open/close for December 2569 and beyond');
+assert(resDec27.subText.includes('1 ม.ค.'), 'Dec 27 must count down to Jan 1');
+console.log('✅ Test 4 Passed: Dynamic cycle 1-25 correctly calculates open/close for December 2569 and beyond');
 
 // Test 5: Timeline card formatting logic for all 3 channels
 function formatTimelineTooltip(district) {

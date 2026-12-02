@@ -452,7 +452,7 @@ export default function DistrictUpdateModal({
               <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
                 <Info className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                 <span>
-                  ระบบเปิดรับข้อมูลวันที่ 5 เวลา 00:00 น. ถึง วันที่ 25 เวลา 23:59 น. ของทุกเดือน (หลังวันที่ 25 ปิดรับเพื่อประมวลผลประจำเดือน)
+                  ระบบเปิดรับข้อมูลวันที่ 1 เวลา 00:00 น. ถึง วันที่ 25 เวลา 23:59 น. ของทุกเดือน (หลังวันที่ 25 ปิดรับเพื่อประมวลผลประจำเดือน)
                 </span>
               </p>
             </div>
