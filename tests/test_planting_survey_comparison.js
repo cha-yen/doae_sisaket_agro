@@ -4,36 +4,53 @@ import assert from 'node:assert';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import ExcelJS from 'exceljs';
-import { parsePlantingSurveyRows, buildDistrictComparison } from '../src/utils/plantingSurvey.js';
+import {
+  detectCropNameStrict,
+  parseAllDistrictsCumulativeRows,
+  buildDistrictComparison,
+  buildCropOverviewComparison
+} from '../src/utils/plantingSurvey.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.join(__dirname, '..');
 
-console.log('--- Testing Planting Survey Excel Import & Comparison (TDD v2.18.0) ---');
+console.log('--- Testing Planting Survey Excel Import (ทุกอำเภอ) & Comparison Card (TDD v2.19.0) ---');
+
+assert.strictEqual(detectCropNameStrict('รายงานการผลิต_หอมแดง_ปี2569_02122569-1515.xlsx'), 'หอมแดง');
+assert.strictEqual(detectCropNameStrict('รายงานการผลิต_ข้าวหอมมะลิ_ปี2569.xlsx'), 'ข้าวขาวดอกมะลิ 105');
+assert.strictEqual(detectCropNameStrict('รายงานการผลิต_มะม่วง_ปี2569.xlsx'), null, 'Must return null for crops outside the 12 official crops');
+console.log('✓ detectCropNameStrict matches 12 official crops and rejects unknown crops');
 
 const sampleXlsxPath = 'C:/Users/prapr/.gemini/antigravity/brain/085fd01f-bcd2-4fbd-afad-fdcdf6dedab3/.user_uploaded/media_1796199389647_d83b5970.xlsx';
-let sampleRows = [
-  ['ข้อมูลการผลิต หอมแดง ปีการผลิต 2569 จังหวัดศรีสะเกษ'],
-  ['จัดทำโดย สำนักงานเกษตรจังหวัดศรีสะเกษ · ข้อมูล ณ 02/12/2569 15:15 น.'],
+let allDistRows = [
+  ['ภาพรวมการผลิตทั้งจังหวัด · ทุกอำเภอในตารางเดียว · หอมแดง ปีการผลิต 2569 (รายสัปดาห์)'],
   [],
-  ['อำเภอ', 'ประเภทพื้นที่', 'เกษตรกร (ราย)', 'พื้นที่ปลูก (ไร่)', 'พื้นที่เก็บเกี่ยว (ไร่)'],
-  ['กันทรารมย์', 'GI', 981, 2814, 700],
-  ['ขุขันธ์', 'ทั่วไป', 14, 20, 0],
-  ['พยุห์', 'GI', 68, 90, 0],
-  ['เมืองศรีสะเกษ', 'GI', 10, 10, 0],
-  ['ยางชุมน้อย', 'GI', 5073, 19957, 2163],
-  ['ราษีไศล', 'GI', 838, 3785, 0],
-  ['วังหิน', 'GI', 42, 31, 0],
-  ['รวมปี 2569', 0, 7026, 26707, 2863]
+  ['อำเภอ', 'รายการ', 'ก.ย. 69 ส.4', 'ต.ค. 69 ส.1', 'ต.ค. 69 ส.2', 'ต.ค. 69 ส.3', 'ต.ค. 69 ส.4', 'พ.ย. 69 ส.1', 'พ.ย. 69 ส.2', 'พ.ย. 69 ส.3', 'พ.ย. 69 ส.4', 'ธ.ค. 69 ส.1', 'รวม'],
+  ['กันทรารมย์', 'เกษตรกร (ราย)', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 981],
+  ['', 'ปลูก (ไร่)', 0, 178, 600, 541, 844, 94, 225, 312, 20, 0, 2814],
+  ['ขุขันธ์', 'เกษตรกร (ราย)', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14],
+  ['', 'ปลูก (ไร่)', 0, 0, 0, 0, 0, 0, 0, 0, 20, 0, 20],
+  ['พยุห์', 'เกษตรกร (ราย)', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 68],
+  ['', 'ปลูก (ไร่)', 0, 0, 15, 41, 24, 10, 0, 0, 0, 0, 90],
+  ['เมืองศรีสะเกษ', 'เกษตรกร (ราย)', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10],
+  ['', 'ปลูก (ไร่)', 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 10],
+  ['ยางชุมน้อย', 'เกษตรกร (ราย)', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5073],
+  ['', 'ปลูก (ไร่)', 1023, 2445, 5440, 0, 9928, 384, 144, 593, 0, 0, 19957],
+  ['ราษีไศล', 'เกษตรกร (ราย)', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 838],
+  ['', 'ปลูก (ไร่)', 0, 8, 310, 967, 500, 500, 500, 500, 500, 0, 3785],
+  ['วังหิน', 'เกษตรกร (ราย)', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42],
+  ['', 'ปลูก (ไร่)', 0, 0, 0, 0, 0, 31, 0, 0, 0, 0, 31],
+  ['ภาพรวมทั้งจังหวัด', 'ปลูก (ไร่)', 1023, 2631, 6365, 1549, 11296, 1029, 869, 1405, 540, 0, 26707]
 ];
+let metaAsOfDate = '02/12/2569 15:15 น.';
 
 if (fs.existsSync(sampleXlsxPath)) {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile(sampleXlsxPath);
-  const ws = wb.getWorksheet('รายอำเภอ') || wb.worksheets[0];
-  assert(ws, 'Attached Excel must contain worksheet รายอำเภอ');
-  sampleRows = [];
+  const ws = wb.getWorksheet('ทุกอำเภอ');
+  assert(ws, 'Attached Excel must contain worksheet ทุกอำเภอ');
+  allDistRows = [];
   for (let r = 1; r <= ws.rowCount; r++) {
     const rowVals = ws.getRow(r).values.slice(1).map(v => {
       if (v && typeof v === 'object') {
@@ -43,79 +60,113 @@ if (fs.existsSync(sampleXlsxPath)) {
       }
       return v ?? '';
     });
-    sampleRows.push(rowVals);
+    allDistRows.push(rowVals);
   }
-  console.log('✓ Loaded real attached Excel file (รายงานการผลิต_หอมแดง_ปี2569_02122569-1515.xlsx)');
+  const ws1 = wb.getWorksheet('รายอำเภอ');
+  if (ws1) {
+    const r2 = ws1.getRow(2).values.slice(1).join(' ');
+    const m = r2.match(/ข้อมูล\s*ณ\s*([0-9/\-\s:.]+น\.?)/);
+    if (m) metaAsOfDate = m[1].trim();
+  }
+  console.log('✓ Loaded real attached Excel worksheet ทุกอำเภอ');
 }
 
-const parsedShallot = parsePlantingSurveyRows(sampleRows, { fileName: 'รายงานการผลิต_หอมแดง_ปี2569_02122569-1515.xlsx' });
-assert.strictEqual(parsedShallot.crop, 'หอมแดง', 'Must detect crop หอมแดง');
-assert.strictEqual(parsedShallot.cropYear, '2569', 'Must detect cropYear 2569');
-assert.strictEqual(parsedShallot.asOfDate, '02/12/2569 15:15 น.', 'Must detect asOfDate 02/12/2569 15:15 น.');
-assert.strictEqual(parsedShallot.month, 'ธันวาคม 2569', 'Must derive month ธันวาคม 2569 from dd/mm/yyyy');
-assert.strictEqual(parsedShallot.districts.length, 7, 'Must parse exactly 7 active districts and exclude รวม row');
-assert.strictEqual(parsedShallot.totalArea, 26707, 'Total planting area must equal 26,707 rai');
-assert.strictEqual(parsedShallot.totalFarmers, 7026, 'Total farmers must equal 7,026');
-const yangChumNoi = parsedShallot.districts.find(d => d.name === 'ยางชุมน้อย');
-assert.deepStrictEqual(yangChumNoi, { name: 'ยางชุมน้อย', area: 19957, farmers: 5073 });
-console.log('✓ parsePlantingSurveyRows parses real Shallot workbook with 100% accuracy');
+const parsedWorkbook = parseAllDistrictsCumulativeRows(allDistRows, {
+  fileName: 'รายงานการผลิต_หอมแดง_ปี2569_02122569-1515.xlsx',
+  asOfDate: metaAsOfDate
+});
+assert.strictEqual(parsedWorkbook.crop, 'หอมแดง');
+assert.strictEqual(parsedWorkbook.cropYear, '2569');
+assert.strictEqual(parsedWorkbook.asOfDate, '02/12/2569 15:15 น.');
+assert.deepStrictEqual(
+  parsedWorkbook.availableMonths,
+  ['ธันวาคม 2569', 'พฤศจิกายน 2569', 'ตุลาคม 2569', 'กันยายน 2569'],
+  'Must extract all 4 months sorted latest-first'
+);
 
-const aliasRows = [
-  ['ข้อมูลการผลิต ข้าวหอมมะลิ ปีการผลิต 2569 จังหวัดศรีสะเกษ'],
-  ['ข้อมูล ณ 15/11/2569 10:00 น.'],
-  ['อำเภอ', 'เกษตรกร (ราย)', 'พื้นที่ปลูก (ไร่)'],
-  ['อำเภอขุขันธ์', '1,250', '15,432.50'],
-  ['อ.กันทรลักษ์', 800, 9100],
-  ['รวมทั้งสิ้น', 2050, 24532.5]
-];
-const parsedRice = parsePlantingSurveyRows(aliasRows, { fileName: 'rice.xlsx' });
-assert.strictEqual(parsedRice.crop, 'ข้าวขาวดอกมะลิ 105', 'Must map ข้าวหอมมะลิ alias to ข้าวขาวดอกมะลิ 105');
-assert.strictEqual(parsedRice.month, 'พฤศจิกายน 2569', 'Must derive พฤศจิกายน 2569');
-assert.strictEqual(parsedRice.districts[0].name, 'ขุขันธ์', 'Must strip อำเภอ prefix');
-assert.strictEqual(parsedRice.districts[1].name, 'กันทรลักษ์', 'Must strip อ. prefix');
-assert.strictEqual(parsedRice.totalArea, 24532.5, 'Must parse formatted numbers cleanly');
-console.log('✓ parsePlantingSurveyRows handles crop aliases, district prefixes, and formatted numbers');
+const sepData = parsedWorkbook.byMonth['กันยายน 2569'];
+assert.strictEqual(sepData.totalArea, 1023, 'Sep cumulative area must be 1,023');
+assert.strictEqual(sepData.districts.length, 1, 'Only ยางชุมน้อย planted by Sep');
+
+const octData = parsedWorkbook.byMonth['ตุลาคม 2569'];
+assert.strictEqual(octData.totalArea, 22864, 'Oct cumulative area must be 1,023 + 21,841 = 22,864');
+
+const novData = parsedWorkbook.byMonth['พฤศจิกายน 2569'];
+assert.strictEqual(novData.totalArea, 26707, 'Nov cumulative area must be 26,707');
+assert.strictEqual(novData.totalFarmers, 7026, 'Nov total farmers must be 7,026');
+assert.strictEqual(novData.districts.length, 7, 'Must have 7 active districts and exclude ภาพรวมทั้งจังหวัด');
+assert(!novData.districts.some(d => d.name.includes('ภาพรวม')), 'Must exclude ภาพรวมทั้งจังหวัด');
+
+const decData = parsedWorkbook.byMonth['ธันวาคม 2569'];
+assert.strictEqual(decData.totalArea, 26707, 'Dec cumulative area must remain 26,707 (not drop to 0 in harvest month)');
+assert.strictEqual(decData.totalFarmers, 7026);
+console.log('✓ parseAllDistrictsCumulativeRows computes exact cumulative totals per month and excludes ภาพรวมทั้งจังหวัด');
 
 const regDistricts = [
-  { name: 'ราษีไศล', crops: { 'หอมแดง': { area: 900, hh: 210 } } },
-  { name: 'ขุขันธ์', crops: { 'หอมแดง': { area: 22, hh: 15 } } },
-  { name: 'เมืองจันทร์', crops: { 'หอมแดง': { area: 50, hh: 12 } } },
-  { name: 'ยางชุมน้อย', crops: { 'หอมแดง': { area: 0, hh: 0 } } }
+  { name: 'ราษีไศล', crops: { 'หอมแดง': { area: 216.62, hh: 85 } } },
+  { name: 'ยางชุมน้อย', crops: { 'หอมแดง': { area: 201, hh: 60 } } },
+  { name: 'กันทรารมย์', crops: { 'หอมแดง': { area: 504.61, hh: 128 } } }
 ];
-const surveyForShallot = {
-  month: 'ธันวาคม 2569',
-  cropYear: '2569',
-  asOfDate: '02/12/2569 15:15 น.',
-  isFallback: false,
-  districts: {
-    'ยางชุมน้อย': { area: 19957, farmers: 5073 },
-    'ราษีไศล': { area: 3785, farmers: 838 },
-    'ขุขันธ์': { area: 20, farmers: 14 }
+const plantingSurveyPayload = {
+  'หอมแดง': {
+    month: 'ธันวาคม 2569',
+    cropYear: '2569',
+    asOfDate: '02/12/2569 15:15 น.',
+    isFallback: false,
+    totalArea: 26707,
+    totalFarmers: 7026,
+    districts: {
+      'ยางชุมน้อย': { area: 19957, farmers: 5073 },
+      'ราษีไศล': { area: 3785, farmers: 838 },
+      'กันทรารมย์': { area: 2814, farmers: 981 },
+      'ขุขันธ์': { area: 20, farmers: 14 },
+      'พยุห์': { area: 90, farmers: 68 },
+      'เมืองศรีสะเกษ': { area: 10, farmers: 10 },
+      'วังหิน': { area: 31, farmers: 42 }
+    }
   }
 };
-const cmpArea = buildDistrictComparison(regDistricts, 'หอมแดง', surveyForShallot, 'cmp_area');
-assert.strictEqual(cmpArea.items.length, 4, 'Union must include districts with data in EITHER dataset (including เมืองจันทร์ and ยางชุมน้อย)');
-assert.strictEqual(cmpArea.items[0].name, 'ยางชุมน้อย', 'Must sort descending by max(surveyArea, regArea)');
-assert.strictEqual(cmpArea.items[0].regArea, 0);
-assert.strictEqual(cmpArea.items[0].surveyArea, 19957);
-assert.strictEqual(cmpArea.items[0].diffArea, -19957);
-assert.strictEqual(cmpArea.totalRegArea, 972);
-assert.strictEqual(cmpArea.totalSurveyArea, 23762);
-assert(cmpArea.overallAreaPct > 4 && cmpArea.overallAreaPct < 4.2, 'Overall coverage % must compute accurately');
-console.log('✓ buildDistrictComparison unions both datasets, computes gaps & coverage %, and sorts cleanly');
+
+const overviewAll = buildCropOverviewComparison(regDistricts, 'ALL', plantingSurveyPayload, 'area');
+assert.strictEqual(overviewAll.items.length, 1);
+assert.strictEqual(overviewAll.items[0].crop, 'หอมแดง');
+assert.strictEqual(overviewAll.items[0].regVal, 922.23);
+assert.strictEqual(overviewAll.items[0].surveyVal, 26707);
+assert.strictEqual(overviewAll.overallPct, 3.45);
+
+const overviewYCN = buildCropOverviewComparison(regDistricts, 'ยางชุมน้อย', plantingSurveyPayload, 'area');
+assert.strictEqual(overviewYCN.items[0].regVal, 201);
+assert.strictEqual(overviewYCN.items[0].surveyVal, 19957);
+assert.strictEqual(overviewYCN.items[0].coveragePct, 1.01);
+
+const cmpDistrict = buildDistrictComparison(regDistricts, 'หอมแดง', plantingSurveyPayload['หอมแดง'], 'cmp_area');
+assert.strictEqual(cmpDistrict.items.length, 7);
+assert.strictEqual(cmpDistrict.items[0].name, 'ยางชุมน้อย');
+console.log('✓ buildCropOverviewComparison (province + district scope) & buildDistrictComparison work accurately');
 
 const codeGs = fs.readFileSync(path.join(ROOT, 'Code.gs'), 'utf-8');
-assert(codeGs.includes('ข้อมูลสำรวจการเพาะปลูก'), 'Code.gs must define ข้อมูลสำรวจการเพาะปลูก sheet name');
-assert(codeGs.includes('openPlantingSurveyImportDialog'), 'Code.gs must expose openPlantingSurveyImportDialog in menu');
-assert(codeGs.includes('function savePlantingSurveyImport'), 'Code.gs must define savePlantingSurveyImport');
-assert(codeGs.includes('function getPlantingSurveyForMonth_'), 'Code.gs must define getPlantingSurveyForMonth_');
+const urlDialogMatch = codeGs.match(/function openUrlDialog_\([\s\S]*?function doGet\(/);
+assert(urlDialogMatch, 'openUrlDialog_ must exist in Code.gs');
+assert(!urlDialogMatch[0].includes('window.open('), 'openUrlDialog_ must NOT call blocked window.open()');
+assert(!urlDialogMatch[0].includes(',800)'), 'openUrlDialog_ must NOT auto-close after 800ms before user clicks');
+console.log('✓ openUrlDialog_ uses direct user-click anchor without popup-blocker window.open()');
+
+const importDialogMatch = codeGs.match(/function buildPlantingSurveyImportHtml_\([\s\S]*?function getOrCreatePlantingSurveySheet_/);
+assert(importDialogMatch, 'openPlantingSurveyImportDialog must exist in Code.gs');
+const importDialogCode = importDialogMatch[0];
+assert(importDialogCode.includes('background:#ffffff') || importDialogCode.includes('background:#fff'), 'Import dialog must have pure white background');
+assert(!importDialogCode.includes('ปิดหน้าต่าง'), 'Import dialog must NOT include redundant ปิดหน้าต่าง button');
+assert(importDialogCode.includes('justify-content:center'), 'Import dialog save button must be centered');
+assert(!importDialogCode.includes('<select'), 'Import dialog must NOT use native <select> dropdown');
+assert(importDialogCode.includes('ทุกอำเภอ'), 'Import dialog must read from worksheet ทุกอำเภอ');
+assert(importDialogCode.includes('จะเขียนทับข้อมูลเดิม'), 'Import dialog must show overwrite badge for existing (month, crop)');
+console.log('✓ openPlantingSurveyImportDialog matches all visual & UX requirements (white bg, centered save, locked crop, custom month dropdown, ทุกอำเภอ)');
 
 function createMockSpreadsheet() {
   const sheets = new Map();
   function makeSheet(name) {
     let grid = [];
-    const sheetObj = {
-      _name: name,
+    return {
       getName: () => name,
       getLastRow: () => grid.length,
       getLastColumn: () => grid.reduce((m, r) => Math.max(m, r.length), 0),
@@ -157,10 +208,8 @@ function createMockSpreadsheet() {
         setHorizontalAlignment: function() { return this; },
         setNumberFormat: function() { return this; }
       }),
-      autoResizeColumns: () => {},
       hideSheet: () => {}
     };
-    return sheetObj;
   }
   return {
     getSheetByName: name => sheets.get(name) || null,
@@ -196,7 +245,7 @@ const gasCtx = {
     formatDate: (d, tz, fmt) => {
       if (fmt === 'd') return '2';
       if (fmt === 'M') return '12';
-      if (fmt === 'HH:mm') return '15:30';
+      if (fmt === 'HH:mm') return '22:00';
       if (fmt === 'yyyy') return '2026';
       return '2026-12-02';
     }
@@ -204,33 +253,22 @@ const gasCtx = {
 };
 vm.runInNewContext(codeGs, gasCtx);
 
-assert.strictEqual(gasCtx.isMonthlySheetName_('ข้อมูลสำรวจการเพาะปลูก'), false, 'Planting survey sheet must NOT be treated as a monthly sheet');
-
-gasCtx.savePlantingSurveyImport([
-  {
-    month: 'พฤศจิกายน 2569',
-    crop: 'หอมแดง',
-    cropYear: '2569',
-    asOfDate: '25/11/2569 16:00 น.',
-    districts: [{ name: 'ยางชุมน้อย', area: 15000, farmers: 4200 }]
-  },
+const firstRes = gasCtx.savePlantingSurveyImport([
   {
     month: 'ธันวาคม 2569',
     crop: 'หอมแดง',
     cropYear: '2569',
     asOfDate: '01/12/2569 09:00 น.',
     districts: [{ name: 'ยางชุมน้อย', area: 18000, farmers: 4800 }]
-  },
-  {
-    month: 'ธันวาคม 2569',
-    crop: 'กระเทียม',
-    cropYear: '2569',
-    asOfDate: '02/12/2569 14:00 น.',
-    districts: [{ name: 'ราษีไศล', area: 4500, farmers: 1100 }]
   }
 ]);
+assert.strictEqual(firstRes.insertedCount, 1);
+assert.strictEqual(firstRes.overwrittenCount, 0);
 
-const upsertRes = gasCtx.savePlantingSurveyImport([
+const existingKeys = gasCtx.getExistingPlantingSurveyKeys_();
+assert(existingKeys.includes('ธันวาคม 2569||หอมแดง'), 'getExistingPlantingSurveyKeys_ must report existing month||crop keys');
+
+const overwriteRes = gasCtx.savePlantingSurveyImport([
   {
     month: 'ธันวาคม 2569',
     crop: 'หอมแดง',
@@ -242,28 +280,20 @@ const upsertRes = gasCtx.savePlantingSurveyImport([
     ]
   }
 ]);
-assert.strictEqual(upsertRes.status, 'success', 'Upsert must succeed');
-
-const decSurvey = gasCtx.getPlantingSurveyForMonth_(mockSS, 'ธันวาคม 2569');
-assert.strictEqual(decSurvey['หอมแดง'].isFallback, false, 'Dec shallot must be exact match');
-assert.strictEqual(decSurvey['หอมแดง'].totalArea, 23742, 'Dec shallot must reflect updated upsert values');
-assert.strictEqual(decSurvey['หอมแดง'].asOfDate, '02/12/2569 15:15 น.');
-assert.strictEqual(decSurvey['กระเทียม'].isFallback, false, 'Dec garlic must remain intact after shallot upsert');
-assert.strictEqual(decSurvey['กระเทียม'].totalArea, 4500);
-
-const novSurvey = gasCtx.getPlantingSurveyForMonth_(mockSS, 'พฤศจิกายน 2569');
-assert.strictEqual(novSurvey['หอมแดง'].isFallback, false, 'Nov shallot must preserve historical Nov snapshot');
-assert.strictEqual(novSurvey['หอมแดง'].totalArea, 15000);
-assert.strictEqual(novSurvey['กระเทียม'].isFallback, true, 'Nov garlic must smart-fallback to latest Dec snapshot');
-assert.strictEqual(novSurvey['กระเทียม'].month, 'ธันวาคม 2569');
-assert.strictEqual(novSurvey['กระเทียม'].totalArea, 4500);
-console.log('✓ Code.gs savePlantingSurveyImport & getPlantingSurveyForMonth_ pass Upsert, History, and Smart Fallback');
+assert.strictEqual(overwriteRes.overwrittenCount, 1, 'Re-importing same (month, crop) must count as overwrite');
+assert.strictEqual(overwriteRes.insertedCount, 0);
+const surveySheet = mockSS.getSheetByName('ข้อมูลสำรวจการเพาะปลูก');
+assert.strictEqual(surveySheet.getLastRow(), 3, 'Must overwrite in-place with zero duplicate rows (1 header + 2 district rows)');
+console.log('✓ Code.gs savePlantingSurveyImport overwrites cleanly with zero duplicates and accurate counts');
 
 const chartsSrc = fs.readFileSync(path.join(ROOT, 'src', 'ChartsSection.jsx'), 'utf-8');
-assert(chartsSrc.includes('ข้อมูลสำรวจการขึ้นทะเบียนเกษตร'), 'ChartsSection must display official label ข้อมูลสำรวจการขึ้นทะเบียนเกษตร');
-assert(chartsSrc.includes('ข้อมูลสำรวจการเพาะปลูก'), 'ChartsSection must display official label ข้อมูลสำรวจการเพาะปลูก');
-assert(chartsSrc.includes('เทียบพื้นที่ (ไร่)') && chartsSrc.includes('เทียบเกษตรกร (ราย)'), 'ChartsSection must include comparison toggle labels');
-console.log('✓ ChartsSection exposes comparison controls and official terminology');
+assert(chartsSrc.includes('id="sec-comparison"'), 'ChartsSection must render dedicated #sec-comparison card');
+assert(chartsSrc.includes('ภาพรวมรายพืช') && chartsSrc.includes('รายอำเภอ (22 อำเภอ)'), '#sec-comparison must support both ภาพรวมรายพืช and รายอำเภอ (22 อำเภอ) views');
+assert(chartsSrc.includes('พื้นที่ (ไร่)') && chartsSrc.includes('เกษตรกร (ราย)'), '#sec-comparison must support area and farmer unit switches');
+assert(chartsSrc.includes('ข้อมูลสำรวจการขึ้นทะเบียนเกษตร') && chartsSrc.includes('ข้อมูลสำรวจการเพาะปลูก'), '#sec-comparison must use official terminology');
+const deepDiveJsxMatch = chartsSrc.match(/id="sec-deepdive"[\s\S]*?(?:id="sec-comparison"|<\/div>\s*\);\s*}\);)/);
+assert(deepDiveJsxMatch && !deepDiveJsxMatch[0].includes('เทียบพื้นที่ (ไร่)'), '#sec-deepdive must stay clean registration-only without crammed comparison toggle');
+console.log('✓ ChartsSection separates #sec-comparison cleanly and restores #sec-deepdive to pure registration view');
 
 const filesToCheckZeroComments = [
   path.join(ROOT, 'Code.gs'),
@@ -277,4 +307,4 @@ for (const fp of filesToCheckZeroComments) {
 }
 console.log('✓ Zero comments rule verified across all modified source files');
 
-console.log('\n--- ALL PLANTING SURVEY COMPARISON TESTS PASSED ---');
+console.log('\n--- ALL v2.19.0 PLANTING SURVEY & COMPARISON TESTS PASSED ---');
