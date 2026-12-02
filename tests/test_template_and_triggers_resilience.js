@@ -64,11 +64,73 @@ assert(ensureMatch, 'ensureMonthReady must exist in Code.gs');
 assert(ensureMatch[0].includes('clearOrphanMetadata_') || ensureMatch[0].includes('clearContent()'), 'ensureMonthReady must clear orphan AC-AF metadata on unreported rows');
 console.log('✓ ensureMonthReady cleans orphan AC-AF metadata on unreported rows');
 
-assert(codeGs.includes("SCRIPT_VERSION: 'v2.18.0'") && codeGs.includes('scriptVersion: CONFIG.SCRIPT_VERSION'), 'Code.gs must expose SCRIPT_VERSION v2.18.0 in getDashboardData to detect stale Web App deployments');
+assert(codeGs.includes("SCRIPT_VERSION: 'v2.18.1'") && codeGs.includes('scriptVersion: CONFIG.SCRIPT_VERSION'), 'Code.gs must expose SCRIPT_VERSION v2.18.1 in getDashboardData to detect stale Web App deployments');
 const handleUpdateMatch = codeGs.match(/function handleDistrictUpdate_\([\s\S]*?function getDistrictRows_/);
 assert(handleUpdateMatch, 'handleDistrictUpdate_ must exist in Code.gs');
 assert(handleUpdateMatch[0].includes('SpreadsheetApp.flush()'), 'handleDistrictUpdate_ must call SpreadsheetApp.flush() before reading remaining districts');
 assert(handleUpdateMatch[0].includes('monthName === getCurrentMonthSheetName()'), 'handleDistrictUpdate_ must only sync Google Forms when editing the current month');
 console.log('✓ handleDistrictUpdate_ hardened with flush, current-month guard, and SCRIPT_VERSION stamp');
+
+const mockCells = {};
+let mergedTotalRange = false;
+let totalAlign = '';
+let totalVAlign = '';
+let totalWeight = '';
+const mockTotalSheet = {
+  getLastRow: () => 28,
+  getMaxRows: () => 35,
+  getMaxColumns: () => 32,
+  getRange: (r, c, numRows = 1, numCols = 1) => ({
+    getValues: () => {
+      if (r === 6 && c === 1 && numCols === 2) {
+        const rows = [];
+        for (let i = 1; i <= 22; i++) rows.push([i, 'เขต' + i]);
+        rows.push(['รวม', '']);
+        return rows;
+      }
+      return [];
+    },
+    setFormulas: () => ({ setFontWeight: () => {} }),
+    isPartOfMerge: () => (r === 28 && c === 1 && numCols === 2) ? mergedTotalRange : false,
+    merge: function() {
+      if (r === 28 && c === 1 && numCols === 2) mergedTotalRange = true;
+      return this;
+    },
+    setValue: function(val) {
+      mockCells[`${r},${c}`] = val;
+      return this;
+    },
+    setValues: function(vals) {
+      for (let i = 0; i < vals.length; i++) {
+        for (let j = 0; j < vals[i].length; j++) {
+          mockCells[`${r + i},${c + j}`] = vals[i][j];
+        }
+      }
+      return this;
+    },
+    setHorizontalAlignment: function(v) {
+      if (r === 28 && c === 1) totalAlign = v;
+      return this;
+    },
+    setVerticalAlignment: function(v) {
+      if (r === 28 && c === 1) totalVAlign = v;
+      return this;
+    },
+    setFontWeight: function(v) {
+      if (r === 28 && c === 1) totalWeight = v;
+      return this;
+    }
+  })
+};
+
+const parsedDistRows = gasCtx.getDistrictRows_(mockTotalSheet);
+assert.strictEqual(parsedDistRows.length, 22, 'getDistrictRows_ must exclude row 28 even when col A contains รวม');
+gasCtx.enforceStandardFormulas_(mockTotalSheet);
+assert.strictEqual(mergedTotalRange, true, 'enforceStandardFormulas_ must ensure A28:B28 is merged');
+assert.strictEqual(mockCells['28,1'], 'รวม', 'enforceStandardFormulas_ must write รวม into anchor cell A28 instead of blank string');
+assert.strictEqual(totalAlign, 'center', 'A28:B28 must be centered horizontally');
+assert.strictEqual(totalVAlign, 'middle', 'A28:B28 must be centered vertically');
+assert.strictEqual(totalWeight, 'bold', 'A28:B28 must be bold');
+console.log('✓ enforceStandardFormulas_ preserves merged A28:B28 with visible centered bold รวม label and getDistrictRows_ skips total row');
 
 console.log('\n--- ALL TEMPLATE & TRIGGERS RESILIENCE TESTS PASSED ---');
