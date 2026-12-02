@@ -14,7 +14,8 @@ const chartsContent = fs.readFileSync(chartsPath, 'utf8');
 
 assert(chartsContent.includes('const hasMultipleMonths = areaVals.length >= 2;'), 'ChartsSection must calculate hasMultipleMonths');
 assert(chartsContent.includes('if (hasMultipleMonths) {'), 'Wave curves must only be pushed when hasMultipleMonths is true');
-console.log('✅ Test 1 Passed: Trend chart displays only points/badges when 1 month, waves only when 2+ months');
+assert(chartsContent.includes('getAreaRatio') && chartsContent.includes('getHHRatio') && chartsContent.includes('hasLowBottomLabel'), 'Trend chart must dynamically flip pill top/bottom positions per month based on visual Y ratio and expand X-axis margin for low values');
+console.log('✅ Test 1 Passed: Trend chart 1-month dot mode and dynamic anti-collision pill positioning verified');
 
 const donutLegendSection = chartsContent.substring(chartsContent.lastIndexOf('donutEntries.map'), chartsContent.indexOf('sec-deepdive'));
 assert(!donutLegendSection.includes('<img'), 'Donut legend at the bottom must NOT contain <img> tags');
@@ -121,11 +122,11 @@ const currentAppJsx = fs.readFileSync(appJsxPath, 'utf8');
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Translucent dark glass loader overlay with optical vertical centering verified');
 
-// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.16.2)
+// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.16.3)
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
 assert(aboutModalMatch, 'About modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(aboutContent.includes('v2.16.2'), 'About modal must display version badge v2.16.2');
+assert(aboutContent.includes('v2.16.3'), 'About modal must display version badge v2.16.3');
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
 assert(aboutContent.includes('ข้อมูลระบบและวัตถุประสงค์'), 'Card 1 header must state ข้อมูลระบบและวัตถุประสงค์');
@@ -134,7 +135,7 @@ assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain clut
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.16.2) verified');
+console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.16.3) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'DataTableSection.jsx');

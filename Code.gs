@@ -13,6 +13,7 @@ const CONFIG = {
   get DEFAULT_FORM_URL() { return getScriptProp_('DEFAULT_FORM_URL', ''); },
   get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', 'https://doae-sisaket-crops.vercel.app/'); },
   TOTAL_DISTRICTS: 22,
+  SCRIPT_VERSION: 'v2.16.3',
   get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', 'นายอนุชิต แสงดี'); },
   get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', '[REDACTED_PHONE]'); },
   get CONTACT_UNIT() { return getScriptProp_('CONTACT_UNIT', 'กลุ่มยุทธศาสตร์และสารสนเทศ'); },
@@ -199,10 +200,13 @@ function handleDistrictUpdate_(payload) {
     sheet.getRange(target.row, SHEET.NOTE_COL).setValue('Dashboard');
 
     enforceStandardFormulas_(sheet);
-    clearMonthCache_(monthName);
-    syncForm_(monthName, getRemainingDistricts_(sheet));
+    SpreadsheetApp.flush();
+    clearMonthCache_(monthName, customSpreadsheetId);
+    if (monthName === getCurrentMonthSheetName()) {
+      syncForm_(monthName, getRemainingDistricts_(sheet));
+    }
 
-    return { status: 'success', district: districtName, month: monthName, submittedAt: nowFormatted };
+    return { status: 'success', district: districtName, month: monthName, submittedAt: nowFormatted, scriptVersion: CONFIG.SCRIPT_VERSION };
   } finally {
     lock.releaseLock();
   }
@@ -707,6 +711,7 @@ function getDashboardData(targetMonth, forceRefresh, customSpreadsheetId) {
     });
   });
   const result = {
+    scriptVersion: CONFIG.SCRIPT_VERSION,
     months, currentMonth: sheet.getName(), formUrl: getFormPublishedUrl(customSpreadsheetId),
     totalDistricts: parsed.districts.length || CONFIG.TOTAL_DISTRICTS,
     reportedDistricts: parsed.reportedDistricts,
