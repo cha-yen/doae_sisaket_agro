@@ -291,7 +291,11 @@ function enforceStandardFormulas_(sheet) {
 }
 
 function isRowReported_(cropRowValues) {
-  return cropRowValues.some(val => val !== '' && val !== null && !isNaN(Number(val)));
+  return cropRowValues.some(val => {
+    if (val === '' || val === null || val === undefined) return false;
+    const str = val.toString().replace(/,/g, '').trim();
+    return str !== '' && !isNaN(Number(str));
+  });
 }
 function getRemainingDistricts_(sheet) {
   const distRows = getDistrictRows_(sheet);
@@ -472,8 +476,16 @@ function syncForm_(monthYear, remainingDistricts) {
     return;
   }
 
-  try { updateFormDistrictChoices(form, remainingDistricts); } catch (e) {}
-  try { form.setAcceptingResponses(true); } catch (e) {}
+  try {
+    updateFormDistrictChoices(form, remainingDistricts);
+  } catch (e) {
+    logEvent_('WARN', 'syncForm_', 'updateFormDistrictChoices: ' + e.message);
+  }
+  try {
+    form.setAcceptingResponses(true);
+  } catch (e) {
+    logEvent_('WARN', 'syncForm_', 'setAcceptingResponses: ' + e.message);
+  }
 }
 function updateFormDistrictChoices(form, districtList) {
   for (let item of form.getItems(FormApp.ItemType.LIST)) {
@@ -543,36 +555,68 @@ function onFormSubmit(e) {
     lock.releaseLock();
   }
 }
-function onSheetEdit(e) {
-  if (!e || !e.range) return;
-  const sheet = e.range.getSheet();
-  const sheetName = sheet.getName();
-  if (!isMonthlySheetName_(sheetName)) return;
+function clearOrphanMetadata_(sheet) {
+  if (!sheet) return;
   const distRows = getDistrictRows_(sheet);
   if (distRows.length === 0) return;
   const firstRow = distRows[0].row;
   const lastRow = distRows[distRows.length - 1].row;
-  const totalRow = lastRow + 1;
-  const rStart = e.range.getRow(), rEnd = rStart + e.range.getNumRows() - 1;
-  const cStart = e.range.getColumn(), cEnd = cStart + e.range.getNumColumns() - 1;
-  const touchedTotalCols = cEnd >= SHEET.TOTAL_AREA_COL && cStart <= SHEET.TOTAL_HH_COL && rEnd >= firstRow && rStart <= totalRow;
-  const touchedTotalRow = rEnd >= totalRow && rStart <= totalRow && cEnd >= SHEET.FIRST_CROP_COL && cStart <= SHEET.TOTAL_HH_COL;
-  if (touchedTotalCols || touchedTotalRow) enforceStandardFormulas_(sheet);
-  if (!(cEnd >= SHEET.FIRST_CROP_COL && cStart <= SHEET.LAST_CROP_COL && rEnd >= firstRow && rStart <= lastRow)) return;
-  const nowStr = formatThaiDateTime_(new Date());
-  for (let r = Math.max(firstRow, rStart); r <= Math.min(lastRow, rEnd); r++) {
-    const rowVals = sheet.getRange(r, SHEET.FIRST_CROP_COL, 1, CROPS.length * 2).getValues()[0];
-    if (isRowReported_(rowVals)) {
-      sheet.getRange(r, SHEET.TIMESTAMP_COL).setValue(nowStr);
-      sheet.getRange(r, SHEET.REPORTER_NAME_COL).setValue('เจ้าหน้าที่เกษตรจังหวัด');
-      sheet.getRange(r, SHEET.REPORTER_PHONE_COL).setValue(CONFIG.CONTACT_PHONE || '[REDACTED_PHONE]');
-      sheet.getRange(r, SHEET.NOTE_COL).setValue('เจ้าหน้าที่แก้ไขโดยตรง');
-    } else {
-      sheet.getRange(r, SHEET.TIMESTAMP_COL, 1, 4).clearContent();
+  const rowCount = lastRow - firstRow + 1;
+  const cropMatrix = sheet.getRange(firstRow, SHEET.FIRST_CROP_COL, rowCount, CROPS.length * 2).getValues();
+  const metaMatrix = sheet.getRange(firstRow, SHEET.TIMESTAMP_COL, rowCount, 4).getValues();
+  let cleared = false;
+  distRows.forEach(d => {
+    const idx = d.row - firstRow;
+    const hasMeta = metaMatrix[idx].some(v => v !== '' && v !== null && v !== undefined && v.toString().trim() !== '');
+    if (!isRowReported_(cropMatrix[idx]) && hasMeta) {
+      sheet.getRange(d.row, SHEET.TIMESTAMP_COL, 1, 4).clearContent();
+      cleared = true;
     }
+  });
+  if (cleared) SpreadsheetApp.flush();
+}
+function onSheetEdit(e) {
+  if (!e || !e.range) return;
+  const sheet = e.range.getSheet();
+  const sheetName = sheet.getName().trim();
+  if (!isMonthlySheetName_(sheetName)) return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return;
+  try {
+    const distRows = getDistrictRows_(sheet);
+    if (distRows.length === 0) return;
+    const firstRow = distRows[0].row;
+    const lastRow = distRows[distRows.length - 1].row;
+    const totalRow = lastRow + 1;
+    const rStart = e.range.getRow(), rEnd = rStart + e.range.getNumRows() - 1;
+    const cStart = e.range.getColumn(), cEnd = cStart + e.range.getNumColumns() - 1;
+    const touchedTotalCols = cEnd >= SHEET.TOTAL_AREA_COL && cStart <= SHEET.TOTAL_HH_COL && rEnd >= firstRow && rStart <= totalRow;
+    const touchedTotalRow = rEnd >= totalRow && rStart <= totalRow && cEnd >= SHEET.FIRST_CROP_COL && cStart <= SHEET.TOTAL_HH_COL;
+    if (touchedTotalCols || touchedTotalRow) enforceStandardFormulas_(sheet);
+    if (!(cEnd >= SHEET.FIRST_CROP_COL && cStart <= SHEET.LAST_CROP_COL && rEnd >= firstRow && rStart <= lastRow)) return;
+    const nowStr = formatThaiDateTime_(new Date());
+    const contactPhone = formatThaiPhone_(CONFIG.CONTACT_PHONE || '[REDACTED_PHONE]');
+    for (let r = Math.max(firstRow, rStart); r <= Math.min(lastRow, rEnd); r++) {
+      const rowVals = sheet.getRange(r, SHEET.FIRST_CROP_COL, 1, CROPS.length * 2).getValues()[0];
+      if (isRowReported_(rowVals)) {
+        sheet.getRange(r, SHEET.TIMESTAMP_COL).setValue(nowStr);
+        sheet.getRange(r, SHEET.REPORTER_NAME_COL).setValue('เจ้าหน้าที่เกษตรจังหวัด');
+        sheet.getRange(r, SHEET.REPORTER_PHONE_COL).setNumberFormat('@').setValue(contactPhone || '-');
+        sheet.getRange(r, SHEET.NOTE_COL).setValue('เจ้าหน้าที่แก้ไขโดยตรง');
+      } else {
+        sheet.getRange(r, SHEET.TIMESTAMP_COL, 1, 4).clearContent();
+      }
+    }
+    SpreadsheetApp.flush();
+    clearMonthCache_(sheetName);
+    if (sheetName === getCurrentMonthSheetName()) {
+      syncForm_(sheetName, getRemainingDistricts_(sheet));
+    }
+  } catch (err) {
+    logEvent_('ERROR', 'onSheetEdit', err.message);
+  } finally {
+    lock.releaseLock();
   }
-  clearMonthCache_(sheetName);
-  if (sheetName === getCurrentMonthSheetName()) syncForm_(sheetName, getRemainingDistricts_(sheet));
 }
 
 function ensureMonthReady() {
@@ -591,6 +635,8 @@ function ensureMonthReady() {
   const sheet = createMonthlySheet(currentMonthYear);
   ensureSheetDimensions_(sheet, 35, SHEET.NOTE_COL);
   ensureSheetStructure_(sheet);
+  clearOrphanMetadata_(sheet);
+  SpreadsheetApp.flush();
   syncForm_(currentMonthYear, getRemainingDistricts_(sheet));
   clearMonthCache_(currentMonthYear);
 }

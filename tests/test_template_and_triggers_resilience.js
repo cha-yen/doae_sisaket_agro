@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import assert from 'assert';
+import vm from 'node:vm';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -36,5 +37,31 @@ const commentMatch = codeGs.match(/^\s*\/\/|^\s*\/\*|\*\//m);
 if (commentMatch) suspicious.push('Comments found');
 assert.strictEqual(suspicious.length, 0, 'Code.gs must be 100% clean of comments and hardcoded IDs');
 console.log('✓ Code.gs is 100% free of comments and hardcoded IDs');
+
+const gasCtx = {};
+vm.runInNewContext(codeGs, gasCtx);
+assert.strictEqual(gasCtx.isRowReported_(['', '   ', null, '']), false, 'isRowReported_ must treat blank cells and stray whitespace as NOT reported');
+assert.strictEqual(gasCtx.isRowReported_([0, '', null]), true, 'isRowReported_ must treat numeric 0 as reported');
+assert.strictEqual(gasCtx.isRowReported_(['1,250.50', '']), true, 'isRowReported_ must treat formatted numeric strings as reported');
+console.log('✓ isRowReported_ handles whitespace, blank cells, 0, and formatted numbers accurately');
+
+const onSheetEditMatch = codeGs.match(/function onSheetEdit\(e\)[\s\S]*?function ensureMonthReady/);
+assert(onSheetEditMatch, 'onSheetEdit must exist in Code.gs');
+const onSheetEditBody = onSheetEditMatch[0];
+assert(onSheetEditBody.includes('sheet.getName().trim()'), 'onSheetEdit must trim sheet name before comparing with current month');
+assert(onSheetEditBody.includes('LockService.getScriptLock()'), 'onSheetEdit must use LockService to prevent overlapping rapid edits');
+assert(onSheetEditBody.includes('SpreadsheetApp.flush()'), 'onSheetEdit must call SpreadsheetApp.flush() before reading remaining districts and syncing Form');
+assert(onSheetEditBody.includes("logEvent_('ERROR', 'onSheetEdit'"), 'onSheetEdit must log errors to Log sheet instead of failing silently');
+console.log('✓ onSheetEdit hardened with trim, LockService, SpreadsheetApp.flush(), and error logging');
+
+const syncFormMatch = codeGs.match(/function syncForm_\([\s\S]*?function updateFormDistrictChoices/);
+assert(syncFormMatch, 'syncForm_ must exist in Code.gs');
+assert(syncFormMatch[0].includes("logEvent_('WARN', 'syncForm_'"), 'syncForm_ must log errors instead of swallowing FormApp failures silently');
+console.log('✓ syncForm_ logs FormApp warnings instead of silent catch blocks');
+
+const ensureMatch = codeGs.match(/function ensureMonthReady\(\)[\s\S]*?function createNewMonthCycle/);
+assert(ensureMatch, 'ensureMonthReady must exist in Code.gs');
+assert(ensureMatch[0].includes('clearOrphanMetadata_') || ensureMatch[0].includes('clearContent()'), 'ensureMonthReady must clear orphan AC-AF metadata on unreported rows');
+console.log('✓ ensureMonthReady cleans orphan AC-AF metadata on unreported rows');
 
 console.log('\n--- ALL TEMPLATE & TRIGGERS RESILIENCE TESTS PASSED ---');
