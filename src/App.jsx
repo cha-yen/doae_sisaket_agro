@@ -142,6 +142,33 @@ function normalizeDataset(raw) {
       delete d.note;
     });
   }
+  if (copy.plantingSurvey && typeof copy.plantingSurvey === 'object') {
+    const cleanSurvey = {};
+    Object.keys(copy.plantingSurvey).forEach(cropKey => {
+      const entry = copy.plantingSurvey[cropKey];
+      if (!entry || typeof entry !== 'object') return;
+      const distOut = {};
+      if (entry.districts && typeof entry.districts === 'object') {
+        Object.keys(entry.districts).forEach(dName => {
+          const dv = entry.districts[dName] || {};
+          distOut[dName] = {
+            area: Number(dv.area) || 0,
+            farmers: Math.round(Number(dv.farmers) || 0)
+          };
+        });
+      }
+      cleanSurvey[cropKey] = {
+        month: String(entry.month || ''),
+        cropYear: String(entry.cropYear || ''),
+        asOfDate: String(entry.asOfDate || ''),
+        isFallback: Boolean(entry.isFallback),
+        totalArea: Number(entry.totalArea) || 0,
+        totalFarmers: Math.round(Number(entry.totalFarmers) || 0),
+        districts: distOut
+      };
+    });
+    copy.plantingSurvey = cleanSurvey;
+  }
   return copy;
 }
 
@@ -1109,7 +1136,7 @@ export default function App() {
                       <span>ข้อมูลระบบและวัตถุประสงค์</span>
                     </div>
                     <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60">
-                      v2.17.0
+                      v2.18.0
                     </span>
                   </div>
                   <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">

@@ -4,6 +4,7 @@ import { BarChart, LineChart, PieChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent, LegendComponent, MarkLineComponent } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
 import { TrendingUp, PieChart as PieIcon, BarChart3, Layers, ArrowUpRight, Sparkles, ChevronDown } from 'lucide-react';
+import { buildDistrictComparison } from './utils/plantingSurvey';
 
 echarts.use([BarChart, LineChart, PieChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, SVGRenderer]);
 export const CROP_META = [
@@ -42,6 +43,7 @@ const CALENDAR_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none
 const SPROUT_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:6px;flex-shrink:0;"><path d="M7 20h10"></path><path d="M10 20c5.5-2.5.8-6.4 3-10"></path><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"></path><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"></path></svg>`;
 const USERS_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:6px;flex-shrink:0;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`;
 const MAPPIN_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:6px;flex-shrink:0;"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
+const SURVEY_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:6px;flex-shrink:0;"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>`;
 
 function EChartBox({ option, height = '320px', onClick, clearOnChange = true, isReady = true, printClassName = 'print-chart-box' }) {
   const ref = useRef(null);
@@ -196,6 +198,7 @@ function formatPct(val, total) {
 const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSelectDistrict, selectedCrop, onSelectCrop, darkMode, isReady = true }) {
   const [donutMetric, setDonutMetric] = useState('area');
   const [trendMetric, setTrendMetric] = useState('all');
+  const [deepDiveMode, setDeepDiveMode] = useState('reg');
   const [cropDropdownOpen, setCropDropdownOpen] = useState(false);
   const cropDropdownRef = useRef(null);
   const [localCrop, setLocalCrop] = useState(selectedCrop || CROP_META[0].name);
@@ -203,6 +206,22 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
   useEffect(() => {
     if (selectedCrop) setLocalCrop(selectedCrop);
   }, [selectedCrop]);
+
+  const cropSurvey = useMemo(() => {
+    return data?.plantingSurvey?.[localCrop] || null;
+  }, [data, localCrop]);
+
+  const hasPlantingSurvey = useMemo(() => {
+    return Boolean(cropSurvey && cropSurvey.districts && Object.keys(cropSurvey.districts).length > 0);
+  }, [cropSurvey]);
+
+  const activeDeepDiveMode = hasPlantingSurvey ? deepDiveMode : 'reg';
+
+  useEffect(() => {
+    if (!hasPlantingSurvey && deepDiveMode !== 'reg') {
+      setDeepDiveMode('reg');
+    }
+  }, [hasPlantingSurvey, deepDiveMode]);
 
   useEffect(() => {
     const handleClickOutside = e => {
@@ -268,6 +287,11 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
     items.sort((a, b) => b.area - a.area);
     return { items, totalArea, totalHH, avgHolding: totalHH > 0 ? totalArea / totalHH : 0 };
   }, [data, localCrop]);
+
+  const deepDiveComparison = useMemo(() => {
+    if (!hasPlantingSurvey || activeDeepDiveMode === 'reg') return null;
+    return buildDistrictComparison(data?.districts || [], localCrop, cropSurvey, activeDeepDiveMode);
+  }, [data, localCrop, cropSurvey, hasPlantingSurvey, activeDeepDiveMode]);
   const cumulativeSeries = useMemo(() => {
     const hist = data?.history || [];
     const labels = hist.map(h => h.month);
@@ -288,6 +312,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
     return { labels, areaPoints, hhPoints };
   }, [data, selectedDistrict, isAll]);
   const whiteTooltipBase = {
+    confine: true,
     backgroundColor: 'rgba(255, 255, 255, 0.97)',
     borderColor: 'rgba(226, 232, 240, 0.95)',
     borderWidth: 1,
@@ -481,6 +506,106 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
       };
     };
 
+    if (activeDeepDiveMode !== 'reg' && deepDiveComparison) {
+      const isArea = activeDeepDiveMode === 'cmp_area';
+      const unitLabel = isArea ? 'ไร่' : 'ครัวเรือน';
+      const surveyUnit = isArea ? 'ไร่' : 'ราย';
+      const regGrad = isArea
+        ? ['rgba(16, 185, 129, 0.88)', 'rgba(16, 185, 129, 0.14)']
+        : ['rgba(245, 158, 11, 0.88)', 'rgba(245, 158, 11, 0.14)'];
+      const regColorHex = isArea ? '#059669' : '#d97706';
+      const regIcon = isArea ? SPROUT_SVG : USERS_SVG;
+      const fmtVal = v => Number(v || 0).toLocaleString('th-TH', { maximumFractionDigits: isArea ? 2 : 0 });
+
+      return {
+        tooltip: {
+          ...whiteTooltipBase,
+          trigger: 'axis',
+          axisPointer: { type: 'shadow', shadowStyle: { color: darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(37,99,235,0.05)' } },
+          formatter: params => {
+            const idx = params[0]?.dataIndex ?? 0;
+            const item = deepDiveComparison.items[idx];
+            if (!item) return '';
+            const regVal = isArea ? item.regArea : item.regHH;
+            const surVal = isArea ? item.surveyArea : item.surveyFarmers;
+            const diffVal = isArea ? item.diffArea : item.diffFarmers;
+            const covPct = isArea ? item.coverageAreaPct : item.coverageFarmersPct;
+            const diffSign = diffVal > 0 ? '+' : '';
+            const diffColor = diffVal >= 0 ? '#059669' : '#e11d48';
+            const covText = covPct !== null ? `${covPct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%` : 'ไม่มีฐานสำรวจ';
+            const dateNote = deepDiveComparison.asOfDate
+              ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(15,23,42,0.08);font-size:11px;color:#64748b;">ข้อมูลสำรวจการเพาะปลูก ณ ${deepDiveComparison.asOfDate}${deepDiveComparison.isFallback && deepDiveComparison.sourceMonth ? ` (${deepDiveComparison.sourceMonth})` : ''}</div>`
+              : '';
+            return `<div style="font-family:'Noto Sans Thai',sans-serif;min-width:235px;">
+              <div style="color:#0f172a;font-weight:700;font-size:13px;margin-bottom:6px;border-bottom:1px solid rgba(15,23,42,0.08);padding-bottom:4px;display:flex;align-items:center;">${MAPPIN_SVG}<span>อำเภอ${item.name}</span></div>
+              <div style="color:${regColorHex};font-weight:800;font-size:13.5px;margin-bottom:3px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                <span style="display:flex;align-items:center;font-weight:600;font-size:12px;color:#334155;">${regIcon}ขึ้นทะเบียนเกษตร</span>
+                <span>${fmtVal(regVal)} ${unitLabel}</span>
+              </div>
+              <div style="color:#2563eb;font-weight:800;font-size:13.5px;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                <span style="display:flex;align-items:center;font-weight:600;font-size:12px;color:#334155;">${SURVEY_SVG}สำรวจการเพาะปลูก</span>
+                <span>${fmtVal(surVal)} ${surveyUnit}</span>
+              </div>
+              <div style="background:#f8fafc;border-radius:10px;padding:6px 9px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <span style="color:#475569;font-weight:600;">ส่วนต่าง: <strong style="color:${diffColor};">${diffSign}${fmtVal(diffVal)} ${surveyUnit}</strong></span>
+                <span style="color:#1d4ed8;font-weight:700;">สัดส่วน ${covText}</span>
+              </div>
+              ${dateNote}
+            </div>`;
+          }
+        },
+        legend: { show: false },
+        grid: { left: 30, right: 16, bottom: 8, top: 18, containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: deepDiveComparison.items.map(i => i.name),
+          axisLabel: { color: textColor, fontFamily: "'Noto Sans Thai', sans-serif", fontWeight: 600, interval: 0, rotate: 24, margin: 12 },
+          axisLine: { show: false },
+          axisTick: { show: false }
+        },
+        yAxis: {
+          type: 'value',
+          splitNumber: 4,
+          axisLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: { color: subTextColor, margin: 14, fontFamily: "'Noto Sans Thai', sans-serif", formatter: v => Number(v).toLocaleString('th-TH') },
+          splitLine: { lineStyle: { color: gridLineColor, type: 'dashed' } }
+        },
+        series: [
+          {
+            name: isArea ? 'ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ไร่)' : 'ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ครัวเรือน)',
+            type: 'bar',
+            barMaxWidth: 16,
+            barMinHeight: 8,
+            barGap: '20%',
+            showBackground: false,
+            data: deepDiveComparison.items.map(i => {
+              const v = isArea ? i.regArea : i.regHH;
+              return {
+                value: v > 0 ? v : null,
+                itemStyle: makeRoundedBarStyle(v, regGrad[0], regGrad[1])
+              };
+            })
+          },
+          {
+            name: isArea ? 'ข้อมูลสำรวจการเพาะปลูก (ไร่)' : 'ข้อมูลสำรวจการเพาะปลูก (ราย)',
+            type: 'bar',
+            barMaxWidth: 16,
+            barMinHeight: 8,
+            barGap: '20%',
+            showBackground: false,
+            data: deepDiveComparison.items.map(i => {
+              const v = isArea ? i.surveyArea : i.surveyFarmers;
+              return {
+                value: v > 0 ? v : null,
+                itemStyle: makeRoundedBarStyle(v, 'rgba(37, 99, 235, 0.88)', 'rgba(37, 99, 235, 0.14)')
+              };
+            })
+          }
+        ]
+      };
+    }
+
     return {
       tooltip: {
         ...whiteTooltipBase,
@@ -529,7 +654,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
       ],
       series: [
         {
-          name: 'พื้นที่เพาะปลูก (ไร่)',
+          name: 'ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ไร่)',
           type: 'bar',
           yAxisIndex: 0,
           barMaxWidth: 14,
@@ -545,7 +670,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           })
         },
         {
-          name: 'เกษตรกร (ครัวเรือน)',
+          name: 'ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ครัวเรือน)',
           type: 'bar',
           yAxisIndex: 1,
           barMaxWidth: 14,
@@ -562,7 +687,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
         }
       ]
     };
-  }, [deepDive, darkMode, textColor, subTextColor, gridLineColor]);
+  }, [deepDive, deepDiveComparison, activeDeepDiveMode, darkMode, textColor, subTextColor, gridLineColor]);
 
   const cumulativeLineOption = useMemo(() => {
     const calcNiceBounds = (vals, isLowerBand = false) => {
@@ -975,101 +1100,247 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
             <Layers className="w-6 h-6 text-emerald-500 shrink-0" />
             <div>
               <h2 className="font-heading font-bold text-base lg:text-lg">ข้อมูลพื้นที่เพาะปลูกและเกษตรกรรายอำเภอ</h2>
-              <p className="text-xs opacity-60">แสดงการกระจายตัวของพื้นที่เพาะปลูกและเกษตรกรแยกรายอำเภอ (เรียงลำดับจากมากไปน้อย)</p>
+              <p className="text-xs opacity-60">
+                {activeDeepDiveMode === 'reg'
+                  ? 'แสดงการกระจายตัวของข้อมูลสำรวจการขึ้นทะเบียนเกษตรแยกรายอำเภอ (เรียงลำดับจากมากไปน้อย)'
+                  : 'เปรียบเทียบข้อมูลสำรวจการขึ้นทะเบียนเกษตร กับข้อมูลสำรวจการเพาะปลูกแยกรายอำเภอ'}
+              </p>
             </div>
           </div>
 
-          <div className="no-print relative" ref={cropDropdownRef}>
-            <button
-              type="button"
-              onClick={() => setCropDropdownOpen(!cropDropdownOpen)}
-              className={`flex items-center gap-2.5 px-4 py-2.5 rounded-full text-sm font-bold border outline-none focus:outline-none transition cursor-pointer bg-white shadow-[0_8px_25px_-6px_rgba(15,23,42,0.06)] ${
-                darkMode
-                  ? cropDropdownOpen
-                    ? 'border-emerald-500/40 text-emerald-400 bg-slate-800'
-                    : 'border-slate-700 text-slate-200 bg-slate-800 hover:border-emerald-500/30'
-                  : cropDropdownOpen
-                  ? 'border-emerald-500/40 text-emerald-600'
-                  : 'border-slate-200/80 text-slate-700 hover:bg-emerald-50/60 hover:text-emerald-600 hover:border-emerald-500/30'
-              }`}
-            >
-              <img src={currentCropMeta.icon} alt="" className="w-5 h-5 object-contain shrink-0" />
-              <span>{currentCropMeta.name}</span>
-              <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${cropDropdownOpen ? 'rotate-180 text-emerald-500' : 'text-slate-400'}`} />
-            </button>
-
-            {cropDropdownOpen && (
+          <div className="no-print flex flex-wrap items-center gap-2.5">
+            {hasPlantingSurvey && (
               <div
-                className={`absolute right-0 mt-2.5 w-64 rounded-2xl overflow-hidden shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border p-1.5 z-50 ${
-                  darkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-100'
+                className={`inline-flex items-center p-1 rounded-full border text-xs font-bold ${
+                  darkMode ? 'bg-slate-800 border-slate-700' : 'bg-slate-100/90 border-slate-200/80'
                 }`}
               >
-                <div className="max-h-76 overflow-y-auto custom-scrollbar p-0.5 pr-1.5 space-y-1">
-                  {CROP_META.map(c => {
-                    const isSel = c.name === localCrop;
-                    return (
-                      <button
-                        key={c.name}
-                        type="button"
-                        onClick={() => {
-                          setLocalCrop(c.name);
-                          if (onSelectCrop) onSelectCrop(c.name);
-                          setCropDropdownOpen(false);
-                        }}
-                        className={`w-full text-left px-4 py-2.5 rounded-xl text-sm outline-none focus:outline-none transition cursor-pointer flex items-center gap-2.5 ${
-                          isSel
-                            ? 'bg-emerald-500 text-white font-bold shadow-xs'
-                            : darkMode
-                            ? 'text-slate-200 font-semibold hover:bg-slate-800 hover:text-emerald-400'
-                            : 'text-slate-700 font-semibold hover:bg-emerald-50 hover:text-emerald-600'
-                        }`}
-                      >
-                        <img src={c.icon} alt="" className="w-5 h-5 object-contain shrink-0" />
-                        <span className="truncate">{c.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setDeepDiveMode('reg')}
+                  className={`px-3 py-1.5 rounded-full transition cursor-pointer ${
+                    activeDeepDiveMode === 'reg'
+                      ? 'bg-emerald-500 text-white shadow-xs'
+                      : darkMode ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  ขึ้นทะเบียน
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeepDiveMode('cmp_area')}
+                  className={`px-3 py-1.5 rounded-full transition cursor-pointer ${
+                    activeDeepDiveMode === 'cmp_area'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : darkMode ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  เทียบพื้นที่ (ไร่)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeepDiveMode('cmp_hh')}
+                  className={`px-3 py-1.5 rounded-full transition cursor-pointer ${
+                    activeDeepDiveMode === 'cmp_hh'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : darkMode ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  เทียบเกษตรกร (ราย)
+                </button>
               </div>
             )}
+
+            <div className="relative" ref={cropDropdownRef}>
+              <button
+                type="button"
+                onClick={() => setCropDropdownOpen(!cropDropdownOpen)}
+                className={`flex items-center gap-2.5 px-4 py-2.5 rounded-full text-sm font-bold border outline-none focus:outline-none transition cursor-pointer bg-white shadow-[0_8px_25px_-6px_rgba(15,23,42,0.06)] ${
+                  darkMode
+                    ? cropDropdownOpen
+                      ? 'border-emerald-500/40 text-emerald-400 bg-slate-800'
+                      : 'border-slate-700 text-slate-200 bg-slate-800 hover:border-emerald-500/30'
+                    : cropDropdownOpen
+                    ? 'border-emerald-500/40 text-emerald-600'
+                    : 'border-slate-200/80 text-slate-700 hover:bg-emerald-50/60 hover:text-emerald-600 hover:border-emerald-500/30'
+                }`}
+              >
+                <img src={currentCropMeta.icon} alt="" className="w-5 h-5 object-contain shrink-0" />
+                <span>{currentCropMeta.name}</span>
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${cropDropdownOpen ? 'rotate-180 text-emerald-500' : 'text-slate-400'}`} />
+              </button>
+
+              {cropDropdownOpen && (
+                <div
+                  className={`absolute right-0 mt-2.5 w-68 rounded-2xl overflow-hidden shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border p-1.5 z-50 ${
+                    darkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-100'
+                  }`}
+                >
+                  <div className="max-h-76 overflow-y-auto custom-scrollbar p-0.5 pr-1.5 space-y-1">
+                    {CROP_META.map(c => {
+                      const isSel = c.name === localCrop;
+                      const cropHasSurvey = Boolean(data?.plantingSurvey?.[c.name]?.districts && Object.keys(data.plantingSurvey[c.name].districts).length > 0);
+                      return (
+                        <button
+                          key={c.name}
+                          type="button"
+                          onClick={() => {
+                            setLocalCrop(c.name);
+                            if (onSelectCrop) onSelectCrop(c.name);
+                            setCropDropdownOpen(false);
+                          }}
+                          className={`w-full text-left px-4 py-2.5 rounded-xl text-sm outline-none focus:outline-none transition cursor-pointer flex items-center justify-between gap-2 ${
+                            isSel
+                              ? 'bg-emerald-500 text-white font-bold shadow-xs'
+                              : darkMode
+                              ? 'text-slate-200 font-semibold hover:bg-slate-800 hover:text-emerald-400'
+                              : 'text-slate-700 font-semibold hover:bg-emerald-50 hover:text-emerald-600'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <img src={c.icon} alt="" className="w-5 h-5 object-contain shrink-0" />
+                            <span className="truncate">{c.name}</span>
+                          </span>
+                          {cropHasSurvey && (
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                                isSel
+                                  ? 'bg-white/20 text-white'
+                                  : 'bg-blue-50 text-blue-600 border border-blue-200/70'
+                              }`}
+                            >
+                              มีเทียบ
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         <div className="flex items-center justify-center my-4">
-          <div
-            className={`inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full border text-xs shadow-xs transition-colors ${
-              darkMode
-                ? 'bg-slate-800/80 border-slate-700/80 text-slate-200'
-                : 'bg-emerald-50/40 border-emerald-100 text-slate-700'
-            }`}
-          >
-            <img src={currentCropMeta.icon} alt="" className="w-4.5 h-4.5 object-contain shrink-0" />
-            <span className="font-bold text-slate-800 dark:text-slate-100">{currentCropMeta.name}:</span>
-            <span>รวม</span>
-            <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
-              {deepDive.totalArea.toLocaleString('th-TH', { maximumFractionDigits: 2 })}
-            </span>
-            <span className="font-semibold text-emerald-700 dark:text-emerald-300">ไร่</span>
-            <span className="text-slate-300 dark:text-slate-600">|</span>
-            <span className="font-extrabold text-amber-600 dark:text-amber-400">
-              {deepDive.totalHH.toLocaleString('th-TH')}
-            </span>
-            <span className="font-semibold text-amber-700 dark:text-amber-300">ครัวเรือน</span>
-            <span className="font-medium text-slate-500 dark:text-slate-400">
-              ({deepDive.items.length} อำเภอ)
-            </span>
-          </div>
+          {activeDeepDiveMode !== 'reg' && deepDiveComparison ? (
+            <div
+              className={`inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full border text-xs shadow-xs transition-colors ${
+                darkMode
+                  ? 'bg-slate-800/80 border-blue-800/60 text-slate-200'
+                  : 'bg-blue-50/50 border-blue-100 text-slate-700'
+              }`}
+            >
+              <img src={currentCropMeta.icon} alt="" className="w-4.5 h-4.5 object-contain shrink-0" />
+              <span className="font-bold text-slate-800 dark:text-slate-100">{currentCropMeta.name}:</span>
+              {activeDeepDiveMode === 'cmp_area' ? (
+                <>
+                  <span>ขึ้นทะเบียน</span>
+                  <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
+                    {deepDiveComparison.totalRegArea.toLocaleString('th-TH', { maximumFractionDigits: 2 })}
+                  </span>
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">ไร่</span>
+                  <span className="text-slate-300 dark:text-slate-600">vs</span>
+                  <span>สำรวจการเพาะปลูก</span>
+                  <span className="font-extrabold text-blue-600 dark:text-blue-400">
+                    {deepDiveComparison.totalSurveyArea.toLocaleString('th-TH', { maximumFractionDigits: 2 })}
+                  </span>
+                  <span className="font-semibold text-blue-700 dark:text-blue-300">ไร่</span>
+                  {deepDiveComparison.overallAreaPct !== null && (
+                    <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">
+                      {deepDiveComparison.overallAreaPct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%
+                    </span>
+                  )}
+                </>
+              ) : (
+                <>
+                  <span>ขึ้นทะเบียน</span>
+                  <span className="font-extrabold text-amber-600 dark:text-amber-400">
+                    {deepDiveComparison.totalRegHH.toLocaleString('th-TH')}
+                  </span>
+                  <span className="font-semibold text-amber-700 dark:text-amber-300">ครัวเรือน</span>
+                  <span className="text-slate-300 dark:text-slate-600">vs</span>
+                  <span>สำรวจการเพาะปลูก</span>
+                  <span className="font-extrabold text-blue-600 dark:text-blue-400">
+                    {deepDiveComparison.totalSurveyFarmers.toLocaleString('th-TH')}
+                  </span>
+                  <span className="font-semibold text-blue-700 dark:text-blue-300">ราย</span>
+                  {deepDiveComparison.overallFarmersPct !== null && (
+                    <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">
+                      {deepDiveComparison.overallFarmersPct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%
+                    </span>
+                  )}
+                </>
+              )}
+              {deepDiveComparison.asOfDate && (
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  · ข้อมูล ณ {deepDiveComparison.asOfDate}
+                  {deepDiveComparison.isFallback && deepDiveComparison.sourceMonth ? ` (${deepDiveComparison.sourceMonth})` : ''}
+                </span>
+              )}
+            </div>
+          ) : (
+            <div
+              className={`inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full border text-xs shadow-xs transition-colors ${
+                darkMode
+                  ? 'bg-slate-800/80 border-slate-700/80 text-slate-200'
+                  : 'bg-emerald-50/40 border-emerald-100 text-slate-700'
+              }`}
+            >
+              <img src={currentCropMeta.icon} alt="" className="w-4.5 h-4.5 object-contain shrink-0" />
+              <span className="font-bold text-slate-800 dark:text-slate-100">{currentCropMeta.name}:</span>
+              <span>รวม</span>
+              <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
+                {deepDive.totalArea.toLocaleString('th-TH', { maximumFractionDigits: 2 })}
+              </span>
+              <span className="font-semibold text-emerald-700 dark:text-emerald-300">ไร่</span>
+              <span className="text-slate-300 dark:text-slate-600">|</span>
+              <span className="font-extrabold text-amber-600 dark:text-amber-400">
+                {deepDive.totalHH.toLocaleString('th-TH')}
+              </span>
+              <span className="font-semibold text-amber-700 dark:text-amber-300">ครัวเรือน</span>
+              <span className="font-medium text-slate-500 dark:text-slate-400">
+                ({deepDive.items.length} อำเภอ)
+              </span>
+            </div>
+          )}
         </div>
 
-        <div className="flex items-center justify-between px-1 mb-3 text-xs font-bold">
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block shrink-0 shadow-xs" />
-            <span className={darkMode ? 'text-slate-200' : 'text-slate-700'}>พื้นที่เพาะปลูก (ไร่)</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-amber-500 inline-block shrink-0 shadow-xs" />
-            <span className={darkMode ? 'text-slate-200' : 'text-slate-700'}>เกษตรกร (ครัวเรือน)</span>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 mb-3 text-xs font-bold">
+          {activeDeepDiveMode === 'cmp_area' ? (
+            <>
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block shrink-0 shadow-xs" />
+                <span className={darkMode ? 'text-slate-200' : 'text-slate-700'}>ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ไร่)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-blue-600 inline-block shrink-0 shadow-xs" />
+                <span className={darkMode ? 'text-slate-200' : 'text-slate-700'}>ข้อมูลสำรวจการเพาะปลูก (ไร่)</span>
+              </div>
+            </>
+          ) : activeDeepDiveMode === 'cmp_hh' ? (
+            <>
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-amber-500 inline-block shrink-0 shadow-xs" />
+                <span className={darkMode ? 'text-slate-200' : 'text-slate-700'}>ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ครัวเรือน)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-blue-600 inline-block shrink-0 shadow-xs" />
+                <span className={darkMode ? 'text-slate-200' : 'text-slate-700'}>ข้อมูลสำรวจการเพาะปลูก (ราย)</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block shrink-0 shadow-xs" />
+                <span className={darkMode ? 'text-slate-200' : 'text-slate-700'}>ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ไร่)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-amber-500 inline-block shrink-0 shadow-xs" />
+                <span className={darkMode ? 'text-slate-200' : 'text-slate-700'}>ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ครัวเรือน)</span>
+              </div>
+            </>
+          )}
         </div>
 
         <EChartBox option={cropRankOption} height="305px" isReady={isReady} />
