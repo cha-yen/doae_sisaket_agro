@@ -3,6 +3,21 @@ const THAI_MONTHS = [
   'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
 ];
 
+const SHORT_TO_FULL_MONTH = {
+  'ม.ค.': 'มกราคม',
+  'ก.พ.': 'กุมภาพันธ์',
+  'มี.ค.': 'มีนาคม',
+  'เม.ย.': 'เมษายน',
+  'พ.ค.': 'พฤษภาคม',
+  'มิ.ย.': 'มิถุนายน',
+  'ก.ค.': 'กรกฎาคม',
+  'ส.ค.': 'สิงหาคม',
+  'ก.ย.': 'กันยายน',
+  'ต.ค.': 'ตุลาคม',
+  'พ.ย.': 'พฤศจิกายน',
+  'ธ.ค.': 'ธันวาคม'
+};
+
 const OFFICIAL_CROPS = [
   'ข้าวขาวดอกมะลิ 105',
   'หอมแดง',
@@ -41,7 +56,7 @@ function toNumber(val) {
   return Number.isNaN(num) ? 0 : num;
 }
 
-export function detectCropName(text) {
+export function detectCropNameStrict(text) {
   const src = String(text || '');
   for (const crop of OFFICIAL_CROPS) {
     if (src.includes(crop)) return crop;
@@ -49,81 +64,132 @@ export function detectCropName(text) {
   for (const [alias, canonical] of CROP_ALIASES) {
     if (src.includes(alias)) return canonical;
   }
-  return OFFICIAL_CROPS[0];
+  return null;
 }
 
-export function parsePlantingSurveyRows(rows, meta = {}) {
+export function detectCropName(text) {
+  return detectCropNameStrict(text) || OFFICIAL_CROPS[0];
+}
+
+function parseColMonth(label) {
+  const src = String(label || '').trim();
+  const match = src.match(/(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*(\d{2,4})/);
+  if (!match) return null;
+  const fullMonth = SHORT_TO_FULL_MONTH[match[1]];
+  if (!fullMonth) return null;
+  let year = Number(match[2]);
+  if (year < 100) year += 2500;
+  else if (year < 2400) year += 543;
+  return `${fullMonth} ${year}`;
+}
+
+function parseAsOfFromFileName(fileName) {
+  const match = String(fileName || '').match(/(\d{2})(\d{2})(\d{4})-(\d{2})(\d{2})/);
+  if (!match) return '';
+  return `${match[1]}/${match[2]}/${match[3]} ${match[4]}:${match[5]} น.`;
+}
+
+export function parseAllDistrictsCumulativeRows(rows, meta = {}) {
   const safeRows = Array.isArray(rows) ? rows : [];
   const fileName = String(meta.fileName || '');
-  const topText = safeRows.slice(0, 4).map(r => (Array.isArray(r) ? r.join(' ') : '')).join(' ') + ' ' + fileName;
-  const crop = detectCropName(topText);
+  const topText = safeRows.slice(0, 3).map(r => (Array.isArray(r) ? r.join(' ') : '')).join(' ') + ' ' + fileName;
+  const crop = detectCropNameStrict(topText);
+  if (!crop) {
+    throw new Error('ไฟล์ไม่ตรงกับพืชเศรษฐกิจ 12 ชนิดในระบบ');
+  }
   const yearMatch = topText.match(/ปี(?:การผลิต)?\s*(\d{4})/);
   const cropYear = yearMatch ? yearMatch[1] : String(new Date().getFullYear() + 543);
-  const asOfMatch = topText.match(/ข้อมูล\s*ณ\s*([0-9/\-\s:.]+น\.?|[0-9]{1,2}\/[0-9]{1,2}\/[0-9]{4})/);
-  const asOfDate = asOfMatch ? asOfMatch[1].trim() : '';
+  const asOfDate = String(meta.asOfDate || '').trim() || parseAsOfFromFileName(fileName);
 
-  let month = meta.defaultMonth || '';
-  const dateMatch = asOfDate.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  if (dateMatch) {
-    const monthIdx = Number(dateMatch[2]) - 1;
-    let year = Number(dateMatch[3]);
-    if (year < 2400) year += 543;
-    if (monthIdx >= 0 && monthIdx < 12) {
-      month = `${THAI_MONTHS[monthIdx]} ${year}`;
-    }
-  }
-  if (!month) {
-    const now = new Date();
-    month = `${THAI_MONTHS[now.getMonth()]} ${now.getFullYear() + 543}`;
-  }
-
-  let headerIdx = -1;
-  let distCol = -1;
-  let areaCol = -1;
-  let farmCol = -1;
-  for (let i = 0; i < Math.min(safeRows.length, 15); i++) {
-    const row = Array.isArray(safeRows[i]) ? safeRows[i].map(c => String(c ?? '').trim()) : [];
-    const dIdx = row.findIndex(c => c === 'อำเภอ' || c.startsWith('อำเภอ'));
-    const aIdx = row.findIndex(c => c.includes('พื้นที่ปลูก') || c.includes('ปลูก (ไร่)'));
-    if (dIdx !== -1 && aIdx !== -1) {
-      headerIdx = i;
-      distCol = dIdx;
-      areaCol = aIdx;
-      farmCol = row.findIndex(c => c.includes('เกษตรกร') || c.includes('ครัวเรือน'));
+  let hdrIdx = -1;
+  for (let i = 0; i < Math.min(safeRows.length, 12); i++) {
+    const r = Array.isArray(safeRows[i]) ? safeRows[i].map(c => String(c ?? '').trim()) : [];
+    if (r[0] === 'อำเภอ' && r.some(c => c === 'รายการ')) {
+      hdrIdx = i;
       break;
     }
   }
-  if (headerIdx === -1) {
-    throw new Error('ไม่พบหัวตาราง อำเภอ และ พื้นที่ปลูก (ไร่)');
+  if (hdrIdx === -1) {
+    throw new Error('ไม่พบหัวตาราง อำเภอ / รายการ ในแท็บ ทุกอำเภอ');
   }
 
-  const districts = [];
-  let totalArea = 0;
-  let totalFarmers = 0;
-  for (let i = headerIdx + 1; i < safeRows.length; i++) {
-    const row = Array.isArray(safeRows[i]) ? safeRows[i] : [];
-    const rawName = String(row[distCol] ?? '').trim();
-    if (!rawName) continue;
-    if (/^(รวม|หมายเหตุ|แหล่งข้อมูล|จัดทำโดย)/.test(rawName)) break;
-    const name = rawName.replace(new RegExp('^(อำเภอ|อ\\.)\\s*'), '').trim();
-    if (!name) continue;
-    const area = Number(toNumber(row[areaCol]).toFixed(2));
-    const farmers = farmCol !== -1 ? Math.round(toNumber(row[farmCol])) : 0;
-    if (area > 0 || farmers > 0) {
-      districts.push({ name, area, farmers });
-      totalArea = Number((totalArea + area).toFixed(2));
-      totalFarmers += farmers;
+  const hdr = safeRows[hdrIdx].map(c => String(c ?? '').trim());
+  const sumCol = hdr.findIndex(c => c === 'รวม');
+  const monthOrder = [];
+  const weekColsByMonth = {};
+  for (let c = 2; c < hdr.length; c++) {
+    if (c === sumCol) continue;
+    const mKey = parseColMonth(hdr[c]);
+    if (!mKey) continue;
+    if (!weekColsByMonth[mKey]) {
+      weekColsByMonth[mKey] = [];
+      monthOrder.push(mKey);
     }
+    weekColsByMonth[mKey].push(c);
+  }
+  if (monthOrder.length === 0) {
+    throw new Error('ไม่พบคอลัมน์รายเดือน/รายสัปดาห์ในแท็บ ทุกอำเภอ');
   }
 
+  const distBlocks = [];
+  let curBlock = null;
+  const skipRe = new RegExp('^(ภาพรวม|รวม|หมายเหตุ|แหล่งข้อมูล|จัดทำโดย)');
+  const prefRe = new RegExp('^(อำเภอ|อ\\.)\\s*');
+  for (let r = hdrIdx + 1; r < safeRows.length; r++) {
+    const row = Array.isArray(safeRows[r]) ? safeRows[r] : [];
+    const dRaw = String(row[0] ?? '').trim();
+    if (dRaw) {
+      if (skipRe.test(dRaw)) {
+        curBlock = null;
+      } else {
+        curBlock = { name: dRaw.replace(prefRe, '').trim(), areaRow: null, farmerRow: null };
+        distBlocks.push(curBlock);
+      }
+    }
+    if (!curBlock) continue;
+    const itemLbl = String(row[1] ?? '').trim();
+    if (itemLbl.includes('ปลูก') && itemLbl.includes('ไร่')) curBlock.areaRow = row;
+    else if (itemLbl.includes('เกษตรกร')) curBlock.farmerRow = row;
+  }
+
+  const byMonth = {};
+  monthOrder.forEach((mKey, mIdx) => {
+    const cumCols = [];
+    for (let k = 0; k <= mIdx; k++) {
+      cumCols.push(...weekColsByMonth[monthOrder[k]]);
+    }
+    const districts = [];
+    let totalArea = 0;
+    let totalFarmers = 0;
+    distBlocks.forEach(b => {
+      let area = 0;
+      if (b.areaRow) {
+        cumCols.forEach(ci => { area += toNumber(b.areaRow[ci]); });
+      }
+      area = Number(area.toFixed(2));
+      let farmers = 0;
+      if (b.farmerRow && area > 0) {
+        let wkFarmers = 0;
+        cumCols.forEach(ci => { wkFarmers += toNumber(b.farmerRow[ci]); });
+        farmers = wkFarmers > 0 ? Math.round(wkFarmers) : (sumCol !== -1 ? Math.round(toNumber(b.farmerRow[sumCol])) : 0);
+      }
+      if (area > 0 || farmers > 0) {
+        districts.push({ name: b.name, area, farmers });
+        totalArea = Number((totalArea + area).toFixed(2));
+        totalFarmers += farmers;
+      }
+    });
+    byMonth[mKey] = { month: mKey, districts, totalArea, totalFarmers };
+  });
+
+  const availableMonths = monthOrder.slice().reverse();
   return {
     crop,
     cropYear,
     asOfDate,
-    month,
-    districts,
-    totalArea,
-    totalFarmers
+    availableMonths,
+    selectedMonth: availableMonths[0],
+    byMonth
   };
 }
 
@@ -209,5 +275,72 @@ export function buildDistrictComparison(districts, cropName, cropSurvey, mode = 
     asOfDate: cropSurvey?.asOfDate || '',
     sourceMonth: cropSurvey?.month || '',
     isFallback: Boolean(cropSurvey?.isFallback)
+  };
+}
+
+export function buildCropOverviewComparison(districts, selectedDistrict, plantingSurvey, metric = 'area') {
+  const isAll = !selectedDistrict || selectedDistrict === 'ALL';
+  const isArea = metric !== 'farmers';
+  const surveyObj = plantingSurvey && typeof plantingSurvey === 'object' ? plantingSurvey : {};
+  const scopedDistricts = isAll
+    ? (districts || [])
+    : (districts || []).filter(d => d && d.name === selectedDistrict);
+
+  const items = [];
+  let totalReg = 0;
+  let totalSurvey = 0;
+
+  OFFICIAL_CROPS.forEach(crop => {
+    const entry = surveyObj[crop];
+    if (!entry || !entry.districts || Object.keys(entry.districts).length === 0) return;
+
+    let regVal = 0;
+    scopedDistricts.forEach(d => {
+      const cVal = d?.crops?.[crop] || { area: 0, hh: 0 };
+      regVal += isArea ? toNumber(cVal.area) : Math.round(toNumber(cVal.hh));
+    });
+    regVal = isArea ? Number(regVal.toFixed(2)) : Math.round(regVal);
+
+    let surveyVal = 0;
+    if (isAll) {
+      Object.keys(entry.districts).forEach(dName => {
+        const dv = entry.districts[dName] || {};
+        surveyVal += isArea ? toNumber(dv.area) : Math.round(toNumber(dv.farmers));
+      });
+    } else {
+      const dv = entry.districts[selectedDistrict] || {};
+      surveyVal = isArea ? toNumber(dv.area) : Math.round(toNumber(dv.farmers));
+    }
+    surveyVal = isArea ? Number(surveyVal.toFixed(2)) : Math.round(surveyVal);
+
+    const diff = isArea ? Number((regVal - surveyVal).toFixed(2)) : (regVal - surveyVal);
+    const coveragePct = surveyVal > 0 ? Number(((regVal / surveyVal) * 100).toFixed(2)) : null;
+
+    totalReg = isArea ? Number((totalReg + regVal).toFixed(2)) : (totalReg + regVal);
+    totalSurvey = isArea ? Number((totalSurvey + surveyVal).toFixed(2)) : (totalSurvey + surveyVal);
+
+    items.push({
+      crop,
+      regVal,
+      surveyVal,
+      diff,
+      coveragePct,
+      asOfDate: entry.asOfDate || '',
+      sourceMonth: entry.month || '',
+      isFallback: Boolean(entry.isFallback)
+    });
+  });
+
+  items.sort((a, b) => Math.max(b.surveyVal, b.regVal) - Math.max(a.surveyVal, a.regVal));
+
+  const overallPct = totalSurvey > 0 ? Number(((totalReg / totalSurvey) * 100).toFixed(2)) : null;
+  const totalDiff = isArea ? Number((totalReg - totalSurvey).toFixed(2)) : (totalReg - totalSurvey);
+
+  return {
+    items,
+    totalReg,
+    totalSurvey,
+    totalDiff,
+    overallPct
   };
 }

@@ -13,7 +13,7 @@ const CONFIG = {
   get DEFAULT_FORM_URL() { return getScriptProp_('DEFAULT_FORM_URL', ''); },
   get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', 'https://doae-sisaket-crops.vercel.app/'); },
   TOTAL_DISTRICTS: 22,
-  SCRIPT_VERSION: 'v2.18.1',
+  SCRIPT_VERSION: 'v2.19.0',
   PLANTING_SURVEY_SHEET: 'ข้อมูลสำรวจการเพาะปลูก',
   get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', 'นายอนุชิต แสงดี'); },
   get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', '[REDACTED_PHONE]'); },
@@ -125,61 +125,89 @@ function onOpen() {
       .addToUi();
   } catch (err) {}
 }
-function openPlantingSurveyImportDialog() {
+function getExistingPlantingSurveyKeys_(customSpreadsheetId) {
+  const ss = getSpreadsheet_(customSpreadsheetId);
+  if (!ss) return [];
+  const sheet = ss.getSheetByName(CONFIG.PLANTING_SURVEY_SHEET);
+  if (!sheet) return [];
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return [];
+  const rows = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+  const keyMap = {};
+  rows.forEach(r => {
+    const m = (r[0] || '').toString().trim();
+    const c = (r[1] || '').toString().trim();
+    if (m && c) keyMap[m + '||' + c] = true;
+  });
+  return Object.keys(keyMap);
+}
+function buildPlantingSurveyImportHtml_(existingKeys) {
   const cropNames = CROPS.map(c => c.name);
-  const availMonths = getAvailableMonths();
-  const curMonth = getCurrentMonthSheetName();
-  if (!availMonths.includes(curMonth)) availMonths.unshift(curMonth);
-  const htmlContent = [
+  const safeExisting = Array.isArray(existingKeys) ? existingKeys : [];
+  return [
     '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">',
-    '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&display=swap" rel="stylesheet">',
+    '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
     '<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>',
     '<style>',
     '*{box-sizing:border-box;font-family:"Noto Sans Thai",sans-serif;}',
-    'body{margin:0;padding:18px;background:#f8fafc;color:#0f172a;font-size:13px;}',
-    '.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}',
-    '.hdr h2{margin:0;font-size:16px;font-weight:800;color:#0f172a;}',
-    '.sub{margin:2px 0 0;font-size:12px;color:#64748b;}',
-    '.drop{border:2px dashed #94a3b8;border-radius:16px;background:#fff;padding:22px 16px;text-align:center;cursor:pointer;transition:.15s;}',
-    '.drop:hover,.drop.drag{border-color:#2563eb;background:#eff6ff;}',
-    '.drop strong{display:block;font-size:14px;color:#1e293b;margin-bottom:4px;}',
+    'body{margin:0;padding:12px 18px 18px;background:#ffffff;color:#0f172a;font-size:13px;}',
+    '.sub{margin:0 0 14px;font-size:12.5px;color:#64748b;line-height:1.5;}',
+    '.drop{border:2px dashed #cbd5e1;border-radius:16px;background:#ffffff;padding:24px 16px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;}',
+    '.drop:hover,.drop.drag{border-color:#2563eb;background:#f0f7ff;}',
+    '.drop-ic{width:40px;height:40px;margin:0 auto 8px;border-radius:12px;background:#eff6ff;color:#2563eb;display:flex;align-items:center;justify-content:center;}',
+    '.drop strong{display:block;font-size:14px;color:#0f172a;margin-bottom:4px;}',
     '.drop span{font-size:12px;color:#64748b;}',
-    '.list{margin-top:14px;display:flex;flex-direction:column;gap:10px;max-height:290px;overflow-y:auto;}',
-    '.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;box-shadow:0 2px 6px rgba(15,23,42,.04);}',
+    '.list{margin-top:14px;display:flex;flex-direction:column;gap:12px;max-height:310px;overflow-y:auto;padding-bottom:6px;}',
+    '.card{background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px -4px rgba(15,23,42,.06);position:relative;}',
     '.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
+    '.fname-wrap{display:flex;align-items:center;gap:8px;min-width:0;flex:1;}',
     '.fname{font-weight:700;color:#0f172a;font-size:12.5px;word-break:break-all;}',
-    '.rm{border:none;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;}',
-    '.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}',
-    'label{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;}',
-    'select{width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;background:#fff;color:#0f172a;}',
-    '.meta{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;}',
-    '.pill{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:999px;padding:2px 9px;font-weight:700;}',
+    '.badge-new{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;white-space:nowrap;}',
+    '.badge-ow{background:#fffbeb;color:#b45309;border:1px solid #fde68a;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;white-space:nowrap;}',
+    '.rm{border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:999px;padding:3px 11px;font-size:11px;font-weight:700;cursor:pointer;transition:.15s;}',
+    '.rm:hover{background:#fee2e2;}',
+    '.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:11px;}',
+    '.fld-lbl{display:block;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:5px;}',
+    '.locked{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;border:1.5px solid #e2e8f0;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:700;}',
+    '.locked-yr{font-size:11px;font-weight:600;color:#64748b;background:#ffffff;border:1px solid #e2e8f0;padding:1px 7px;border-radius:999px;}',
+    '.dd-wrap{position:relative;}',
+    '.dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;border:1.5px solid #e2e8f0;background:#ffffff;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer;transition:border-color .15s,box-shadow .15s;text-align:left;}',
+    '.dd-btn:hover,.dd-wrap.open .dd-btn{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12);}',
+    '.dd-chev{width:16px;height:16px;color:#64748b;transition:transform .18s;flex-shrink:0;}',
+    '.dd-wrap.open .dd-chev{transform:rotate(180deg);color:#2563eb;}',
+    '.dd-menu{display:none;position:fixed;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 16px 36px -8px rgba(15,23,42,.2);padding:5px;z-index:999;max-height:210px;overflow-y:auto;}',
+    '.dd-menu.open{display:block;}',
+    '.dd-opt{width:100%;border:none;background:transparent;padding:8px 10px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:600;color:#334155;cursor:pointer;text-align:left;transition:background .12s,color .12s;}',
+    '.dd-opt:hover{background:#eff6ff;color:#1d4ed8;}',
+    '.dd-opt.active{background:#2563eb;color:#ffffff;font-weight:700;}',
+    '.dd-sub{font-size:11px;opacity:.8;}',
+    '.meta{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;}',
+    '.pill{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:999px;padding:3px 10px;font-weight:700;}',
     '.pill.g{background:#ecfdf5;color:#047857;border-color:#a7f3d0;}',
     '.pill.w{background:#fffbeb;color:#b45309;border-color:#fde68a;}',
-    '.err{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-weight:600;display:none;}',
-    '.ok{margin-top:10px;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-weight:700;display:none;}',
-    '.foot{margin-top:16px;display:flex;justify-content:flex-end;gap:8px;}',
-    '.btn{border:none;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;}',
-    '.btn-c{background:#e2e8f0;color:#334155;}',
-    '.btn-s{background:#2563eb;color:#fff;}',
-    '.btn-s:disabled{opacity:.45;cursor:not-allowed;}',
+    '.err{margin-top:10px;padding:10px 13px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-weight:600;display:none;}',
+    '.ok{margin-top:10px;padding:10px 13px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-weight:700;display:none;}',
+    '.foot{margin-top:18px;display:flex;justify-content:center;align-items:center;}',
+    '.btn-s{border:none;border-radius:999px;padding:11px 28px;font-size:13.5px;font-weight:700;cursor:pointer;background:#2563eb;color:#ffffff;box-shadow:0 8px 20px -6px rgba(37,99,235,.45);transition:background .15s,transform .15s,opacity .15s;}',
+    '.btn-s:hover:not(:disabled){background:#1d4ed8;transform:translateY(-1px);}',
+    '.btn-s:disabled{opacity:.42;cursor:not-allowed;box-shadow:none;}',
     '</style></head><body>',
-    '<div class="hdr"><div><h2>📥 นำเข้าข้อมูลสำรวจการเพาะปลูก (Excel)</h2>',
-    '<p class="sub">รองรับไฟล์ .xlsx จากกลุ่มส่งเสริมและพัฒนาการผลิต (แท็บ "รายอำเภอ") เลือกได้หลายไฟล์พร้อมกัน</p></div></div>',
-    '<div id="drop" class="drop"><strong>คลิกเพื่อเลือกไฟล์ Excel หรือลากไฟล์มาวางที่นี่</strong>',
-    '<span>ระบบจะตรวจจับชื่อพืช, วันที่ข้อมูล ณ และยอดรายอำเภออัตโนมัติ (บันทึกทับเฉพาะรอบเดือนและพืชเดียวกัน)</span>',
-    '<input id="fileInput" type="file" accept=".xlsx,.xls,.csv" multiple style="display:none"></div>',
+    '<p class="sub">รองรับไฟล์ .xlsx จากกลุ่มส่งเสริมและพัฒนาการผลิต (อ่านข้อมูลจากแท็บ <strong>"ทุกอำเภอ"</strong>) เลือกได้หลายไฟล์พร้อมกัน</p>',
+    '<div id="drop" class="drop"><div class="drop-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>',
+    '<strong>คลิกเพื่อเลือกไฟล์ Excel หรือลากไฟล์มาวางที่นี่</strong>',
+    '<span>ระบบจะล็อกชนิดพืชตามไฟล์, รวมยอดปลูกสะสมถึงรอบเดือนที่เลือก และเขียนทับข้อมูลเดิมอัตโนมัติเมื่อตรงพืชและเดือนเดียวกัน</span>',
+    '<input id="fileInput" type="file" accept=".xlsx,.xls" multiple style="display:none"></div>',
     '<div id="err" class="err"></div><div id="ok" class="ok"></div>',
-    '<div id="list" class="list"></div>',
-    '<div class="foot"><button class="btn btn-c" onclick="google.script.host.close()">ปิดหน้าต่าง</button>',
-    '<button id="saveBtn" class="btn btn-s" disabled onclick="submitImport()">💾 บันทึกเข้า Google Sheets</button></div>',
+    '<div id="list" class="list"></div><div id="ddPortal" class="dd-menu"></div>',
+    '<div class="foot"><button id="saveBtn" class="btn-s" disabled onclick="submitImport()">💾 บันทึกเข้า Google Sheets</button></div>',
     '<script>',
     'const CROPS=' + JSON.stringify(cropNames) + ';',
-    'const MONTHS=' + JSON.stringify(availMonths) + ';',
     'const THAI_MONTHS=' + JSON.stringify(THAI_MONTHS) + ';',
-    'const DEFAULT_MONTH=' + JSON.stringify(curMonth) + ';',
+    'const SHORT_TO_FULL={"ม.ค.":"มกราคม","ก.พ.":"กุมภาพันธ์","มี.ค.":"มีนาคม","เม.ย.":"เมษายน","พ.ค.":"พฤษภาคม","มิ.ย.":"มิถุนายน","ก.ค.":"กรกฎาคม","ส.ค.":"สิงหาคม","ก.ย.":"กันยายน","ต.ค.":"ตุลาคม","พ.ย.":"พฤศจิกายน","ธ.ค.":"ธันวาคม"};',
     'const ALIASES=[["ข้าวหอมมะลิ","ข้าวขาวดอกมะลิ 105"],["ข้าวขาวดอกมะลิ","ข้าวขาวดอกมะลิ 105"],["ข้าวนาปี","ข้าวขาวดอกมะลิ 105"],["หอมแดง","หอมแดง"],["กระเทียม","กระเทียม"],["พริก","พริก"],["ข้าวโพด","ข้าวโพดเลี้ยงสัตว์"],["มันสำปะหลัง","มันสำปะหลังโรงงาน"],["อ้อย","อ้อยโรงงาน"],["ทุเรียน","ทุเรียน"],["ส้มโอ","ส้มโอ"],["มะพร้าว","มะพร้าว"],["ยางพารา","ยางพารา"],["ปาล์ม","ปาล์มน้ำมัน"]];',
+    'const EXISTING_SET=new Set(' + JSON.stringify(safeExisting) + ');',
     'let items=[];',
+    'let openDdIdx=-1;',
     'const drop=document.getElementById("drop");',
     'const input=document.getElementById("fileInput");',
     'drop.onclick=()=>input.click();',
@@ -187,42 +215,96 @@ function openPlantingSurveyImportDialog() {
     'drop.ondragleave=()=>drop.classList.remove("drag");',
     'drop.ondrop=e=>{e.preventDefault();drop.classList.remove("drag");handleFiles(e.dataTransfer.files);};',
     'input.onchange=e=>{handleFiles(e.target.files);input.value="";};',
+    'document.addEventListener("click",e=>{if(openDdIdx!==-1&&!e.target.closest(".dd-wrap")&&!e.target.closest("#ddPortal")){closeDd();}});',
+    'window.addEventListener("resize",closeDd);',
     'function showErr(m){const el=document.getElementById("err");el.textContent=m;el.style.display=m?"block":"none";}',
     'function showOk(m){const el=document.getElementById("ok");el.textContent=m;el.style.display=m?"block":"none";}',
     'function toNum(v){if(v===null||v===undefined||v==="")return 0;const n=Number(String(v).replace(/,/g,"").trim());return isNaN(n)?0:n;}',
-    'function detectCrop(text){const s=String(text||"");for(const c of CROPS){if(s.indexOf(c)!==-1)return c;}for(const [k,v] of ALIASES){if(s.indexOf(k)!==-1)return v;}return CROPS[0];}',
-    'function parseSheetRows(rows,fileName){',
-    'const topText=(rows.slice(0,4).map(r=>r.join(" ")).join(" "))+" "+fileName;',
-    'const crop=detectCrop(topText);',
+    'function detectCropStrict(text){const s=String(text||"");for(const c of CROPS){if(s.indexOf(c)!==-1)return c;}for(const [k,v] of ALIASES){if(s.indexOf(k)!==-1)return v;}return null;}',
+    'function parseColMonth(label){',
+    'const s=String(label||"").trim();',
+    'const m=s.match(/(ม\\.ค\\.|ก\\.พ\\.|มี\\.ค\\.|เม\\.ย\\.|พ\\.ค\\.|มิ\\.ย\\.|ก\\.ค\\.|ส\\.ค\\.|ก\\.ย\\.|ต\\.ค\\.|พ\\.ย\\.|ธ\\.ค\\.)\\s*(\\d{2,4})/);',
+    'if(!m)return null;',
+    'const fullM=SHORT_TO_FULL[m[1]];if(!fullM)return null;',
+    'let yr=Number(m[2]);if(yr<100)yr+=2500;else if(yr<2400)yr+=543;',
+    'return fullM+" "+yr;',
+    '}',
+    'function parseAsOfFromFileName(fileName){',
+    'const m=String(fileName||"").match(/(\\d{2})(\\d{2})(\\d{4})-(\\d{2})(\\d{2})/);',
+    'if(!m)return "";',
+    'return m[1]+"/"+m[2]+"/"+m[3]+" "+m[4]+":"+m[5]+" น.";',
+    '}',
+    'function parseAllDistrictsWorkbook(wb,fileName){',
+    'const sheetName=wb.SheetNames.find(n=>n.trim()==="ทุกอำเภอ");',
+    'if(!sheetName)throw new Error("ไม่พบแท็บ \\"ทุกอำเภอ\\" ในไฟล์ "+fileName);',
+    'const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:""});',
+    'let asOfDate="";',
+    'const summarySheet=wb.SheetNames.find(n=>n.trim()==="รายอำเภอ");',
+    'if(summarySheet){',
+    'const sRows=XLSX.utils.sheet_to_json(wb.Sheets[summarySheet],{header:1,defval:""});',
+    'const sTop=sRows.slice(0,4).map(r=>r.join(" ")).join(" ");',
+    'const am=sTop.match(/ข้อมูล\\s*ณ\\s*([0-9\\/\\-\\s:.]+น\\.?|[0-9]{1,2}\\/[0-9]{1,2}\\/[0-9]{4})/);',
+    'if(am)asOfDate=am[1].trim();',
+    '}',
+    'if(!asOfDate)asOfDate=parseAsOfFromFileName(fileName);',
+    'const topText=(rows.slice(0,3).map(r=>r.join(" ")).join(" "))+" "+fileName;',
+    'const crop=detectCropStrict(topText);',
+    'if(!crop)throw new Error("ไฟล์ "+fileName+" ไม่ตรงกับพืชเศรษฐกิจ 12 ชนิดในระบบ");',
     'const yearM=topText.match(/ปี(?:การผลิต)?\\s*(\\d{4})/);',
     'const cropYear=yearM?yearM[1]:String(new Date().getFullYear()+543);',
-    'const asOfM=topText.match(/ข้อมูล\\s*ณ\\s*([0-9\\/\\-\\s:.]+น\\.?|[0-9]{1,2}\\/[0-9]{1,2}\\/[0-9]{4})/);',
-    'const asOfDate=asOfM?asOfM[1].trim():"";',
-    'let month=DEFAULT_MONTH;',
-    'const dm=asOfDate.match(/(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);',
-    'if(dm){const mi=Number(dm[2])-1;let yr=Number(dm[3]);if(yr<2400)yr+=543;if(mi>=0&&mi<12)month=THAI_MONTHS[mi]+" "+yr;}',
-    'let hdrIdx=-1,distCol=-1,areaCol=-1,farmCol=-1;',
-    'for(let i=0;i<Math.min(rows.length,15);i++){',
+    'let hdrIdx=-1;',
+    'for(let i=0;i<Math.min(rows.length,12);i++){',
     'const r=rows[i].map(c=>String(c||"").trim());',
-    'const dIdx=r.findIndex(c=>c==="อำเภอ"||c.indexOf("อำเภอ")===0);',
-    'const aIdx=r.findIndex(c=>c.indexOf("พื้นที่ปลูก")!==-1||c.indexOf("ปลูก (ไร่)")!==-1);',
-    'if(dIdx!==-1&&aIdx!==-1){hdrIdx=i;distCol=dIdx;areaCol=aIdx;farmCol=r.findIndex(c=>c.indexOf("เกษตรกร")!==-1||c.indexOf("ครัวเรือน")!==-1);break;}',
+    'if(r[0]==="อำเภอ"&&r.some(c=>c==="รายการ")){hdrIdx=i;break;}',
     '}',
-    'if(hdrIdx===-1)throw new Error("ไม่พบหัวตาราง อำเภอ / พื้นที่ปลูก (ไร่) ในไฟล์ "+fileName);',
+    'if(hdrIdx===-1)throw new Error("ไม่พบหัวตาราง อำเภอ / รายการ ในแท็บ ทุกอำเภอ ของไฟล์ "+fileName);',
+    'const hdr=rows[hdrIdx].map(c=>String(c||"").trim());',
+    'const sumCol=hdr.findIndex(c=>c==="รวม");',
+    'const monthOrder=[];const weekColsByMonth={};',
+    'for(let c=2;c<hdr.length;c++){',
+    'if(c===sumCol)continue;',
+    'const mKey=parseColMonth(hdr[c]);',
+    'if(!mKey)continue;',
+    'if(!weekColsByMonth[mKey]){weekColsByMonth[mKey]=[];monthOrder.push(mKey);}',
+    'weekColsByMonth[mKey].push(c);',
+    '}',
+    'if(monthOrder.length===0)throw new Error("ไม่พบคอลัมน์รายเดือน/รายสัปดาห์ในแท็บ ทุกอำเภอ ของไฟล์ "+fileName);',
+    'const distBlocks=[];let curDist="";let curBlock=null;',
+    'const skipRe=new RegExp("^(ภาพรวม|รวม|หมายเหตุ|แหล่งข้อมูล|จัดทำโดย)");',
+    'const prefRe=new RegExp("^(อำเภอ|อ\\\\.)\\\\s*");',
+    'for(let r=hdrIdx+1;r<rows.length;r++){',
+    'const row=rows[r]||[];',
+    'const dRaw=String(row[0]||"").trim();',
+    'if(dRaw){',
+    'curDist=dRaw;',
+    'if(skipRe.test(curDist)){curBlock=null;}',
+    'else{curBlock={name:curDist.replace(prefRe,"").trim(),areaRow:null,farmerRow:null};distBlocks.push(curBlock);}',
+    '}',
+    'if(!curBlock)continue;',
+    'const itemLbl=String(row[1]||"").trim();',
+    'if(itemLbl.indexOf("ปลูก")!==-1&&itemLbl.indexOf("ไร่")!==-1)curBlock.areaRow=row;',
+    'else if(itemLbl.indexOf("เกษตรกร")!==-1)curBlock.farmerRow=row;',
+    '}',
+    'const byMonth={};',
+    'monthOrder.forEach((mKey,mIdx)=>{',
+    'const cumCols=[];',
+    'for(let k=0;k<=mIdx;k++)cumCols.push.apply(cumCols,weekColsByMonth[monthOrder[k]]);',
     'const districts=[];let totalArea=0,totalFarmers=0;',
-    'for(let i=hdrIdx+1;i<rows.length;i++){',
-    'const r=rows[i]||[];',
-    'const rawName=String(r[distCol]||"").trim();',
-    'if(!rawName)continue;',
-    'if(/^(รวม|หมายเหตุ|แหล่งข้อมูล|จัดทำโดย)/.test(rawName))break;',
-    'const name=rawName.replace(new RegExp("^(อำเภอ|อ\\\\.)\\\\s*"),"").trim();',
-    'const area=Number(toNum(r[areaCol]).toFixed(2));',
-    'const farmers=farmCol!==-1?Math.round(toNum(r[farmCol])):0;',
-    'if(area>0||farmers>0){districts.push({name,area,farmers});totalArea+=area;totalFarmers+=farmers;}',
+    'distBlocks.forEach(b=>{',
+    'let area=0;',
+    'if(b.areaRow){cumCols.forEach(ci=>{area+=toNum(b.areaRow[ci]);});}',
+    'area=Number(area.toFixed(2));',
+    'let farmers=0;',
+    'if(b.farmerRow&&area>0){',
+    'let wkF=0;cumCols.forEach(ci=>{wkF+=toNum(b.farmerRow[ci]);});',
+    'farmers=wkF>0?Math.round(wkF):(sumCol!==-1?Math.round(toNum(b.farmerRow[sumCol])):0);',
     '}',
-    'if(districts.length===0)throw new Error("ไม่พบข้อมูลรายอำเภอในไฟล์ "+fileName);',
-    'if(!MONTHS.includes(month))MONTHS.unshift(month);',
-    'return {fileName,crop,month,cropYear,asOfDate,districts,totalArea:Number(totalArea.toFixed(2)),totalFarmers};',
+    'if(area>0||farmers>0){districts.push({name:b.name,area,farmers});totalArea=Number((totalArea+area).toFixed(2));totalFarmers+=farmers;}',
+    '});',
+    'byMonth[mKey]={month:mKey,districts,totalArea,totalFarmers};',
+    '});',
+    'const availableMonths=monthOrder.slice().reverse();',
+    'return {fileName,crop,cropYear,asOfDate,availableMonths,selectedMonth:availableMonths[0],byMonth};',
     '}',
     'function handleFiles(fileList){',
     'showErr("");showOk("");',
@@ -232,44 +314,74 @@ function openPlantingSurveyImportDialog() {
     'reader.onload=ev=>{',
     'try{',
     'const wb=XLSX.read(new Uint8Array(ev.target.result),{type:"array"});',
-    'const sheetName=wb.SheetNames.find(n=>n.trim()==="รายอำเภอ")||wb.SheetNames[0];',
-    'const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:""});',
-    'const parsed=parseSheetRows(rows,file.name);',
+    'const parsed=parseAllDistrictsWorkbook(wb,file.name);',
     'items.push(parsed);renderList();',
     '}catch(err){showErr(err.message||String(err));}',
     '};',
     'reader.readAsArrayBuffer(file);',
     '});',
     '}',
+    'function closeDd(){openDdIdx=-1;const p=document.getElementById("ddPortal");if(p){p.className="dd-menu";p.innerHTML="";}renderList();}',
+    'function toggleDd(idx,ev){',
+    'ev.stopPropagation();',
+    'if(openDdIdx===idx){closeDd();return;}',
+    'const rect=ev.currentTarget.getBoundingClientRect();',
+    'openDdIdx=idx;renderList();',
+    'const it=items[idx];const p=document.getElementById("ddPortal");',
+    'if(!it||!p)return;',
+    'p.innerHTML=it.availableMonths.map(m=>{',
+    'const md=it.byMonth[m]||{totalArea:0};',
+    'const act=m===it.selectedMonth?" active":"";',
+    'const chk=m===it.selectedMonth?"✓ ":"";',
+    'return `<button type="button" class="dd-opt${act}" onclick="selectMonth(${idx},\\x27${m}\\x27,event)"><span>${chk}${m}</span><span class="dd-sub">${md.totalArea.toLocaleString("th-TH",{maximumFractionDigits:2})} ไร่</span></button>`;',
+    '}).join("");',
+    'p.style.left=rect.left+"px";',
+    'p.style.top=(rect.bottom+6)+"px";',
+    'p.style.width=rect.width+"px";',
+    'p.className="dd-menu open";',
+    '}',
+    'function selectMonth(idx,mKey,ev){ev.stopPropagation();items[idx].selectedMonth=mKey;closeDd();}',
+    'function removeItem(idx){items.splice(idx,1);closeDd();}',
     'function renderList(){',
     'const box=document.getElementById("list");',
     'document.getElementById("saveBtn").disabled=items.length===0;',
     'box.innerHTML=items.map((it,idx)=>{',
-    'const cOpts=CROPS.map(c=>`<option value="${c}" ${c===it.crop?"selected":""}>${c}</option>`).join("");',
-    'const mOpts=MONTHS.map(m=>`<option value="${m}" ${m===it.month?"selected":""}>${m}</option>`).join("");',
-    'return `<div class="card"><div class="row"><span class="fname">📄 ${it.fileName}</span><button class="rm" onclick="removeItem(${idx})">ลบออก</button></div>`+',
-    '`<div class="ctrl"><div><label>ชนิดพืช (จับคู่อัตโนมัติ)</label><select onchange="items[${idx}].crop=this.value">${cOpts}</select></div>`+',
-    '`<div><label>รอบเดือน</label><select onchange="items[${idx}].month=this.value">${mOpts}</select></div></div>`+',
-    '`<div class="meta"><span class="pill g">${it.districts.length} อำเภอ</span><span class="pill">${it.totalArea.toLocaleString("th-TH",{maximumFractionDigits:2})} ไร่</span>`+',
-    '`<span class="pill">${it.totalFarmers.toLocaleString("th-TH")} ราย</span>${it.asOfDate?`<span class="pill w">ข้อมูล ณ ${it.asOfDate}</span>`:""}</div></div>`;',
+    'const cur=it.byMonth[it.selectedMonth]||{districts:[],totalArea:0,totalFarmers:0};',
+    'const isOw=EXISTING_SET.has(it.selectedMonth+"||"+it.crop);',
+    'const statusBadge=isOw?"<span class=\\"badge-ow\\">จะเขียนทับข้อมูลเดิม</span>":"<span class=\\"badge-new\\">นำเข้าใหม่</span>";',
+    'const ddOpen=openDdIdx===idx?" open":"";',
+    'return `<div class="card"><div class="row"><div class="fname-wrap"><span class="fname">📄 ${it.fileName}</span>${statusBadge}</div><button type="button" class="rm" onclick="removeItem(${idx})">ลบออก</button></div>`+',
+    '`<div class="ctrl"><div><span class="fld-lbl">ชนิดพืช (ล็อกตามไฟล์)</span><div class="locked"><span>${it.crop}</span><span class="locked-yr">ปี ${it.cropYear}</span></div></div>`+',
+    '`<div><span class="fld-lbl">รอบเดือน (แท็บ "ทุกอำเภอ")</span><div class="dd-wrap${ddOpen}"><button type="button" class="dd-btn" onclick="toggleDd(${idx},event)"><span>${it.selectedMonth}</span><svg class="dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div>`+',
+    '`<div class="meta"><span class="pill g">${cur.districts.length} อำเภอ</span><span class="pill">${cur.totalArea.toLocaleString("th-TH",{maximumFractionDigits:2})} ไร่ (สะสมถึงเดือนนี้)</span>`+',
+    '`<span class="pill">${cur.totalFarmers.toLocaleString("th-TH")} ราย</span>${it.asOfDate?`<span class="pill w">ข้อมูล ณ ${it.asOfDate}</span>`:""}</div></div>`;',
     '}).join("");',
     '}',
-    'function removeItem(idx){items.splice(idx,1);renderList();}',
     'function submitImport(){',
     'if(items.length===0)return;',
+    'const payload=items.map(it=>{',
+    'const cur=it.byMonth[it.selectedMonth]||{districts:[]};',
+    'return {month:it.selectedMonth,crop:it.crop,cropYear:it.cropYear,asOfDate:it.asOfDate,districts:cur.districts};',
+    '});',
     'const btn=document.getElementById("saveBtn");btn.disabled=true;btn.textContent="⏳ กำลังบันทึกข้อมูล...";showErr("");showOk("");',
     'google.script.run.withSuccessHandler(res=>{',
-    'btn.textContent="✅ บันทึกสำเร็จแล้ว";',
-    'showOk("บันทึกข้อมูลสำรวจการเพาะปลูกสำเร็จ "+res.savedCount+" รายการ ("+res.totalRows+" แถวอำเภอ) ลงแท็บ ข้อมูลสำรวจการเพาะปลูก และล้างแคช Dashboard เรียบร้อยแล้ว");',
+    'payload.forEach(p=>EXISTING_SET.add(p.month+"||"+p.crop));',
+    'btn.textContent="💾 บันทึกเข้า Google Sheets";',
+    'const parts=[];if(res.overwrittenCount>0)parts.push("เขียนทับเดิม "+res.overwrittenCount+" รายการ");if(res.insertedCount>0)parts.push("เพิ่มใหม่ "+res.insertedCount+" รายการ");',
+    'showOk("บันทึกข้อมูลสำรวจการเพาะปลูกสำเร็จ ("+(parts.join(", ")||res.savedCount+" รายการ")+", รวม "+res.totalRows+" แถวอำเภอ) และล้างแคช Dashboard เรียบร้อยแล้ว");',
     'items=[];renderList();',
     '}).withFailureHandler(err=>{',
     'btn.disabled=false;btn.textContent="💾 บันทึกเข้า Google Sheets";',
     'showErr("เกิดข้อผิดพลาด: "+(err&&err.message?err.message:err));',
-    '}).savePlantingSurveyImport(items);',
+    '}).savePlantingSurveyImport(payload);',
     '}',
     '</script></body></html>'
   ].join('\n');
-  const html = HtmlService.createHtmlOutput(htmlContent).setWidth(640).setHeight(600);
+}
+function openPlantingSurveyImportDialog() {
+  const existingKeys = getExistingPlantingSurveyKeys_();
+  const htmlContent = buildPlantingSurveyImportHtml_(existingKeys);
+  const html = HtmlService.createHtmlOutput(htmlContent).setWidth(640).setHeight(580);
   SpreadsheetApp.getUi().showModalDialog(html, 'นำเข้าข้อมูลสำรวจการเพาะปลูก (Excel)');
 }
 function getOrCreatePlantingSurveySheet_(ss) {
@@ -311,10 +423,19 @@ function savePlantingSurveyImport(items, customSpreadsheetId) {
     const lastRow = sheet.getLastRow();
     const existingRows = lastRow > 1 ? sheet.getRange(2, 1, lastRow - 1, headers.length).getValues() : [];
 
+    const existingKeyMap = {};
+    existingRows.forEach(r => {
+      const m = (r[0] || '').toString().trim();
+      const c = (r[1] || '').toString().trim();
+      if (m && c) existingKeyMap[m + '||' + c] = true;
+    });
+
     const replaceKeys = {};
     const nowFormatted = formatThaiDateTime_(new Date());
     const incomingRows = [];
     const summary = [];
+    let overwrittenCount = 0;
+    let insertedCount = 0;
 
     items.forEach(item => {
       const month = (item.month || getCurrentMonthSheetName()).toString().trim();
@@ -325,7 +446,10 @@ function savePlantingSurveyImport(items, customSpreadsheetId) {
       const cropYear = (item.cropYear || '').toString().trim();
       const asOfDate = (item.asOfDate || '').toString().trim();
       const districts = Array.isArray(item.districts) ? item.districts : [];
-      replaceKeys[month + '||' + crop] = true;
+      const pairKey = month + '||' + crop;
+      if (existingKeyMap[pairKey]) overwrittenCount++;
+      else insertedCount++;
+      replaceKeys[pairKey] = true;
       let count = 0;
       districts.forEach(d => {
         const dName = (d.name || '').toString().replace(new RegExp('^(อำเภอ|อ\\.)\\s*'), '').trim();
@@ -336,7 +460,7 @@ function savePlantingSurveyImport(items, customSpreadsheetId) {
         incomingRows.push([month, crop, cropYear, asOfDate, dName, area, farmers, nowFormatted]);
         count++;
       });
-      summary.push({ month, crop, districtsCount: count });
+      summary.push({ month, crop, districtsCount: count, overwritten: Boolean(existingKeyMap[pairKey]) });
     });
 
     const keptRows = existingRows.filter(r => {
@@ -360,8 +484,8 @@ function savePlantingSurveyImport(items, customSpreadsheetId) {
     }
     SpreadsheetApp.flush();
     clearMonthCache_(getCurrentMonthSheetName(), customSpreadsheetId);
-    logEvent_('INFO', 'savePlantingSurveyImport', 'Saved ' + summary.length + ' crop import(s), ' + incomingRows.length + ' district rows');
-    return { status: 'success', savedCount: summary.length, totalRows: incomingRows.length, summary };
+    logEvent_('INFO', 'savePlantingSurveyImport', 'Saved ' + summary.length + ' crop import(s) (overwritten: ' + overwrittenCount + ', inserted: ' + insertedCount + '), ' + incomingRows.length + ' district rows');
+    return { status: 'success', savedCount: summary.length, overwrittenCount, insertedCount, totalRows: incomingRows.length, summary };
   } finally {
     lock.releaseLock();
   }
@@ -432,20 +556,20 @@ function getPlantingSurveyForMonth_(ss, selectedMonth) {
   return output;
 }
 function openDashboardDialog() {
-  openUrlDialog_('เปิดหน้าเว็บ Dashboard', CONFIG.DASHBOARD_URL, 'คลิกปุ่มด้านล่างหากหน้าเว็บไม่เปิดขึ้นอัตโนมัติ');
+  openUrlDialog_('เปิดหน้าเว็บ Dashboard', CONFIG.DASHBOARD_URL, 'คลิกปุ่มด้านล่างเพื่อเปิดหน้าเว็บ Dashboard ในแท็บใหม่');
 }
 function openFormDialog() {
-  openUrlDialog_('เปิดแบบฟอร์มบันทึกข้อมูล', getFormPublishedUrl(), 'คลิกปุ่มด้านล่างเพื่อไปยังหน้าแบบฟอร์ม');
+  openUrlDialog_('เปิดแบบฟอร์มบันทึกข้อมูล', getFormPublishedUrl(), 'คลิกปุ่มด้านล่างเพื่อเปิดแบบฟอร์ม Google Forms ในแท็บใหม่');
 }
 function openUrlDialog_(title, url, subtitle) {
+  const safeUrl = String(url || '').replace(/"/g, '&quot;');
   const html = HtmlService.createHtmlOutput(
-    `<div style="font-family:sans-serif;text-align:center;padding:18px;">
-      <p style="color:#475569;font-size:14px;margin-bottom:16px;">${subtitle}</p>
-      <a href="${url}" target="_blank" onclick="google.script.host.close()"
-         style="display:inline-block;background:#059669;color:#fff;text-decoration:none;padding:10px 22px;border-radius:8px;font-weight:bold;">🚀 เปิดลิงก์ทันที</a>
-      <script>window.open(${JSON.stringify(url)}, '_blank');setTimeout(()=>google.script.host.close(),800);</script>
-    </div>`
-  ).setWidth(360).setHeight(150);
+    `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;font-family:"Noto Sans Thai",sans-serif;}body{margin:0;padding:20px 18px;background:#ffffff;text-align:center;color:#0f172a;}</style></head><body>
+      <p style="color:#475569;font-size:13.5px;margin:0 0 18px;line-height:1.5;">${subtitle}</p>
+      <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" onclick="setTimeout(()=>google.script.host.close(),180)"
+         style="display:inline-block;background:#059669;color:#ffffff;text-decoration:none;padding:11px 26px;border-radius:999px;font-weight:700;font-size:13.5px;box-shadow:0 8px 20px -6px rgba(5,150,105,.45);">🚀 เปิดลิงก์ในแท็บใหม่</a>
+    </body></html>`
+  ).setWidth(380).setHeight(145);
   SpreadsheetApp.getUi().showModalDialog(html, title);
 }
 function doGet(e) {
