@@ -1139,7 +1139,7 @@ export default function App() {
                       <span>ข้อมูลระบบและวัตถุประสงค์</span>
                     </div>
                     <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60">
-                      v2.16.0
+                      v2.16.1
                     </span>
                   </div>
                   <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
