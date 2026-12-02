@@ -13,7 +13,8 @@ const CONFIG = {
   get DEFAULT_FORM_URL() { return getScriptProp_('DEFAULT_FORM_URL', ''); },
   get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', 'https://doae-sisaket-crops.vercel.app/'); },
   TOTAL_DISTRICTS: 22,
-  SCRIPT_VERSION: 'v2.16.3',
+  SCRIPT_VERSION: 'v2.18.0',
+  PLANTING_SURVEY_SHEET: 'ข้อมูลสำรวจการเพาะปลูก',
   get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', 'นายอนุชิต แสงดี'); },
   get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', '[REDACTED_PHONE]'); },
   get CONTACT_UNIT() { return getScriptProp_('CONTACT_UNIT', 'กลุ่มยุทธศาสตร์และสารสนเทศ'); },
@@ -117,10 +118,318 @@ function onOpen() {
       .addItem('🌐 เปิดหน้าเว็บ Dashboard', 'openDashboardDialog')
       .addItem('📝 เปิดแบบฟอร์มบันทึกข้อมูล (Google Forms)', 'openFormDialog')
       .addSeparator()
+      .addItem('📥 นำเข้าข้อมูลสำรวจการเพาะปลูก (Excel)', 'openPlantingSurveyImportDialog')
+      .addSeparator()
       .addItem('🔄 ซิงก์ฟอร์มและตรวจสอบตาราง/สูตร (เดือนปัจจุบัน)', 'ensureMonthReady')
       .addItem('🛠️ ซ่อมแซมทุกแท็บและติดตั้งทริกเกอร์อัตโนมัติ', 'setupAndRepairAll')
       .addToUi();
   } catch (err) {}
+}
+function openPlantingSurveyImportDialog() {
+  const cropNames = CROPS.map(c => c.name);
+  const availMonths = getAvailableMonths();
+  const curMonth = getCurrentMonthSheetName();
+  if (!availMonths.includes(curMonth)) availMonths.unshift(curMonth);
+  const htmlContent = [
+    '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">',
+    '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&display=swap" rel="stylesheet">',
+    '<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>',
+    '<style>',
+    '*{box-sizing:border-box;font-family:"Noto Sans Thai",sans-serif;}',
+    'body{margin:0;padding:18px;background:#f8fafc;color:#0f172a;font-size:13px;}',
+    '.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}',
+    '.hdr h2{margin:0;font-size:16px;font-weight:800;color:#0f172a;}',
+    '.sub{margin:2px 0 0;font-size:12px;color:#64748b;}',
+    '.drop{border:2px dashed #94a3b8;border-radius:16px;background:#fff;padding:22px 16px;text-align:center;cursor:pointer;transition:.15s;}',
+    '.drop:hover,.drop.drag{border-color:#2563eb;background:#eff6ff;}',
+    '.drop strong{display:block;font-size:14px;color:#1e293b;margin-bottom:4px;}',
+    '.drop span{font-size:12px;color:#64748b;}',
+    '.list{margin-top:14px;display:flex;flex-direction:column;gap:10px;max-height:290px;overflow-y:auto;}',
+    '.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;box-shadow:0 2px 6px rgba(15,23,42,.04);}',
+    '.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
+    '.fname{font-weight:700;color:#0f172a;font-size:12.5px;word-break:break-all;}',
+    '.rm{border:none;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;}',
+    '.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}',
+    'label{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;}',
+    'select{width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;background:#fff;color:#0f172a;}',
+    '.meta{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;}',
+    '.pill{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:999px;padding:2px 9px;font-weight:700;}',
+    '.pill.g{background:#ecfdf5;color:#047857;border-color:#a7f3d0;}',
+    '.pill.w{background:#fffbeb;color:#b45309;border-color:#fde68a;}',
+    '.err{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-weight:600;display:none;}',
+    '.ok{margin-top:10px;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-weight:700;display:none;}',
+    '.foot{margin-top:16px;display:flex;justify-content:flex-end;gap:8px;}',
+    '.btn{border:none;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;}',
+    '.btn-c{background:#e2e8f0;color:#334155;}',
+    '.btn-s{background:#2563eb;color:#fff;}',
+    '.btn-s:disabled{opacity:.45;cursor:not-allowed;}',
+    '</style></head><body>',
+    '<div class="hdr"><div><h2>📥 นำเข้าข้อมูลสำรวจการเพาะปลูก (Excel)</h2>',
+    '<p class="sub">รองรับไฟล์ .xlsx จากกลุ่มส่งเสริมและพัฒนาการผลิต (แท็บ "รายอำเภอ") เลือกได้หลายไฟล์พร้อมกัน</p></div></div>',
+    '<div id="drop" class="drop"><strong>คลิกเพื่อเลือกไฟล์ Excel หรือลากไฟล์มาวางที่นี่</strong>',
+    '<span>ระบบจะตรวจจับชื่อพืช, วันที่ข้อมูล ณ และยอดรายอำเภออัตโนมัติ (บันทึกทับเฉพาะรอบเดือนและพืชเดียวกัน)</span>',
+    '<input id="fileInput" type="file" accept=".xlsx,.xls,.csv" multiple style="display:none"></div>',
+    '<div id="err" class="err"></div><div id="ok" class="ok"></div>',
+    '<div id="list" class="list"></div>',
+    '<div class="foot"><button class="btn btn-c" onclick="google.script.host.close()">ปิดหน้าต่าง</button>',
+    '<button id="saveBtn" class="btn btn-s" disabled onclick="submitImport()">💾 บันทึกเข้า Google Sheets</button></div>',
+    '<script>',
+    'const CROPS=' + JSON.stringify(cropNames) + ';',
+    'const MONTHS=' + JSON.stringify(availMonths) + ';',
+    'const THAI_MONTHS=' + JSON.stringify(THAI_MONTHS) + ';',
+    'const DEFAULT_MONTH=' + JSON.stringify(curMonth) + ';',
+    'const ALIASES=[["ข้าวหอมมะลิ","ข้าวขาวดอกมะลิ 105"],["ข้าวขาวดอกมะลิ","ข้าวขาวดอกมะลิ 105"],["ข้าวนาปี","ข้าวขาวดอกมะลิ 105"],["หอมแดง","หอมแดง"],["กระเทียม","กระเทียม"],["พริก","พริก"],["ข้าวโพด","ข้าวโพดเลี้ยงสัตว์"],["มันสำปะหลัง","มันสำปะหลังโรงงาน"],["อ้อย","อ้อยโรงงาน"],["ทุเรียน","ทุเรียน"],["ส้มโอ","ส้มโอ"],["มะพร้าว","มะพร้าว"],["ยางพารา","ยางพารา"],["ปาล์ม","ปาล์มน้ำมัน"]];',
+    'let items=[];',
+    'const drop=document.getElementById("drop");',
+    'const input=document.getElementById("fileInput");',
+    'drop.onclick=()=>input.click();',
+    'drop.ondragover=e=>{e.preventDefault();drop.classList.add("drag");};',
+    'drop.ondragleave=()=>drop.classList.remove("drag");',
+    'drop.ondrop=e=>{e.preventDefault();drop.classList.remove("drag");handleFiles(e.dataTransfer.files);};',
+    'input.onchange=e=>{handleFiles(e.target.files);input.value="";};',
+    'function showErr(m){const el=document.getElementById("err");el.textContent=m;el.style.display=m?"block":"none";}',
+    'function showOk(m){const el=document.getElementById("ok");el.textContent=m;el.style.display=m?"block":"none";}',
+    'function toNum(v){if(v===null||v===undefined||v==="")return 0;const n=Number(String(v).replace(/,/g,"").trim());return isNaN(n)?0:n;}',
+    'function detectCrop(text){const s=String(text||"");for(const c of CROPS){if(s.indexOf(c)!==-1)return c;}for(const [k,v] of ALIASES){if(s.indexOf(k)!==-1)return v;}return CROPS[0];}',
+    'function parseSheetRows(rows,fileName){',
+    'const topText=(rows.slice(0,4).map(r=>r.join(" ")).join(" "))+" "+fileName;',
+    'const crop=detectCrop(topText);',
+    'const yearM=topText.match(/ปี(?:การผลิต)?\\s*(\\d{4})/);',
+    'const cropYear=yearM?yearM[1]:String(new Date().getFullYear()+543);',
+    'const asOfM=topText.match(/ข้อมูล\\s*ณ\\s*([0-9\\/\\-\\s:.]+น\\.?|[0-9]{1,2}\\/[0-9]{1,2}\\/[0-9]{4})/);',
+    'const asOfDate=asOfM?asOfM[1].trim():"";',
+    'let month=DEFAULT_MONTH;',
+    'const dm=asOfDate.match(/(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);',
+    'if(dm){const mi=Number(dm[2])-1;let yr=Number(dm[3]);if(yr<2400)yr+=543;if(mi>=0&&mi<12)month=THAI_MONTHS[mi]+" "+yr;}',
+    'let hdrIdx=-1,distCol=-1,areaCol=-1,farmCol=-1;',
+    'for(let i=0;i<Math.min(rows.length,15);i++){',
+    'const r=rows[i].map(c=>String(c||"").trim());',
+    'const dIdx=r.findIndex(c=>c==="อำเภอ"||c.indexOf("อำเภอ")===0);',
+    'const aIdx=r.findIndex(c=>c.indexOf("พื้นที่ปลูก")!==-1||c.indexOf("ปลูก (ไร่)")!==-1);',
+    'if(dIdx!==-1&&aIdx!==-1){hdrIdx=i;distCol=dIdx;areaCol=aIdx;farmCol=r.findIndex(c=>c.indexOf("เกษตรกร")!==-1||c.indexOf("ครัวเรือน")!==-1);break;}',
+    '}',
+    'if(hdrIdx===-1)throw new Error("ไม่พบหัวตาราง อำเภอ / พื้นที่ปลูก (ไร่) ในไฟล์ "+fileName);',
+    'const districts=[];let totalArea=0,totalFarmers=0;',
+    'for(let i=hdrIdx+1;i<rows.length;i++){',
+    'const r=rows[i]||[];',
+    'const rawName=String(r[distCol]||"").trim();',
+    'if(!rawName)continue;',
+    'if(/^(รวม|หมายเหตุ|แหล่งข้อมูล|จัดทำโดย)/.test(rawName))break;',
+    'const name=rawName.replace(new RegExp("^(อำเภอ|อ\\\\.)\\\\s*"),"").trim();',
+    'const area=Number(toNum(r[areaCol]).toFixed(2));',
+    'const farmers=farmCol!==-1?Math.round(toNum(r[farmCol])):0;',
+    'if(area>0||farmers>0){districts.push({name,area,farmers});totalArea+=area;totalFarmers+=farmers;}',
+    '}',
+    'if(districts.length===0)throw new Error("ไม่พบข้อมูลรายอำเภอในไฟล์ "+fileName);',
+    'if(!MONTHS.includes(month))MONTHS.unshift(month);',
+    'return {fileName,crop,month,cropYear,asOfDate,districts,totalArea:Number(totalArea.toFixed(2)),totalFarmers};',
+    '}',
+    'function handleFiles(fileList){',
+    'showErr("");showOk("");',
+    'if(typeof XLSX==="undefined"){showErr("ไม่สามารถโหลดตัวอ่านไฟล์ Excel (SheetJS) ได้ กรุณาตรวจสอบอินเทอร์เน็ต");return;}',
+    'Array.from(fileList).forEach(file=>{',
+    'const reader=new FileReader();',
+    'reader.onload=ev=>{',
+    'try{',
+    'const wb=XLSX.read(new Uint8Array(ev.target.result),{type:"array"});',
+    'const sheetName=wb.SheetNames.find(n=>n.trim()==="รายอำเภอ")||wb.SheetNames[0];',
+    'const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:""});',
+    'const parsed=parseSheetRows(rows,file.name);',
+    'items.push(parsed);renderList();',
+    '}catch(err){showErr(err.message||String(err));}',
+    '};',
+    'reader.readAsArrayBuffer(file);',
+    '});',
+    '}',
+    'function renderList(){',
+    'const box=document.getElementById("list");',
+    'document.getElementById("saveBtn").disabled=items.length===0;',
+    'box.innerHTML=items.map((it,idx)=>{',
+    'const cOpts=CROPS.map(c=>`<option value="${c}" ${c===it.crop?"selected":""}>${c}</option>`).join("");',
+    'const mOpts=MONTHS.map(m=>`<option value="${m}" ${m===it.month?"selected":""}>${m}</option>`).join("");',
+    'return `<div class="card"><div class="row"><span class="fname">📄 ${it.fileName}</span><button class="rm" onclick="removeItem(${idx})">ลบออก</button></div>`+',
+    '`<div class="ctrl"><div><label>ชนิดพืช (จับคู่อัตโนมัติ)</label><select onchange="items[${idx}].crop=this.value">${cOpts}</select></div>`+',
+    '`<div><label>รอบเดือน</label><select onchange="items[${idx}].month=this.value">${mOpts}</select></div></div>`+',
+    '`<div class="meta"><span class="pill g">${it.districts.length} อำเภอ</span><span class="pill">${it.totalArea.toLocaleString("th-TH",{maximumFractionDigits:2})} ไร่</span>`+',
+    '`<span class="pill">${it.totalFarmers.toLocaleString("th-TH")} ราย</span>${it.asOfDate?`<span class="pill w">ข้อมูล ณ ${it.asOfDate}</span>`:""}</div></div>`;',
+    '}).join("");',
+    '}',
+    'function removeItem(idx){items.splice(idx,1);renderList();}',
+    'function submitImport(){',
+    'if(items.length===0)return;',
+    'const btn=document.getElementById("saveBtn");btn.disabled=true;btn.textContent="⏳ กำลังบันทึกข้อมูล...";showErr("");showOk("");',
+    'google.script.run.withSuccessHandler(res=>{',
+    'btn.textContent="✅ บันทึกสำเร็จแล้ว";',
+    'showOk("บันทึกข้อมูลสำรวจการเพาะปลูกสำเร็จ "+res.savedCount+" รายการ ("+res.totalRows+" แถวอำเภอ) ลงแท็บ ข้อมูลสำรวจการเพาะปลูก และล้างแคช Dashboard เรียบร้อยแล้ว");',
+    'items=[];renderList();',
+    '}).withFailureHandler(err=>{',
+    'btn.disabled=false;btn.textContent="💾 บันทึกเข้า Google Sheets";',
+    'showErr("เกิดข้อผิดพลาด: "+(err&&err.message?err.message:err));',
+    '}).savePlantingSurveyImport(items);',
+    '}',
+    '</script></body></html>'
+  ].join('\n');
+  const html = HtmlService.createHtmlOutput(htmlContent).setWidth(640).setHeight(600);
+  SpreadsheetApp.getUi().showModalDialog(html, 'นำเข้าข้อมูลสำรวจการเพาะปลูก (Excel)');
+}
+function getOrCreatePlantingSurveySheet_(ss) {
+  const sheetName = CONFIG.PLANTING_SURVEY_SHEET;
+  let sheet = ss.getSheetByName(sheetName);
+  const headers = ['รอบเดือน', 'ชนิดพืช', 'ปีการผลิต', 'ข้อมูล ณ', 'อำเภอ', 'พื้นที่ปลูก (ไร่)', 'เกษตรกร (ราย)', 'อัปเดตเมื่อ'];
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+    sheet.getRange(1, 1, 1, headers.length)
+      .setValues([headers])
+      .setFontWeight('bold')
+      .setBackground('#1d4ed8')
+      .setFontColor('#ffffff')
+      .setHorizontalAlignment('center');
+    sheet.setFrozenRows(1);
+  } else if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length)
+      .setValues([headers])
+      .setFontWeight('bold')
+      .setBackground('#1d4ed8')
+      .setFontColor('#ffffff')
+      .setHorizontalAlignment('center');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+function savePlantingSurveyImport(items, customSpreadsheetId) {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error('ไม่พบรายการข้อมูลสำหรับนำเข้า');
+  }
+  const validCropNames = CROPS.map(c => c.name);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const ss = getSpreadsheet_(customSpreadsheetId);
+    if (!ss) throw new Error('ไม่พบสเปรดชีตปลายทาง');
+    const sheet = getOrCreatePlantingSurveySheet_(ss);
+    const headers = ['รอบเดือน', 'ชนิดพืช', 'ปีการผลิต', 'ข้อมูล ณ', 'อำเภอ', 'พื้นที่ปลูก (ไร่)', 'เกษตรกร (ราย)', 'อัปเดตเมื่อ'];
+    const lastRow = sheet.getLastRow();
+    const existingRows = lastRow > 1 ? sheet.getRange(2, 1, lastRow - 1, headers.length).getValues() : [];
+
+    const replaceKeys = {};
+    const nowFormatted = formatThaiDateTime_(new Date());
+    const incomingRows = [];
+    const summary = [];
+
+    items.forEach(item => {
+      const month = (item.month || getCurrentMonthSheetName()).toString().trim();
+      const crop = (item.crop || '').toString().trim();
+      if (!validCropNames.includes(crop)) {
+        throw new Error('ไม่พบชนิดพืชในระบบ: ' + crop);
+      }
+      const cropYear = (item.cropYear || '').toString().trim();
+      const asOfDate = (item.asOfDate || '').toString().trim();
+      const districts = Array.isArray(item.districts) ? item.districts : [];
+      replaceKeys[month + '||' + crop] = true;
+      let count = 0;
+      districts.forEach(d => {
+        const dName = (d.name || '').toString().replace(new RegExp('^(อำเภอ|อ\\.)\\s*'), '').trim();
+        if (!dName) return;
+        const area = parseNum_(d.area);
+        const farmers = Math.round(parseNum_(d.farmers));
+        if (area <= 0 && farmers <= 0) return;
+        incomingRows.push([month, crop, cropYear, asOfDate, dName, area, farmers, nowFormatted]);
+        count++;
+      });
+      summary.push({ month, crop, districtsCount: count });
+    });
+
+    const keptRows = existingRows.filter(r => {
+      const m = (r[0] || '').toString().trim();
+      const c = (r[1] || '').toString().trim();
+      if (!m || !c) return false;
+      return !replaceKeys[m + '||' + c];
+    });
+
+    const finalRows = [headers].concat(keptRows, incomingRows);
+    sheet.clearContents();
+    sheet.getRange(1, 1, finalRows.length, headers.length).setValues(finalRows);
+    sheet.getRange(1, 1, 1, headers.length)
+      .setFontWeight('bold')
+      .setBackground('#1d4ed8')
+      .setFontColor('#ffffff')
+      .setHorizontalAlignment('center');
+    if (finalRows.length > 1) {
+      sheet.getRange(2, 6, finalRows.length - 1, 1).setNumberFormat('#,##0.00');
+      sheet.getRange(2, 7, finalRows.length - 1, 1).setNumberFormat('#,##0');
+    }
+    SpreadsheetApp.flush();
+    clearMonthCache_(getCurrentMonthSheetName(), customSpreadsheetId);
+    logEvent_('INFO', 'savePlantingSurveyImport', 'Saved ' + summary.length + ' crop import(s), ' + incomingRows.length + ' district rows');
+    return { status: 'success', savedCount: summary.length, totalRows: incomingRows.length, summary };
+  } finally {
+    lock.releaseLock();
+  }
+}
+function compareThaiMonthDesc_(a, b) {
+  const pa = (a || '').trim().split(/\s+/);
+  const pb = (b || '').trim().split(/\s+/);
+  const yA = Number(pa[1]) || 0;
+  const yB = Number(pb[1]) || 0;
+  if (yA !== yB) return yB - yA;
+  return THAI_MONTHS.indexOf(pb[0]) - THAI_MONTHS.indexOf(pa[0]);
+}
+function getPlantingSurveyForMonth_(ss, selectedMonth) {
+  const output = {};
+  if (!ss) return output;
+  const sheet = ss.getSheetByName(CONFIG.PLANTING_SURVEY_SHEET);
+  if (!sheet) return output;
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return output;
+  const rows = sheet.getRange(2, 1, lastRow - 1, 8).getValues();
+  const byCrop = {};
+  rows.forEach(r => {
+    const month = (r[0] || '').toString().trim();
+    const crop = (r[1] || '').toString().trim();
+    const cropYear = (r[2] || '').toString().trim();
+    const asOfDate = (r[3] || '').toString().trim();
+    const district = (r[4] || '').toString().trim();
+    const area = parseNum_(r[5]);
+    const farmers = Math.round(parseNum_(r[6]));
+    const updatedAt = (r[7] || '').toString().trim();
+    if (!month || !crop || !district) return;
+    if (!byCrop[crop]) byCrop[crop] = {};
+    if (!byCrop[crop][month]) {
+      byCrop[crop][month] = {
+        month,
+        cropYear,
+        asOfDate,
+        updatedAt,
+        totalArea: 0,
+        totalFarmers: 0,
+        districts: {}
+      };
+    }
+    const bucket = byCrop[crop][month];
+    if (cropYear && !bucket.cropYear) bucket.cropYear = cropYear;
+    if (asOfDate && !bucket.asOfDate) bucket.asOfDate = asOfDate;
+    if (updatedAt) bucket.updatedAt = updatedAt;
+    if (!bucket.districts[district]) {
+      bucket.districts[district] = { area: 0, farmers: 0 };
+    }
+    bucket.districts[district].area = Number((bucket.districts[district].area + area).toFixed(2));
+    bucket.districts[district].farmers += farmers;
+    bucket.totalArea = Number((bucket.totalArea + area).toFixed(2));
+    bucket.totalFarmers += farmers;
+  });
+
+  Object.keys(byCrop).forEach(crop => {
+    const monthMap = byCrop[crop];
+    if (selectedMonth && monthMap[selectedMonth]) {
+      output[crop] = Object.assign({}, monthMap[selectedMonth], { isFallback: false });
+      return;
+    }
+    const sortedMonths = Object.keys(monthMap).sort(compareThaiMonthDesc_);
+    if (sortedMonths.length > 0) {
+      output[crop] = Object.assign({}, monthMap[sortedMonths[0]], { isFallback: true });
+    }
+  });
+  return output;
 }
 function openDashboardDialog() {
   openUrlDialog_('เปิดหน้าเว็บ Dashboard', CONFIG.DASHBOARD_URL, 'คลิกปุ่มด้านล่างหากหน้าเว็บไม่เปิดขึ้นอัตโนมัติ');
@@ -681,7 +990,7 @@ function getDashboardData(targetMonth, forceRefresh, customSpreadsheetId) {
   const selectedMonth = (targetMonth && months.includes(targetMonth)) ? targetMonth : (months[0] || currentMonth);
   const cache = CacheService.getScriptCache();
   const prefix = (customSpreadsheetId || 'def');
-  const cacheKey = 'dash_v5_' + prefix + '_' + selectedMonth;
+  const cacheKey = 'dash_v6_' + prefix + '_' + selectedMonth;
   if (!forceRefresh) {
     const cached = cache.get(cacheKey);
     if (cached) return JSON.parse(cached);
@@ -710,6 +1019,7 @@ function getDashboardData(targetMonth, forceRefresh, customSpreadsheetId) {
       districts: distMap
     });
   });
+  const plantingSurvey = getPlantingSurveyForMonth_(ss, selectedMonth);
   const result = {
     scriptVersion: CONFIG.SCRIPT_VERSION,
     months, currentMonth: sheet.getName(), formUrl: getFormPublishedUrl(customSpreadsheetId),
@@ -718,7 +1028,7 @@ function getDashboardData(targetMonth, forceRefresh, customSpreadsheetId) {
     totalArea: parsed.totalArea, totalHH: parsed.totalHH,
     totalCropsSurveyed: CROPS.length, activeCropsCount: parsed.activeCropsCount,
     districts: parsed.districts, cropTotals: parsed.cropTotals,
-    groupTotals: parsed.groupTotals, history
+    groupTotals: parsed.groupTotals, history, plantingSurvey
   };
   try { cache.put(cacheKey, JSON.stringify(result), 180); } catch (e) {}
   return result;
@@ -891,8 +1201,10 @@ function clearMonthCache_(monthName, customSpreadsheetId) {
     const cache = CacheService.getScriptCache();
     const prefix = (customSpreadsheetId || 'def');
     const months = getAvailableMonths(customSpreadsheetId);
+    cache.remove('dash_v6_' + prefix + '_' + monthName);
     cache.remove('dash_v5_' + prefix + '_' + monthName);
     months.forEach(m => {
+      cache.remove('dash_v6_' + prefix + '_' + m);
       cache.remove('dash_v5_' + prefix + '_' + m);
       cache.remove('dash_v4_' + prefix + '_' + m);
       cache.remove('dash_v2_' + prefix + '_' + m);
