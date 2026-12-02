@@ -117,98 +117,15 @@ assert.strictEqual(resDec27.isOpen, false, 'Dec 27 must be closed/summary period
 assert(resDec27.subText.includes('1 ม.ค.'), 'Dec 27 must count down to Jan 1');
 console.log('✅ Test 4 Passed: Dynamic cycle 1-25 correctly calculates open/close for December 2569 and beyond');
 
-// Test 5: Timeline card formatting logic for all 3 channels
-function formatTimelineTooltip(district) {
-  if (!district.reported) {
-    return 'ยังไม่มีการส่งข้อมูลประจำเดือน (รอข้อมูล)';
-  }
-  const lines = [];
-  if (district.channel === 'Dashboard') {
-    if (district.reporterName) lines.push(`ผู้บันทึก: ${district.reporterName}`);
-    if (district.reporterPhone) lines.push(`เบอร์โทร: ${district.reporterPhone}`);
-    if (district.submittedAt) lines.push(`ส่งเมื่อ: ${district.submittedAt}`);
-    lines.push('ช่องทาง: Dashboard');
-  } else if (district.channel === 'Google Forms') {
-    if (district.reporterName && district.reporterName !== '-') lines.push(`ผู้บันทึก: ${district.reporterName}`);
-    if (district.reporterPhone && district.reporterPhone !== '-') lines.push(`เบอร์โทร: ${district.reporterPhone}`);
-    if (district.submittedAt) lines.push(`ส่งเมื่อ: ${district.submittedAt}`);
-    lines.push('ช่องทาง: Google Forms');
-  } else if (district.channel === 'เจ้าหน้าที่แก้ไขโดยตรง') {
-    lines.push(`ผู้บันทึก: ${district.reporterName || 'เจ้าหน้าที่เกษตรจังหวัด'}`);
-    if (district.reporterPhone) lines.push(`เบอร์โทร: ${district.reporterPhone}`);
-    if (district.submittedAt) lines.push(`แก้ไขล่าสุดเมื่อ: ${district.submittedAt}`);
-    lines.push('ช่องทาง: เจ้าหน้าที่แก้ไขโดยตรง');
-  } else {
-    if (district.submittedAt) lines.push(`ส่งเมื่อ: ${district.submittedAt}`);
-    if (district.note) lines.push(`หมายเหตุ: ${district.note}`);
-  }
-  return lines.join('\n');
-}
+// Test 5: PDPA-Safe Timeline Tooltip & Public API PII Stripping (v2.17.0)
+assert(!appJsxContent.includes('ผู้บันทึก:'), 'App.jsx must NOT display reporter name in public timeline tooltip (PDPA)');
+assert(!appJsxContent.includes('เบอร์โทร:'), 'App.jsx must NOT display reporter phone in public timeline tooltip (PDPA)');
+assert(!appJsxContent.includes('ช่องทาง:'), 'App.jsx must NOT display internal submission channel in public timeline tooltip');
+assert(appJsxContent.includes('ส่งเมื่อ: ${d.submittedAt}'), 'App.jsx timeline tooltip must display ส่งเมื่อ timestamp for reported districts');
 
-const dashDistrict = {
-  name: 'กันทรลักษ์',
-  reported: true,
-  submittedAt: '25 พ.ย. 2569 เวลา 14:30 น.',
-  reporterName: 'นายอนุชิต แสงดี',
-  reporterPhone: '[REDACTED_PHONE]',
-  channel: 'Dashboard'
-};
-const ttDash = formatTimelineTooltip(dashDistrict);
-assert(ttDash.includes('ผู้บันทึก: นายอนุชิต แสงดี'), 'Dashboard tooltip must show reporter name');
-assert(ttDash.includes('เบอร์โทร: [REDACTED_PHONE]'), 'Dashboard tooltip must show phone');
-assert(ttDash.includes('ช่องทาง: Dashboard'), 'Dashboard tooltip must show channel');
-
-const formsDistrict = {
-  name: 'ขุขันธ์',
-  reported: true,
-  submittedAt: '20 พ.ย. 2569 เวลา 11:15 น.',
-  reporterName: '',
-  reporterPhone: '',
-  channel: 'Google Forms'
-};
-const ttForms = formatTimelineTooltip(formsDistrict);
-assert(!ttForms.includes('ผู้บันทึก:'), 'Google Forms tooltip must NOT show empty reporter name');
-assert(!ttForms.includes('เบอร์โทร:'), 'Google Forms tooltip must NOT show empty phone');
-assert(ttForms.includes('ช่องทาง: Google Forms'), 'Google Forms tooltip must show channel');
-
-const formsDistrictWithReporter = {
-  name: 'กันทรารมย์',
-  reported: true,
-  submittedAt: '2 ธ.ค. 2569 เวลา 10:05 น.',
-  reporterName: 'นางสาวสมใจ ใจดี',
-  reporterPhone: '089-123-4567',
-  channel: 'Google Forms'
-};
-const ttFormsWithReporter = formatTimelineTooltip(formsDistrictWithReporter);
-assert(ttFormsWithReporter.includes('ผู้บันทึก: นางสาวสมใจ ใจดี'), 'Google Forms tooltip must show reporter name when present');
-assert(ttFormsWithReporter.includes('เบอร์โทร: 089-123-4567'), 'Google Forms tooltip must show reporter phone when present');
-assert(ttFormsWithReporter.includes('ช่องทาง: Google Forms'), 'Google Forms tooltip must show channel');
-
-const formsDistrictDash = {
-  name: 'ขุขันธ์',
-  reported: true,
-  submittedAt: '20 พ.ย. 2569 เวลา 11:15 น.',
-  reporterName: '-',
-  reporterPhone: '-',
-  channel: 'Google Forms'
-};
-const ttFormsDash = formatTimelineTooltip(formsDistrictDash);
-assert(!ttFormsDash.includes('ผู้บันทึก:'), 'Google Forms tooltip must hide "-" placeholder reporter name');
-assert(!ttFormsDash.includes('เบอร์โทร:'), 'Google Forms tooltip must hide "-" placeholder phone');
-
-const directDistrict = {
-  name: 'เมืองศรีสะเกษ',
-  reported: true,
-  submittedAt: '26 พ.ย. 2569 เวลา 09:20 น.',
-  reporterName: 'เจ้าหน้าที่เกษตรจังหวัด',
-  reporterPhone: '[REDACTED_PHONE]',
-  channel: 'เจ้าหน้าที่แก้ไขโดยตรง'
-};
-const ttDirect = formatTimelineTooltip(directDistrict);
-assert(ttDirect.includes('ผู้บันทึก: เจ้าหน้าที่เกษตรจังหวัด'), 'Direct edit must show เจ้าหน้าที่เกษตรจังหวัด');
-assert(ttDirect.includes('ช่องทาง: เจ้าหน้าที่แก้ไขโดยตรง'), 'Direct edit must show channel');
-
-console.log('✅ Test 5 Passed: Timeline tooltips format correctly across all 3 channels (including Google Forms with/without reporter)');
+const apiDashboardContent = fs.readFileSync(path.join(__dirname, '..', 'api', 'dashboard.js'), 'utf8');
+assert(apiDashboardContent.includes('delete d.reporterName') && apiDashboardContent.includes('delete d.reporterPhone') && apiDashboardContent.includes('delete d.channel') && apiDashboardContent.includes('delete d.note'), 'api/dashboard.js must strip reporterName, reporterPhone, channel, and note from public JSON response');
+console.log('✅ Test 5 Passed: Timeline tooltip and /api/dashboard strictly enforce PDPA privacy (timestamp only, zero PII)');
 
 // Test 6: Google Forms Reporter Name & Phone Extraction + Leading-Zero Safe Formatting (v2.15.1)
 assert(codeGsContent.includes('function extractTextFromResponses_'), 'Code.gs must define extractTextFromResponses_');
@@ -219,7 +136,6 @@ assert(onFormSubmitMatch, 'onFormSubmit function must exist in Code.gs');
 assert(onFormSubmitMatch[0].includes('extractTextFromResponses_'), 'onFormSubmit must extract reporter name and phone via extractTextFromResponses_');
 assert(onFormSubmitMatch[0].includes('formatThaiPhone_'), 'onFormSubmit must format Thai phone numbers via formatThaiPhone_');
 assert(!onFormSubmitMatch[0].includes("sheet.getRange(target.row, SHEET.REPORTER_NAME_COL).setValue('-');"), 'onFormSubmit must not hardcode "-" for REPORTER_NAME_COL');
-assert(appJsxContent.includes("d.reporterName !== '-'"), 'App.jsx must guard timeline tooltip against "-" placeholder');
 
 const gasSandbox = {};
 vm.runInNewContext(codeGsContent, gasSandbox);

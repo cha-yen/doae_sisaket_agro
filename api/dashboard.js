@@ -39,6 +39,15 @@ export default async function handler(req, res) {
     }
 
     const data = JSON.parse(text);
+    if (data && Array.isArray(data.districts)) {
+      data.districts.forEach(d => {
+        if (!d) return;
+        delete d.reporterName;
+        delete d.reporterPhone;
+        delete d.channel;
+        delete d.note;
+      });
+    }
     res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
     return res.status(200).json(data);
   } catch (err) {

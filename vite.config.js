@@ -47,9 +47,24 @@ function devApiMiddleware(env) {
               }));
             }
 
+            let safeText = text;
+            try {
+              const parsed = JSON.parse(text);
+              if (parsed && Array.isArray(parsed.districts)) {
+                parsed.districts.forEach(d => {
+                  if (!d) return;
+                  delete d.reporterName;
+                  delete d.reporterPhone;
+                  delete d.channel;
+                  delete d.note;
+                });
+                safeText = JSON.stringify(parsed);
+              }
+            } catch {}
+
             res.statusCode = upstream.status;
             res.setHeader('Content-Type', 'application/json; charset=utf-8');
-            return res.end(text);
+            return res.end(safeText);
           } catch (err) {
             res.statusCode = 502;
             res.setHeader('Content-Type', 'application/json; charset=utf-8');

@@ -43,11 +43,7 @@ function buildInitialCleanData(requestedMonth = '') {
       totalArea: 0,
       totalHH: 0,
       crops,
-      submittedAt: null,
-      reporterName: '',
-      reporterPhone: '',
-      channel: '',
-      note: ''
+      submittedAt: null
     };
   });
 
@@ -135,6 +131,15 @@ function normalizeDataset(raw) {
           });
         }
       }
+    });
+  }
+  if (Array.isArray(copy.districts)) {
+    copy.districts.forEach(d => {
+      if (!d) return;
+      delete d.reporterName;
+      delete d.reporterPhone;
+      delete d.channel;
+      delete d.note;
     });
   }
   return copy;
@@ -538,11 +543,7 @@ export default function App() {
             totalArea: payload.totalArea,
             totalHH: payload.totalHH,
             crops: payload.crops,
-            submittedAt: payload.submittedAt,
-            reporterName: payload.reporterName,
-            reporterPhone: payload.reporterPhone,
-            channel: 'Dashboard',
-            note: 'Dashboard'
+            submittedAt: payload.submittedAt
           };
         }
         newTotalArea += d.totalArea || 0;
@@ -978,42 +979,11 @@ export default function App() {
                 {(data?.districts || []).map(d => {
                   const isReported = d.reported;
                   const partialInfo = d.partialInfo;
-                  const rawChannel = d.channel || d.note || '';
-                  const channel = rawChannel.includes('Dashboard')
-                    ? 'Dashboard'
-                    : rawChannel.includes('Google Forms')
-                      ? 'Google Forms'
-                      : (rawChannel.includes('เจ้าหน้าที่แก้ไขโดยตรง') || rawChannel.includes('จนท.') || rawChannel.includes('เจ้าหน้าที่'))
-                        ? 'เจ้าหน้าที่แก้ไขโดยตรง'
-                        : rawChannel;
-
-                  const tooltipLines = [];
-                  if (!isReported) {
-                    tooltipLines.push('ยังไม่มีการส่งข้อมูลประจำเดือน (รอข้อมูล)');
-                  } else {
-                    if (channel === 'Dashboard') {
-                      if (d.reporterName && d.reporterName !== '-') tooltipLines.push(`ผู้บันทึก: ${d.reporterName}`);
-                      if (d.reporterPhone && d.reporterPhone !== '-') tooltipLines.push(`เบอร์โทร: ${d.reporterPhone}`);
-                      if (d.submittedAt) tooltipLines.push(`ส่งเมื่อ: ${d.submittedAt}`);
-                      tooltipLines.push('ช่องทาง: Dashboard');
-                    } else if (channel === 'Google Forms') {
-                      if (d.reporterName && d.reporterName !== '-') tooltipLines.push(`ผู้บันทึก: ${d.reporterName}`);
-                      if (d.reporterPhone && d.reporterPhone !== '-') tooltipLines.push(`เบอร์โทร: ${d.reporterPhone}`);
-                      if (d.submittedAt) tooltipLines.push(`ส่งเมื่อ: ${d.submittedAt}`);
-                      tooltipLines.push('ช่องทาง: Google Forms');
-                    } else if (channel === 'เจ้าหน้าที่แก้ไขโดยตรง') {
-                      tooltipLines.push(`ผู้บันทึก: ${(d.reporterName && d.reporterName !== '-') ? d.reporterName : 'เจ้าหน้าที่เกษตรจังหวัด'}`);
-                      if (d.reporterPhone && d.reporterPhone !== '-') tooltipLines.push(`เบอร์โทร: ${d.reporterPhone}`);
-                      if (d.submittedAt) tooltipLines.push(`แก้ไขล่าสุดเมื่อ: ${d.submittedAt}`);
-                      tooltipLines.push('ช่องทาง: เจ้าหน้าที่แก้ไขโดยตรง');
-                    } else {
-                      if (d.reporterName && d.reporterName !== '-') tooltipLines.push(`ผู้บันทึก: ${d.reporterName}`);
-                      if (d.reporterPhone && d.reporterPhone !== '-') tooltipLines.push(`เบอร์โทร: ${d.reporterPhone}`);
-                      if (d.submittedAt) tooltipLines.push(`ส่งเมื่อ: ${d.submittedAt}`);
-                      if (channel) tooltipLines.push(`ช่องทาง: ${channel}`);
-                    }
-                  }
-                  const tooltipText = tooltipLines.join('\n');
+                  const tooltipText = !isReported
+                    ? 'ยังไม่มีการส่งข้อมูลประจำเดือน (รอข้อมูล)'
+                    : d.submittedAt
+                      ? `ส่งเมื่อ: ${d.submittedAt}`
+                      : 'ส่งข้อมูลประจำเดือนแล้ว';
 
                   return (
                     <Tooltip key={d.name} content={tooltipText} position="top" className="block">
@@ -1139,7 +1109,7 @@ export default function App() {
                       <span>ข้อมูลระบบและวัตถุประสงค์</span>
                     </div>
                     <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60">
-                      v2.16.3
+                      v2.17.0
                     </span>
                   </div>
                   <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
