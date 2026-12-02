@@ -13,7 +13,7 @@ const CONFIG = {
   get DEFAULT_FORM_URL() { return getScriptProp_('DEFAULT_FORM_URL', ''); },
   get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', 'https://doae-sisaket-crops.vercel.app/'); },
   TOTAL_DISTRICTS: 22,
-  SCRIPT_VERSION: 'v2.18.0',
+  SCRIPT_VERSION: 'v2.18.1',
   PLANTING_SURVEY_SHEET: 'ข้อมูลสำรวจการเพาะปลูก',
   get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', 'นายอนุชิต แสงดี'); },
   get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', '[REDACTED_PHONE]'); },
@@ -529,7 +529,9 @@ function getDistrictRows_(sheet) {
   const rows = [];
   for (let i = 0; i < abVals.length; i++) {
     const seq = abVals[i][0];
+    const seqStr = (seq !== null && seq !== undefined) ? seq.toString().trim() : '';
     const name = abVals[i][1] ? abVals[i][1].toString().trim() : '';
+    if (seqStr && exclude.some(ex => seqStr.startsWith(ex))) continue;
     const hasSeq = seq !== '' && seq !== null && !isNaN(Number(seq));
     if (name && !exclude.some(ex => name.startsWith(ex)) && (hasSeq || rows.length < CONFIG.TOTAL_DISTRICTS)) {
       rows.push({ row: SHEET.FIRST_DATA_ROW + i, name: name });
@@ -596,7 +598,10 @@ function enforceStandardFormulas_(sheet) {
     ]);
   }
   sheet.getRange(firstRow, SHEET.TOTAL_AREA_COL, rowFormulas.length, 2).setFormulas(rowFormulas);
-  sheet.getRange(totalRow, 1, 1, 2).setValues([['', 'รวมทั้งสิ้น']]).setFontWeight('bold');
+  const totalLabelRange = sheet.getRange(totalRow, 1, 1, 2);
+  if (!totalLabelRange.isPartOfMerge()) totalLabelRange.merge();
+  sheet.getRange(totalRow, 1).setValue('รวม');
+  totalLabelRange.setHorizontalAlignment('center').setVerticalAlignment('middle').setFontWeight('bold');
   const colLetters = ['C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','AA','AB'];
   sheet.getRange(totalRow, SHEET.FIRST_CROP_COL, 1, colLetters.length)
     .setFormulas([colLetters.map(col => `=SUM(${col}${firstRow}:${col}${lastRow})`)])
