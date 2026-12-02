@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState, useMemo, memo } from 'react';
 import * as echarts from 'echarts/core';
 import { BarChart, LineChart, PieChart } from 'echarts/charts';
-import { GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, TitleComponent } from 'echarts/components';
+import { GridComponent, TooltipComponent, LegendComponent, MarkLineComponent } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
 import { TrendingUp, PieChart as PieIcon, BarChart3, Layers, ArrowUpRight, Sparkles, ChevronDown } from 'lucide-react';
 
-echarts.use([BarChart, LineChart, PieChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, TitleComponent, SVGRenderer]);
+echarts.use([BarChart, LineChart, PieChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, SVGRenderer]);
 export const CROP_META = [
   { name: 'ข้าวขาวดอกมะลิ 105', short: 'ข้าวหอมมะลิ', group: 'สินค้าข้าว', icon: './icon_plant/ข้าวหอมมะลิ.png', image: './crops/jasmine-rice.jpg' },
   { name: 'หอมแดง', short: 'หอมแดง', group: 'พืชผัก', icon: './icon_plant/หอมแดง.png', image: './crops/shallot.jpg' },
@@ -411,41 +411,13 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
   }, [groupTotals, donutMetric]);
 
   const donutOption = useMemo(() => {
-    const isArea = donutMetric === 'area';
-    const unitLabel = isArea ? 'ไร่' : 'ครัวเรือน';
-    const sumVal = donutEntries.reduce((acc, e) => acc + e.value, 0);
-    const hasData = sumVal > 0;
-    const entries = donutEntries.map(e => {
-      const labelColor = darkMode ? e.color : (GROUP_COLORS[e.name]?.grad?.[1] || e.color);
-      return {
-        name: e.name,
-        value: e.value,
-        itemStyle: { color: e.color },
-        label: { color: labelColor },
-        labelLine: { lineStyle: { color: e.color } }
-      };
-    });
+    const entries = donutEntries.map(e => ({
+      name: e.name,
+      value: e.value,
+      itemStyle: { color: e.color }
+    }));
+    const sumVal = entries.reduce((acc, e) => acc + e.value, 0);
     return {
-      title: {
-        text: sumVal.toLocaleString('th-TH', { maximumFractionDigits: 0 }),
-        subtext: isArea ? 'ไร่รวม' : 'ครัวเรือนรวม',
-        left: '49%',
-        top: 'center',
-        textAlign: 'center',
-        itemGap: 3,
-        textStyle: {
-          fontSize: 15.5,
-          fontWeight: 800,
-          color: textColor,
-          fontFamily: "'Noto Sans Thai', sans-serif"
-        },
-        subtextStyle: {
-          fontSize: 11,
-          fontWeight: 600,
-          color: subTextColor,
-          fontFamily: "'Noto Sans Thai', sans-serif"
-        }
-      },
       tooltip: {
         ...whiteTooltipBase,
         trigger: 'item',
@@ -455,8 +427,10 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           const grpIcon = iconPath
             ? `<img src="${iconPath}" alt="" style="width:18px;height:18px;object-fit:contain;vertical-align:-3px;margin-right:7px;display:inline-block;" />`
             : '';
+          const isArea = donutMetric === 'area';
           const metricSvg = isArea ? SPROUT_SVG : USERS_SVG;
           const metricColor = isArea ? '#059669' : '#d97706';
+          const unitStr = isArea ? 'ไร่' : 'ครัวเรือน';
           const formattedVal = isArea
             ? Number(p.value).toLocaleString('th-TH', { maximumFractionDigits: 2 })
             : Number(p.value).toLocaleString('th-TH');
@@ -466,7 +440,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
               ${grpIcon}<span>${p.name}</span>
             </div>
             <div style="color:${metricColor};font-weight:800;font-size:14px;display:flex;align-items:center;">
-              ${metricSvg}<span style="margin-left:2px;">${formattedVal} ${unitLabel} <span style="font-size:11.5px;color:#64748b;font-weight:600;">(${pctStr})</span></span>
+              ${metricSvg}<span style="margin-left:2px;">${formattedVal} ${unitStr} <span style="font-size:11.5px;color:#64748b;font-weight:600;">(${pctStr})</span></span>
             </div>
           </div>`;
         }
@@ -474,38 +448,22 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
       legend: { show: false },
       series: [{
         type: 'pie',
-        radius: ['38%', '55%'],
-        center: ['50%', '50%'],
-        startAngle: 325,
-        minAngle: 16,
-        avoidLabelOverlap: true,
+        radius: ['60%', '86%'],
+        center: ['50%', '48%'],
+        minAngle: 14,
         animationType: 'expansion',
         animationDuration: 1000,
         animationEasing: 'cubicOut',
-        itemStyle: { borderRadius: 7, borderColor: darkMode ? '#0b211c' : '#fff', borderWidth: 2.5 },
+        itemStyle: { borderRadius: 10, borderColor: darkMode ? '#0b211c' : '#fff', borderWidth: 3 },
+        labelLine: { show: false },
         label: {
-          show: hasData,
-          position: 'outside',
-          fontSize: 10.5,
-          fontWeight: 700,
-          fontFamily: "'Noto Sans Thai', sans-serif",
-          distanceToLabelLine: 4,
-          overflow: 'none',
-          formatter: p => {
-            const numStr = Number(p.value).toLocaleString('th-TH', { maximumFractionDigits: 0 });
-            return `${numStr} ${unitLabel}`;
+          show: true,
+          position: 'center',
+          formatter: () => `{total|${sumVal.toLocaleString('th-TH', { maximumFractionDigits: 0 })}}\n{unit|${donutMetric === 'area' ? 'ไร่รวม' : 'ครัวเรือนรวม'}}`,
+          rich: {
+            total: { fontSize: 24, fontWeight: 'bold', color: textColor, fontFamily: "'Noto Sans Thai', sans-serif" },
+            unit: { fontSize: 13, color: subTextColor, fontFamily: "'Noto Sans Thai', sans-serif", padding: [4, 0, 0, 0] }
           }
-        },
-        labelLine: {
-          show: hasData,
-          length: 8,
-          length2: 7,
-          smooth: 0.2,
-          lineStyle: { width: 1.5 }
-        },
-        labelLayout: {
-          hideOverlap: false,
-          moveOverlap: 'shiftY'
         },
         data: entries
       }]
