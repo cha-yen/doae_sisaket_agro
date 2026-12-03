@@ -13,7 +13,7 @@ const CONFIG = {
   get DEFAULT_FORM_URL() { return getScriptProp_('DEFAULT_FORM_URL', ''); },
   get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', 'https://doae-sisaket-crops.vercel.app/'); },
   TOTAL_DISTRICTS: 22,
-  SCRIPT_VERSION: 'v2.20.0',
+  SCRIPT_VERSION: 'v2.21.0',
   PLANTING_SURVEY_SHEET: 'ข้อมูลสำรวจการเพาะปลูก',
   get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', 'นายอนุชิต แสงดี'); },
   get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', '[REDACTED_PHONE]'); },
@@ -124,6 +124,26 @@ function onOpen() {
       .addItem('🛠️ ซ่อมแซมทุกแท็บและติดตั้งทริกเกอร์อัตโนมัติ', 'setupAndRepairAll')
       .addToUi();
   } catch (err) {}
+}
+const THAI_SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+function formatThaiAsOfDate_(val) {
+  if (val === null || val === undefined || val === '') return '';
+  if (val instanceof Date && !isNaN(val.getTime())) {
+    return formatThaiDateTime_(val);
+  }
+  const str = val.toString().trim();
+  const slashMatch = str.match(new RegExp('^(\\d{1,2})/(\\d{1,2})/(\\d{4})(?:\\s+(?:เวลา\\s*)?(\\d{1,2}:\\d{2})(?:\\s*น\\.?)?)?$'));
+  if (slashMatch) {
+    const day = Number(slashMatch[1]);
+    const mIdx = Number(slashMatch[2]) - 1;
+    let yr = Number(slashMatch[3]);
+    if (yr < 2400) yr += 543;
+    const hhmm = slashMatch[4] || '';
+    if (mIdx >= 0 && mIdx < 12) {
+      return hhmm ? `${day} ${THAI_SHORT_MONTHS[mIdx]} ${yr} เวลา ${hhmm} น.` : `${day} ${THAI_SHORT_MONTHS[mIdx]} ${yr}`;
+    }
+  }
+  return str;
 }
 function normalizeThaiMonthCell_(val) {
   if (val === null || val === undefined || val === '') return '';
@@ -247,10 +267,12 @@ function buildPlantingSurveyImportHtml_(existingKeys) {
     'let yr=Number(m[2]);if(yr<100)yr+=2500;else if(yr<2400)yr+=543;',
     'return fullM+" "+yr;',
     '}',
+    'const SHORT_MONTHS=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];',
+    'function formatThaiAsOf(str){const s=String(str||"").trim();const m=s.match(new RegExp("^(\\\\d{1,2})/(\\\\d{1,2})/(\\\\d{4})(?:\\\\s+(?:เวลา\\\\s*)?(\\\\d{1,2}:\\\\d{2})(?:\\\\s*น\\\\.?)?)?$"));if(!m)return s;const d=Number(m[1]),mi=Number(m[2])-1;let y=Number(m[3]);if(y<2400)y+=543;const t=m[4]||"";return(mi>=0&&mi<12)?(t?d+" "+SHORT_MONTHS[mi]+" "+y+" เวลา "+t+" น.":d+" "+SHORT_MONTHS[mi]+" "+y):s;}',
     'function parseAsOfFromFileName(fileName){',
     'const m=String(fileName||"").match(/(\\d{2})(\\d{2})(\\d{4})-(\\d{2})(\\d{2})/);',
     'if(!m)return "";',
-    'return m[1]+"/"+m[2]+"/"+m[3]+" "+m[4]+":"+m[5]+" น.";',
+    'return formatThaiAsOf(m[1]+"/"+m[2]+"/"+m[3]+" "+m[4]+":"+m[5]+" น.");',
     '}',
     'function parseAllDistrictsWorkbook(wb,fileName){',
     'const sheetName=wb.SheetNames.find(n=>n.trim()==="ทุกอำเภอ");',
@@ -262,7 +284,7 @@ function buildPlantingSurveyImportHtml_(existingKeys) {
     'const sRows=XLSX.utils.sheet_to_json(wb.Sheets[summarySheet],{header:1,defval:""});',
     'const sTop=sRows.slice(0,4).map(r=>r.join(" ")).join(" ");',
     'const am=sTop.match(/ข้อมูล\\s*ณ\\s*([0-9\\/\\-\\s:.]+น\\.?|[0-9]{1,2}\\/[0-9]{1,2}\\/[0-9]{4})/);',
-    'if(am)asOfDate=am[1].trim();',
+    'if(am)asOfDate=formatThaiAsOf(am[1].trim());',
     '}',
     'if(!asOfDate)asOfDate=parseAsOfFromFileName(fileName);',
     'const topText=(rows.slice(0,3).map(r=>r.join(" ")).join(" "))+" "+fileName;',
@@ -304,22 +326,23 @@ function buildPlantingSurveyImportHtml_(existingKeys) {
     'else if(itemLbl.indexOf("เกษตรกร")!==-1)curBlock.farmerRow=row;',
     '}',
     'const byMonth={};',
-    'monthOrder.forEach((mKey,mIdx)=>{',
-    'const cumCols=[];',
-    'for(let k=0;k<=mIdx;k++)cumCols.push.apply(cumCols,weekColsByMonth[monthOrder[k]]);',
-    'const districts=[];let totalArea=0,totalFarmers=0;',
+    'monthOrder.forEach(mKey=>{',
+    'const mCols=weekColsByMonth[mKey]||[];',
+    'const districts=[];let totalArea=0,totalCumulativeArea=0,totalFarmers=0;',
     'distBlocks.forEach(b=>{',
     'let area=0;',
-    'if(b.areaRow){cumCols.forEach(ci=>{area+=toNum(b.areaRow[ci]);});}',
+    'if(b.areaRow){mCols.forEach(ci=>{area+=toNum(b.areaRow[ci]);});}',
     'area=Number(area.toFixed(2));',
+    'let cumulativeArea=area;',
+    'if(b.areaRow&&sumCol!==-1){cumulativeArea=Number(toNum(b.areaRow[sumCol]).toFixed(2));}',
     'let farmers=0;',
-    'if(b.farmerRow&&area>0){',
-    'let wkF=0;cumCols.forEach(ci=>{wkF+=toNum(b.farmerRow[ci]);});',
+    'if(b.farmerRow){',
+    'let wkF=0;mCols.forEach(ci=>{wkF+=toNum(b.farmerRow[ci]);});',
     'farmers=wkF>0?Math.round(wkF):(sumCol!==-1?Math.round(toNum(b.farmerRow[sumCol])):0);',
     '}',
-    'if(area>0||farmers>0){districts.push({name:b.name,area,farmers});totalArea=Number((totalArea+area).toFixed(2));totalFarmers+=farmers;}',
+    'if(area>0||cumulativeArea>0||farmers>0){districts.push({name:b.name,area,cumulativeArea,farmers});totalArea=Number((totalArea+area).toFixed(2));totalCumulativeArea=Number((totalCumulativeArea+cumulativeArea).toFixed(2));totalFarmers+=farmers;}',
     '});',
-    'byMonth[mKey]={month:mKey,districts,totalArea,totalFarmers};',
+    'byMonth[mKey]={month:mKey,districts,totalArea,totalCumulativeArea,totalFarmers};',
     '});',
     'const availableMonths=monthOrder.slice().reverse();',
     'return {fileName,crop,cropYear,asOfDate,availableMonths,selectedMonth:availableMonths[0],byMonth};',
@@ -364,15 +387,15 @@ function buildPlantingSurveyImportHtml_(existingKeys) {
     'const box=document.getElementById("list");',
     'document.getElementById("saveBtn").disabled=items.length===0;',
     'box.innerHTML=items.map((it,idx)=>{',
-    'const cur=it.byMonth[it.selectedMonth]||{districts:[],totalArea:0,totalFarmers:0};',
+    'const cur=it.byMonth[it.selectedMonth]||{districts:[],totalArea:0,totalCumulativeArea:0,totalFarmers:0};',
     'const isOw=EXISTING_SET.has(it.selectedMonth+"||"+it.crop);',
     'const statusBadge=isOw?"<span class=\\"badge-ow\\">จะเขียนทับข้อมูลเดิม</span>":"<span class=\\"badge-new\\">นำเข้าใหม่</span>";',
     'const ddOpen=openDdIdx===idx?" open":"";',
     'return `<div class="card"><div class="row"><div class="fname-wrap"><span class="fname">📄 ${it.fileName}</span>${statusBadge}</div><button type="button" class="rm" onclick="removeItem(${idx})">ลบออก</button></div>`+',
     '`<div class="ctrl"><div><span class="fld-lbl">ชนิดพืช (ล็อกตามไฟล์)</span><div class="locked"><span>${it.crop}</span><span class="locked-yr">ปี ${it.cropYear}</span></div></div>`+',
     '`<div><span class="fld-lbl">รอบเดือน (แท็บ "ทุกอำเภอ")</span><div class="dd-wrap${ddOpen}"><button type="button" class="dd-btn" onclick="toggleDd(${idx},event)"><span>${it.selectedMonth}</span><svg class="dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div>`+',
-    '`<div class="meta"><span class="pill g">${cur.districts.length} อำเภอ</span><span class="pill">${cur.totalArea.toLocaleString("th-TH",{maximumFractionDigits:2})} ไร่ (สะสมถึงเดือนนี้)</span>`+',
-    '`<span class="pill">${cur.totalFarmers.toLocaleString("th-TH")} ราย</span>${it.asOfDate?`<span class="pill w">ข้อมูล ณ ${it.asOfDate}</span>`:""}</div></div>`;',
+    '`<div class="meta"><span class="pill g">${cur.districts.length} อำเภอ</span><span class="pill">รายเดือน: ${cur.totalArea.toLocaleString("th-TH",{maximumFractionDigits:2})} ไร่</span><span class="pill">รวมทั้งปี: ${cur.totalCumulativeArea.toLocaleString("th-TH",{maximumFractionDigits:2})} ไร่</span>`+',
+    '`<span class="pill">${cur.totalFarmers.toLocaleString("th-TH")} ครัวเรือน</span>${it.asOfDate?`<span class="pill w">ข้อมูล ณ ${it.asOfDate}</span>`:""}</div></div>`;',
     '}).join("");',
     '}',
     'function submitImport(){',
@@ -405,7 +428,7 @@ function openPlantingSurveyImportDialog() {
 function getOrCreatePlantingSurveySheet_(ss) {
   const sheetName = CONFIG.PLANTING_SURVEY_SHEET;
   let sheet = ss.getSheetByName(sheetName);
-  const headers = ['รอบเดือน', 'ชนิดพืช', 'ปีการผลิต', 'ข้อมูล ณ', 'อำเภอ', 'พื้นที่ปลูก (ไร่)', 'เกษตรกร (ราย)', 'อัปเดตเมื่อ'];
+  const headers = ['รอบเดือน', 'ชนิดพืช', 'ปีการผลิต', 'ข้อมูล ณ', 'อำเภอ', 'พื้นที่ปลูกรายเดือน (ไร่)', 'เกษตรกร (ครัวเรือน)', 'อัปเดตเมื่อ', 'พื้นที่ปลูกสะสมรวม (ไร่)'];
   if (!sheet) {
     sheet = ss.insertSheet(sheetName);
     sheet.getRange(1, 1, 1, headers.length)
@@ -437,9 +460,10 @@ function savePlantingSurveyImport(items, customSpreadsheetId) {
     const ss = getSpreadsheet_(customSpreadsheetId);
     if (!ss) throw new Error('ไม่พบสเปรดชีตปลายทาง');
     const sheet = getOrCreatePlantingSurveySheet_(ss);
-    const headers = ['รอบเดือน', 'ชนิดพืช', 'ปีการผลิต', 'ข้อมูล ณ', 'อำเภอ', 'พื้นที่ปลูก (ไร่)', 'เกษตรกร (ราย)', 'อัปเดตเมื่อ'];
+    const headers = ['รอบเดือน', 'ชนิดพืช', 'ปีการผลิต', 'ข้อมูล ณ', 'อำเภอ', 'พื้นที่ปลูกรายเดือน (ไร่)', 'เกษตรกร (ครัวเรือน)', 'อัปเดตเมื่อ', 'พื้นที่ปลูกสะสมรวม (ไร่)'];
     const lastRow = sheet.getLastRow();
-    const existingRows = lastRow > 1 ? sheet.getRange(2, 1, lastRow - 1, headers.length).getValues() : [];
+    const existingCols = Math.min(Math.max(sheet.getLastColumn(), 8), headers.length);
+    const existingRows = lastRow > 1 ? sheet.getRange(2, 1, lastRow - 1, existingCols).getValues() : [];
 
     const existingKeyMap = {};
     existingRows.forEach(r => {
@@ -462,7 +486,7 @@ function savePlantingSurveyImport(items, customSpreadsheetId) {
         throw new Error('ไม่พบชนิดพืชในระบบ: ' + crop);
       }
       const cropYear = (item.cropYear || '').toString().trim();
-      const asOfDate = (item.asOfDate || '').toString().trim();
+      const asOfDate = formatThaiAsOfDate_(item.asOfDate || '');
       const districts = Array.isArray(item.districts) ? item.districts : [];
       const pairKey = month + '||' + crop;
       if (existingKeyMap[pairKey]) overwrittenCount++;
@@ -473,9 +497,10 @@ function savePlantingSurveyImport(items, customSpreadsheetId) {
         const dName = (d.name || '').toString().replace(new RegExp('^(อำเภอ|อ\\.)\\s*'), '').trim();
         if (!dName) return;
         const area = parseNum_(d.area);
+        const cumulativeArea = (d.cumulativeArea !== undefined && d.cumulativeArea !== null && d.cumulativeArea !== '') ? parseNum_(d.cumulativeArea) : area;
         const farmers = Math.round(parseNum_(d.farmers));
-        if (area <= 0 && farmers <= 0) return;
-        incomingRows.push([month, crop, cropYear, asOfDate, dName, area, farmers, nowFormatted]);
+        if (area <= 0 && cumulativeArea <= 0 && farmers <= 0) return;
+        incomingRows.push([month, crop, cropYear, asOfDate, dName, area, farmers, nowFormatted, cumulativeArea]);
         count++;
       });
       summary.push({ month, crop, districtsCount: count, overwritten: Boolean(existingKeyMap[pairKey]) });
@@ -487,7 +512,9 @@ function savePlantingSurveyImport(items, customSpreadsheetId) {
       const c = (r[1] || '').toString().trim();
       if (!m || !c) return;
       if (replaceKeys[m + '||' + c]) return;
-      keptRows.push([m, c, (r[2] || '').toString().trim(), (r[3] || '').toString().trim(), (r[4] || '').toString().trim(), parseNum_(r[5]), Math.round(parseNum_(r[6])), (r[7] || '').toString().trim()]);
+      const areaVal = parseNum_(r[5]);
+      const cumVal = (r.length >= 9 && r[8] !== '' && r[8] !== null && r[8] !== undefined) ? parseNum_(r[8]) : areaVal;
+      keptRows.push([m, c, (r[2] || '').toString().trim(), formatThaiAsOfDate_(r[3] || ''), (r[4] || '').toString().trim(), areaVal, Math.round(parseNum_(r[6])), (r[7] || '').toString().trim(), cumVal]);
     });
 
     const finalRows = [headers].concat(keptRows, incomingRows);
@@ -495,6 +522,7 @@ function savePlantingSurveyImport(items, customSpreadsheetId) {
     if (finalRows.length > 1) {
       sheet.getRange(2, 1, finalRows.length - 1, 1).setNumberFormat('@');
       sheet.getRange(2, 3, finalRows.length - 1, 2).setNumberFormat('@');
+      sheet.getRange(2, 8, finalRows.length - 1, 1).setNumberFormat('@');
     }
     sheet.getRange(1, 1, finalRows.length, headers.length).setValues(finalRows);
     sheet.getRange(1, 1, 1, headers.length)
@@ -505,6 +533,7 @@ function savePlantingSurveyImport(items, customSpreadsheetId) {
     if (finalRows.length > 1) {
       sheet.getRange(2, 6, finalRows.length - 1, 1).setNumberFormat('#,##0.00');
       sheet.getRange(2, 7, finalRows.length - 1, 1).setNumberFormat('#,##0');
+      sheet.getRange(2, 9, finalRows.length - 1, 1).setNumberFormat('#,##0.00');
     }
     SpreadsheetApp.flush();
     clearMonthCache_(getCurrentMonthSheetName(), customSpreadsheetId);
@@ -529,17 +558,19 @@ function getPlantingSurveyForMonth_(ss, selectedMonth) {
   if (!sheet) return output;
   const lastRow = sheet.getLastRow();
   if (lastRow <= 1) return output;
-  const rows = sheet.getRange(2, 1, lastRow - 1, 8).getValues();
+  const colCount = Math.min(Math.max(sheet.getLastColumn(), 8), 9);
+  const rows = sheet.getRange(2, 1, lastRow - 1, colCount).getValues();
   const byCrop = {};
   rows.forEach(r => {
     const month = normalizeThaiMonthCell_(r[0]);
     const crop = (r[1] || '').toString().trim();
     const cropYear = (r[2] || '').toString().trim();
-    const asOfDate = (r[3] || '').toString().trim();
+    const asOfDate = formatThaiAsOfDate_(r[3] || '');
     const district = (r[4] || '').toString().trim();
     const area = parseNum_(r[5]);
     const farmers = Math.round(parseNum_(r[6]));
     const updatedAt = (r[7] || '').toString().trim();
+    const cumulativeArea = (colCount >= 9 && r[8] !== '' && r[8] !== null && r[8] !== undefined) ? parseNum_(r[8]) : area;
     if (!month || !crop || !district) return;
     if (!byCrop[crop]) byCrop[crop] = {};
     if (!byCrop[crop][month]) {
@@ -549,6 +580,7 @@ function getPlantingSurveyForMonth_(ss, selectedMonth) {
         asOfDate,
         updatedAt,
         totalArea: 0,
+        totalCumulativeArea: 0,
         totalFarmers: 0,
         districts: {}
       };
@@ -558,11 +590,13 @@ function getPlantingSurveyForMonth_(ss, selectedMonth) {
     if (asOfDate && !bucket.asOfDate) bucket.asOfDate = asOfDate;
     if (updatedAt) bucket.updatedAt = updatedAt;
     if (!bucket.districts[district]) {
-      bucket.districts[district] = { area: 0, farmers: 0 };
+      bucket.districts[district] = { area: 0, cumulativeArea: 0, farmers: 0 };
     }
     bucket.districts[district].area = Number((bucket.districts[district].area + area).toFixed(2));
+    bucket.districts[district].cumulativeArea = Number((bucket.districts[district].cumulativeArea + cumulativeArea).toFixed(2));
     bucket.districts[district].farmers += farmers;
     bucket.totalArea = Number((bucket.totalArea + area).toFixed(2));
+    bucket.totalCumulativeArea = Number((bucket.totalCumulativeArea + cumulativeArea).toFixed(2));
     bucket.totalFarmers += farmers;
   });
 

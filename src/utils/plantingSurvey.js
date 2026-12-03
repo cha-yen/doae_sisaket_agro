@@ -3,6 +3,11 @@ const THAI_MONTHS = [
   'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
 ];
 
+const THAI_SHORT_MONTHS = [
+  'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+  'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+];
+
 const SHORT_TO_FULL_MONTH = {
   'ม.ค.': 'มกราคม',
   'ก.พ.': 'กุมภาพันธ์',
@@ -56,6 +61,23 @@ function toNumber(val) {
   return Number.isNaN(num) ? 0 : num;
 }
 
+export function formatThaiAsOfDate(val) {
+  if (val === null || val === undefined || val === '') return '';
+  const str = String(val).trim();
+  const slashMatch = str.match(new RegExp('^(\\d{1,2})/(\\d{1,2})/(\\d{4})(?:\\s+(?:เวลา\\s*)?(\\d{1,2}:\\d{2})(?:\\s*น\\.?)?)?$'));
+  if (slashMatch) {
+    const day = Number(slashMatch[1]);
+    const mIdx = Number(slashMatch[2]) - 1;
+    let yr = Number(slashMatch[3]);
+    if (yr < 2400) yr += 543;
+    const hhmm = slashMatch[4] || '';
+    if (mIdx >= 0 && mIdx < 12) {
+      return hhmm ? `${day} ${THAI_SHORT_MONTHS[mIdx]} ${yr} เวลา ${hhmm} น.` : `${day} ${THAI_SHORT_MONTHS[mIdx]} ${yr}`;
+    }
+  }
+  return str;
+}
+
 export function detectCropNameStrict(text) {
   const src = String(text || '');
   for (const crop of OFFICIAL_CROPS) {
@@ -86,7 +108,7 @@ function parseColMonth(label) {
 function parseAsOfFromFileName(fileName) {
   const match = String(fileName || '').match(/(\d{2})(\d{2})(\d{4})-(\d{2})(\d{2})/);
   if (!match) return '';
-  return `${match[1]}/${match[2]}/${match[3]} ${match[4]}:${match[5]} น.`;
+  return formatThaiAsOfDate(`${match[1]}/${match[2]}/${match[3]} ${match[4]}:${match[5]} น.`);
 }
 
 export function parseAllDistrictsCumulativeRows(rows, meta = {}) {
@@ -99,7 +121,7 @@ export function parseAllDistrictsCumulativeRows(rows, meta = {}) {
   }
   const yearMatch = topText.match(/ปี(?:การผลิต)?\s*(\d{4})/);
   const cropYear = yearMatch ? yearMatch[1] : String(new Date().getFullYear() + 543);
-  const asOfDate = String(meta.asOfDate || '').trim() || parseAsOfFromFileName(fileName);
+  const asOfDate = formatThaiAsOfDate(String(meta.asOfDate || '').trim()) || parseAsOfFromFileName(fileName);
 
   let hdrIdx = -1;
   for (let i = 0; i < Math.min(safeRows.length, 12); i++) {
@@ -153,33 +175,36 @@ export function parseAllDistrictsCumulativeRows(rows, meta = {}) {
   }
 
   const byMonth = {};
-  monthOrder.forEach((mKey, mIdx) => {
-    const cumCols = [];
-    for (let k = 0; k <= mIdx; k++) {
-      cumCols.push(...weekColsByMonth[monthOrder[k]]);
-    }
+  monthOrder.forEach(mKey => {
+    const mCols = weekColsByMonth[mKey] || [];
     const districts = [];
     let totalArea = 0;
+    let totalCumulativeArea = 0;
     let totalFarmers = 0;
     distBlocks.forEach(b => {
       let area = 0;
       if (b.areaRow) {
-        cumCols.forEach(ci => { area += toNumber(b.areaRow[ci]); });
+        mCols.forEach(ci => { area += toNumber(b.areaRow[ci]); });
       }
       area = Number(area.toFixed(2));
+      let cumulativeArea = area;
+      if (b.areaRow && sumCol !== -1) {
+        cumulativeArea = Number(toNumber(b.areaRow[sumCol]).toFixed(2));
+      }
       let farmers = 0;
-      if (b.farmerRow && area > 0) {
+      if (b.farmerRow) {
         let wkFarmers = 0;
-        cumCols.forEach(ci => { wkFarmers += toNumber(b.farmerRow[ci]); });
+        mCols.forEach(ci => { wkFarmers += toNumber(b.farmerRow[ci]); });
         farmers = wkFarmers > 0 ? Math.round(wkFarmers) : (sumCol !== -1 ? Math.round(toNumber(b.farmerRow[sumCol])) : 0);
       }
-      if (area > 0 || farmers > 0) {
-        districts.push({ name: b.name, area, farmers });
+      if (area > 0 || cumulativeArea > 0 || farmers > 0) {
+        districts.push({ name: b.name, area, cumulativeArea, farmers });
         totalArea = Number((totalArea + area).toFixed(2));
+        totalCumulativeArea = Number((totalCumulativeArea + cumulativeArea).toFixed(2));
         totalFarmers += farmers;
       }
     });
-    byMonth[mKey] = { month: mKey, districts, totalArea, totalFarmers };
+    byMonth[mKey] = { month: mKey, districts, totalArea, totalCumulativeArea, totalFarmers };
   });
 
   const availableMonths = monthOrder.slice().reverse();
@@ -272,7 +297,7 @@ export function buildDistrictComparison(districts, cropName, cropSurvey, mode = 
     totalSurveyFarmers,
     overallAreaPct,
     overallFarmersPct,
-    asOfDate: cropSurvey?.asOfDate || '',
+    asOfDate: formatThaiAsOfDate(cropSurvey?.asOfDate || ''),
     sourceMonth: cropSurvey?.month || '',
     isFallback: Boolean(cropSurvey?.isFallback)
   };
@@ -305,11 +330,13 @@ export function buildCropOverviewComparison(districts, selectedDistrict, plantin
     if (isAll) {
       Object.keys(entry.districts).forEach(dName => {
         const dv = entry.districts[dName] || {};
-        surveyVal += isArea ? toNumber(dv.area) : Math.round(toNumber(dv.farmers));
+        const areaMetric = (dv.cumulativeArea !== undefined && dv.cumulativeArea !== null) ? toNumber(dv.cumulativeArea) : toNumber(dv.area);
+        surveyVal += isArea ? areaMetric : Math.round(toNumber(dv.farmers));
       });
     } else {
       const dv = entry.districts[selectedDistrict] || {};
-      surveyVal = isArea ? toNumber(dv.area) : Math.round(toNumber(dv.farmers));
+      const areaMetric = (dv.cumulativeArea !== undefined && dv.cumulativeArea !== null) ? toNumber(dv.cumulativeArea) : toNumber(dv.area);
+      surveyVal = isArea ? areaMetric : Math.round(toNumber(dv.farmers));
     }
     surveyVal = isArea ? Number(surveyVal.toFixed(2)) : Math.round(surveyVal);
 
@@ -325,7 +352,7 @@ export function buildCropOverviewComparison(districts, selectedDistrict, plantin
       surveyVal,
       diff,
       coveragePct,
-      asOfDate: entry.asOfDate || '',
+      asOfDate: formatThaiAsOfDate(entry.asOfDate || ''),
       sourceMonth: entry.month || '',
       isFallback: Boolean(entry.isFallback)
     });
