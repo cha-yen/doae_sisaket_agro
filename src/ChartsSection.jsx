@@ -195,12 +195,23 @@ function EChartBox({ option, height = '320px', onClick, clearOnChange = false, i
     }
 
     if (isReady && inViewRef.current) {
-      if (!hasAnimatedRef.current || clearOnChange) {
+      if (!hasAnimatedRef.current) {
         hasAnimatedRef.current = true;
         chart.clear();
         chart.setOption({
           animation: true,
-          animationDuration: entranceDuration === 1000 ? 1000 : entranceDuration,
+          animationDuration: 1000,
+          animationEasing: 'cubicOut',
+          animationDurationUpdate: 600,
+          animationEasingUpdate: 'cubicOut',
+          ...option,
+          ...(entranceDuration !== 1000 ? { animationDuration: entranceDuration } : {})
+        }, true);
+      } else if (clearOnChange) {
+        chart.clear();
+        chart.setOption({
+          animation: true,
+          animationDuration: 600,
           animationEasing: 'cubicOut',
           animationDurationUpdate: 600,
           animationEasingUpdate: 'cubicOut',
@@ -241,6 +252,7 @@ function formatPct(val, total) {
 
 const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSelectDistrict, selectedCrop, onSelectCrop, darkMode, isReady = true }) {
   const [donutMetric, setDonutMetric] = useState('area');
+  const [donutInteracted, setDonutInteracted] = useState(false);
   const [trendMetric, setTrendMetric] = useState('all');
   const [cropDropdownOpen, setCropDropdownOpen] = useState(false);
   const cropDropdownRef = useRef(null);
@@ -537,7 +549,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
         center: ['50%', '48%'],
         minAngle: 14,
         animationType: 'expansion',
-        animationDuration: 1000,
+        animationDuration: donutInteracted ? 600 : 1000,
         animationEasing: 'cubicOut',
         animationDurationUpdate: 600,
         animationEasingUpdate: 'cubicOut',
@@ -555,7 +567,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
         data: entries
       }]
     };
-  }, [donutEntries, donutMetric, darkMode, textColor, subTextColor]);
+  }, [donutEntries, donutMetric, donutInteracted, darkMode, textColor, subTextColor]);
   const cropRankOption = useMemo(() => {
     const makeRoundedBarStyle = (val, rgbaTop, rgbaBottom) => {
       if (!val || val <= 0) return { color: 'transparent' };
@@ -990,7 +1002,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           symbol: 'none',
           silent: true,
           tooltip: { show: false },
-          lineStyle: { width: 4, color: '#10b981', cap: 'round', join: 'round', shadowColor: 'rgba(16,185,129,0.26)', shadowBlur: 12, shadowOffsetY: 6 },
+          lineStyle: { width: 4, color: '#10b981', cap: 'round', join: 'round' },
           areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(16, 185, 129, 0.28)' }, { offset: 1, color: 'rgba(16, 185, 129, 0.02)' }]) },
           data: buildWaveCurveData(areaVals)
         });
@@ -1053,7 +1065,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           symbol: 'none',
           silent: true,
           tooltip: { show: false },
-          lineStyle: { width: 4, color: '#f59e0b', cap: 'round', join: 'round', shadowColor: 'rgba(245,158,11,0.26)', shadowBlur: 12, shadowOffsetY: 6 },
+          lineStyle: { width: 4, color: '#f59e0b', cap: 'round', join: 'round' },
           areaStyle: {
             color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
               { offset: 0, color: 'rgba(245, 158, 11, 0.34)' },
@@ -1287,13 +1299,13 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
               <h2 className="font-heading font-bold text-base">สัดส่วน 5 กลุ่มพืช</h2>
             </div>
             <div className="no-print inline-flex rounded-full p-1 bg-slate-500/8">
-              <button onClick={() => setDonutMetric('area')} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'area' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ไร่</button>
-              <button onClick={() => setDonutMetric('hh')} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'hh' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ครัวเรือน</button>
+              <button onClick={() => { setDonutInteracted(true); setDonutMetric('area'); }} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'area' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ไร่</button>
+              <button onClick={() => { setDonutInteracted(true); setDonutMetric('hh'); }} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'hh' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ครัวเรือน</button>
             </div>
           </div>
           <div className="flex-1 flex flex-col items-center justify-center">
             <div className="w-full">
-              <EChartBox option={donutOption} height="285px" isReady={isReady} printClassName="print-donut-box" />
+              <EChartBox option={donutOption} height="285px" clearOnChange={true} isReady={isReady} printClassName="print-donut-box" />
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 -mt-2 print:mt-1.5 print:gap-x-3">
               {donutEntries.map(e => (
