@@ -288,19 +288,27 @@ assert.strictEqual(surveySheet.getLastRow(), 3, 'Must overwrite in-place with ze
 assert.strictEqual(gasCtx.normalizeThaiMonthCell_(new Date(2569, 10, 1, 7, 0, 0)), 'พฤศจิกายน 2569', 'Must normalize BE Date object from Google Sheets back to พฤศจิกายน 2569');
 assert.strictEqual(gasCtx.normalizeThaiMonthCell_(new Date(2026, 10, 1, 7, 0, 0)), 'พฤศจิกายน 2569', 'Must normalize CE Date object back to พฤศจิกายน 2569');
 assert.strictEqual(gasCtx.normalizeThaiMonthCell_('ธันวาคม 2569'), 'ธันวาคม 2569', 'Must preserve plain Thai month string');
-console.log('✓ Code.gs savePlantingSurveyImport overwrites cleanly and normalizeThaiMonthCell_ fixes Google Sheets Date coercion');
+
+const strictDec = gasCtx.getPlantingSurveyForMonth_(mockSS, 'ธันวาคม 2569');
+assert(strictDec['หอมแดง'], 'Strict Month Match must return หอมแดง for ธันวาคม 2569');
+assert.strictEqual(strictDec['หอมแดง'].isFallback, false);
+const strictNov = gasCtx.getPlantingSurveyForMonth_(mockSS, 'พฤศจิกายน 2569');
+assert.strictEqual(Object.keys(strictNov).length, 0, 'Strict Month Match must NOT pull Dec data when viewing พฤศจิกายน 2569');
+console.log('✓ Code.gs savePlantingSurveyImport, normalizeThaiMonthCell_, and Strict Month Match verified');
 
 const chartsSrc = fs.readFileSync(path.join(ROOT, 'src', 'ChartsSection.jsx'), 'utf-8');
 assert(chartsSrc.includes('id="sec-comparison"'), 'ChartsSection must render dedicated #sec-comparison card');
 assert(chartsSrc.includes('ภาพรวมทุกพืช'), '#sec-comparison must use unified ภาพรวมทุกพืช scope dropdown');
-assert(chartsSrc.includes('พื้นที่ (ไร่)') && chartsSrc.includes('เกษตรกร (ราย)'), '#sec-comparison must support area and farmer unit switches');
-assert(chartsSrc.includes('ข้อมูลสำรวจการขึ้นทะเบียนเกษตร') && chartsSrc.includes('ข้อมูลสำรวจการเพาะปลูก'), '#sec-comparison must use official terminology');
+assert(chartsSrc.includes('ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ครัวเรือน)') && chartsSrc.includes('ข้อมูลสำรวจการเพาะปลูก (ครัวเรือน)'), '#sec-comparison must standardize farmer unit to ครัวเรือน across both datasets');
+assert(!chartsSrc.includes('ข้อมูลสำรวจการเพาะปลูก (ราย)'), '#sec-comparison must not mix ราย when standardized to ครัวเรือน');
+assert(!chartsSrc.includes('>พื้นที่ (ไร่)<') && !chartsSrc.includes('>เกษตรกร (ราย)<'), '#sec-comparison unit switch must use concise ไร่ / ครัวเรือน matching Donut & Trend');
+assert(chartsSrc.includes('ประจำเดือน') && chartsSrc.includes('ข้อมูล ณ'), '#sec-comparison must show both selected month and asOfDate verification timestamp');
 assert(!chartsSrc.includes('คลิกที่แท่งพืชเพื่อเจาะลึกรายอำเภอ'), 'Must remove strikethrough subtitle click hint');
 assert(!chartsSrc.includes('คลิกที่แท่งเพื่อดูรายละเอียดรายอำเภอ'), 'Must remove strikethrough tooltip click hint');
 assert(!/<EChartBox[^>]*onClick=/.test(chartsSrc), 'All EChartBox charts must have onClick removed so navigation is strictly dropdown-driven');
 const deepDiveJsxMatch = chartsSrc.match(/id="sec-deepdive"[\s\S]*?(?:id="sec-comparison"|<\/div>\s*\);\s*}\);)/);
 assert(deepDiveJsxMatch && !deepDiveJsxMatch[0].includes('เทียบพื้นที่ (ไร่)'), '#sec-deepdive must stay clean registration-only without crammed comparison toggle');
-console.log('✓ ChartsSection has Zero-Layout-Shift unified dropdown, zero chart click handlers, and all strikethrough hints removed');
+console.log('✓ ChartsSection enforces Strict Month Match labels, unified ไร่/ครัวเรือน units, and zero chart clicks');
 
 const filesToCheckZeroComments = [
   path.join(ROOT, 'Code.gs'),
