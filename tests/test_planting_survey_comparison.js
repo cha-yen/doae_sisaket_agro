@@ -322,7 +322,13 @@ assert(!chartsSrc.includes('ประจำเดือน ${activeMonthLabel}')
 assert(!chartsSrc.includes('· ประจำเดือน ${data.currentMonth}'), 'Must remove strikethrough ประจำเดือน prefix from summary pill');
 assert(chartsSrc.includes('ข้อมูล ณ '), 'Must keep ข้อมูล ณ verification date-time');
 assert(!/<EChartBox[^>]*onClick=/.test(chartsSrc), 'All EChartBox charts must have onClick removed');
-console.log('✓ ChartsSection removes strikethrough ประจำเดือน labels while preserving ข้อมูล ณ Thai timestamp');
+const cmpOptionBlock = chartsSrc.substring(chartsSrc.indexOf('const cmpOverviewOption ='), chartsSrc.indexOf('const cumulativeLineOption ='));
+assert(!cmpOptionBlock.includes('สัดส่วน'), 'Comparison tooltips must NOT display สัดส่วน percentage');
+assert(!cmpOptionBlock.includes('coveragePct') && !cmpOptionBlock.includes('coverageAreaPct') && !cmpOptionBlock.includes('coverageFarmersPct'), 'Comparison charts must NOT render coverage percentages on bar labels or tooltips');
+assert(cmpOptionBlock.includes('ส่วนต่าง'), 'Comparison tooltips must keep clean ส่วนต่าง (+/-) summary');
+const cmpSectionBlock = chartsSrc.substring(chartsSrc.indexOf('id="sec-comparison"'));
+assert(!cmpSectionBlock.includes('overallPct') && !cmpSectionBlock.includes('overallAreaPct') && !cmpSectionBlock.includes('overallFarmersPct'), 'Comparison summary pill must NOT render any single percentage badge');
+console.log('✓ ChartsSection removes all percentages from #sec-comparison (pill, bar labels, tooltips) while preserving ส่วนต่าง and ข้อมูล ณ');
 
 const filesToCheckZeroComments = [
   path.join(ROOT, 'Code.gs'),
