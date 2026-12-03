@@ -606,7 +606,6 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
     const isArea = cmpMetric !== 'farmers';
     const unitLabel = isArea ? 'ไร่' : 'ครัวเรือน';
     const surveyUnit = isArea ? 'ไร่' : 'ครัวเรือน';
-    const activeMonthLabel = data?.currentMonth || '';
     const regGrad = isArea
       ? ['rgba(16, 185, 129, 0.9)', 'rgba(16, 185, 129, 0.25)']
       : ['rgba(245, 158, 11, 0.9)', 'rgba(245, 158, 11, 0.25)'];
@@ -639,9 +638,8 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           const diffSign = item.diff > 0 ? '+' : '';
           const diffColor = item.diff >= 0 ? '#059669' : '#e11d48';
           const covText = item.coveragePct !== null ? `${item.coveragePct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%` : 'ไม่มีฐานสำรวจ';
-          const monthPrefix = activeMonthLabel ? `ประจำเดือน ${activeMonthLabel} · ` : '';
           const dateNote = item.asOfDate
-            ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(15,23,42,0.08);font-size:11px;color:#64748b;">${monthPrefix}ข้อมูลสำรวจการเพาะปลูก ณ ${item.asOfDate}</div>`
+            ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(15,23,42,0.08);font-size:11px;color:#64748b;">ข้อมูลสำรวจการเพาะปลูก ณ ${item.asOfDate}</div>`
             : '';
           return `<div style="font-family:'Noto Sans Thai',sans-serif;min-width:240px;">
             <div style="color:#0f172a;font-weight:700;font-size:13px;margin-bottom:6px;border-bottom:1px solid rgba(15,23,42,0.08);padding-bottom:4px;">${iconImg}${item.crop}</div>
@@ -741,7 +739,6 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
     const isArea = cmpMetric !== 'farmers';
     const unitLabel = isArea ? 'ไร่' : 'ครัวเรือน';
     const surveyUnit = isArea ? 'ไร่' : 'ครัวเรือน';
-    const activeMonthLabel = data?.currentMonth || '';
     const regGrad = isArea
       ? ['rgba(16, 185, 129, 0.88)', 'rgba(16, 185, 129, 0.14)']
       : ['rgba(245, 158, 11, 0.88)', 'rgba(245, 158, 11, 0.14)'];
@@ -776,9 +773,8 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           const diffSign = diffVal > 0 ? '+' : '';
           const diffColor = diffVal >= 0 ? '#059669' : '#e11d48';
           const covText = covPct !== null ? `${covPct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%` : 'ไม่มีฐานสำรวจ';
-          const monthPrefix = activeMonthLabel ? `ประจำเดือน ${activeMonthLabel} · ` : '';
           const dateNote = cmpDistrictData.asOfDate
-            ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(15,23,42,0.08);font-size:11px;color:#64748b;">${monthPrefix}ข้อมูลสำรวจการเพาะปลูก ณ ${cmpDistrictData.asOfDate}</div>`
+            ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(15,23,42,0.08);font-size:11px;color:#64748b;">ข้อมูลสำรวจการเพาะปลูก ณ ${cmpDistrictData.asOfDate}</div>`
             : '';
           return `<div style="font-family:'Noto Sans Thai',sans-serif;min-width:235px;">
             <div style="color:#0f172a;font-weight:700;font-size:13px;margin-bottom:6px;border-bottom:1px solid rgba(15,23,42,0.08);padding-bottom:4px;display:flex;align-items:center;">${MAPPIN_SVG}<span>อำเภอ${item.name}</span></div>
@@ -1522,10 +1518,9 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
                     {cmpOverviewData.overallPct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%
                   </span>
                 )}
-                {(data?.currentMonth || cmpOverviewData.items[0]?.asOfDate) && (
+                {cmpOverviewData.items[0]?.asOfDate && (
                   <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    {data?.currentMonth ? `· ประจำเดือน ${data.currentMonth}` : ''}
-                    {cmpOverviewData.items[0]?.asOfDate ? ` (ข้อมูล ณ ${cmpOverviewData.items[0].asOfDate})` : ''}
+                    · ข้อมูล ณ {cmpOverviewData.items[0].asOfDate}
                   </span>
                 )}
               </div>
@@ -1578,10 +1573,9 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
                     )}
                   </>
                 )}
-                {(data?.currentMonth || cmpDistrictData.asOfDate) && (
+                {cmpDistrictData.asOfDate && (
                   <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    {data?.currentMonth ? `· ประจำเดือน ${data.currentMonth}` : ''}
-                    {cmpDistrictData.asOfDate ? ` (ข้อมูล ณ ${cmpDistrictData.asOfDate})` : ''}
+                    · ข้อมูล ณ {cmpDistrictData.asOfDate}
                   </span>
                 )}
               </div>

@@ -13,6 +13,7 @@ import Tooltip from './Tooltip.jsx';
 import ScreenLoaderOverlay from './ScreenLoaderOverlay.jsx';
 import { useAnimatedCounter } from './useAnimatedCounter.js';
 import { exportAllMonthsToExcel } from './exportExcel.js';
+import { formatThaiAsOfDate } from './utils/plantingSurvey.js';
 
 const DEFAULT_FORM_URL = (typeof import.meta !== 'undefined' && (import.meta.env?.VITE_DEFAULT_FORM_URL || import.meta.env?.DEFAULT_FORM_URL)) || '';
 const DISTRICT_NAMES = [
@@ -151,8 +152,11 @@ function normalizeDataset(raw) {
       if (entry.districts && typeof entry.districts === 'object') {
         Object.keys(entry.districts).forEach(dName => {
           const dv = entry.districts[dName] || {};
+          const areaVal = Number(dv.area) || 0;
+          const cumVal = (dv.cumulativeArea !== undefined && dv.cumulativeArea !== null) ? (Number(dv.cumulativeArea) || 0) : areaVal;
           distOut[dName] = {
-            area: Number(dv.area) || 0,
+            area: areaVal,
+            cumulativeArea: cumVal,
             farmers: Math.round(Number(dv.farmers) || 0)
           };
         });
@@ -160,9 +164,10 @@ function normalizeDataset(raw) {
       cleanSurvey[cropKey] = {
         month: String(entry.month || ''),
         cropYear: String(entry.cropYear || ''),
-        asOfDate: String(entry.asOfDate || ''),
+        asOfDate: formatThaiAsOfDate(entry.asOfDate || ''),
         isFallback: Boolean(entry.isFallback),
         totalArea: Number(entry.totalArea) || 0,
+        totalCumulativeArea: (entry.totalCumulativeArea !== undefined && entry.totalCumulativeArea !== null) ? (Number(entry.totalCumulativeArea) || 0) : (Number(entry.totalArea) || 0),
         totalFarmers: Math.round(Number(entry.totalFarmers) || 0),
         districts: distOut
       };
@@ -1136,7 +1141,7 @@ export default function App() {
                       <span>ข้อมูลระบบและวัตถุประสงค์</span>
                     </div>
                     <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60">
-                      v2.20.0
+                      v2.21.0
                     </span>
                   </div>
                   <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
