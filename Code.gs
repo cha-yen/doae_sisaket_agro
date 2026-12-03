@@ -13,7 +13,7 @@ const CONFIG = {
   get DEFAULT_FORM_URL() { return getScriptProp_('DEFAULT_FORM_URL', ''); },
   get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', 'https://doae-sisaket-crops.vercel.app/'); },
   TOTAL_DISTRICTS: 22,
-  SCRIPT_VERSION: 'v2.19.0',
+  SCRIPT_VERSION: 'v2.19.1',
   PLANTING_SURVEY_SHEET: 'ข้อมูลสำรวจการเพาะปลูก',
   get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', 'นายอนุชิต แสงดี'); },
   get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', '[REDACTED_PHONE]'); },
@@ -125,6 +125,24 @@ function onOpen() {
       .addToUi();
   } catch (err) {}
 }
+function normalizeThaiMonthCell_(val) {
+  if (val === null || val === undefined || val === '') return '';
+  if (val instanceof Date && !isNaN(val.getTime())) {
+    const mIdx = val.getMonth();
+    let yr = val.getFullYear();
+    if (yr < 2400) yr += 543;
+    return THAI_MONTHS[mIdx] + ' ' + yr;
+  }
+  const str = val.toString().trim();
+  const parsedDate = new Date(str);
+  if (/^[A-Za-z]{3}\s+[A-Za-z]{3}\s+\d{1,2}\s+\d{4}/.test(str) && !isNaN(parsedDate.getTime())) {
+    const mIdx = parsedDate.getMonth();
+    let yr = parsedDate.getFullYear();
+    if (yr < 2400) yr += 543;
+    return THAI_MONTHS[mIdx] + ' ' + yr;
+  }
+  return str;
+}
 function getExistingPlantingSurveyKeys_(customSpreadsheetId) {
   const ss = getSpreadsheet_(customSpreadsheetId);
   if (!ss) return [];
@@ -135,7 +153,7 @@ function getExistingPlantingSurveyKeys_(customSpreadsheetId) {
   const rows = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
   const keyMap = {};
   rows.forEach(r => {
-    const m = (r[0] || '').toString().trim();
+    const m = normalizeThaiMonthCell_(r[0]);
     const c = (r[1] || '').toString().trim();
     if (m && c) keyMap[m + '||' + c] = true;
   });
@@ -425,7 +443,7 @@ function savePlantingSurveyImport(items, customSpreadsheetId) {
 
     const existingKeyMap = {};
     existingRows.forEach(r => {
-      const m = (r[0] || '').toString().trim();
+      const m = normalizeThaiMonthCell_(r[0]);
       const c = (r[1] || '').toString().trim();
       if (m && c) existingKeyMap[m + '||' + c] = true;
     });
@@ -438,7 +456,7 @@ function savePlantingSurveyImport(items, customSpreadsheetId) {
     let insertedCount = 0;
 
     items.forEach(item => {
-      const month = (item.month || getCurrentMonthSheetName()).toString().trim();
+      const month = normalizeThaiMonthCell_(item.month || getCurrentMonthSheetName());
       const crop = (item.crop || '').toString().trim();
       if (!validCropNames.includes(crop)) {
         throw new Error('ไม่พบชนิดพืชในระบบ: ' + crop);
@@ -463,15 +481,21 @@ function savePlantingSurveyImport(items, customSpreadsheetId) {
       summary.push({ month, crop, districtsCount: count, overwritten: Boolean(existingKeyMap[pairKey]) });
     });
 
-    const keptRows = existingRows.filter(r => {
-      const m = (r[0] || '').toString().trim();
+    const keptRows = [];
+    existingRows.forEach(r => {
+      const m = normalizeThaiMonthCell_(r[0]);
       const c = (r[1] || '').toString().trim();
-      if (!m || !c) return false;
-      return !replaceKeys[m + '||' + c];
+      if (!m || !c) return;
+      if (replaceKeys[m + '||' + c]) return;
+      keptRows.push([m, c, (r[2] || '').toString().trim(), (r[3] || '').toString().trim(), (r[4] || '').toString().trim(), parseNum_(r[5]), Math.round(parseNum_(r[6])), (r[7] || '').toString().trim()]);
     });
 
     const finalRows = [headers].concat(keptRows, incomingRows);
     sheet.clearContents();
+    if (finalRows.length > 1) {
+      sheet.getRange(2, 1, finalRows.length - 1, 1).setNumberFormat('@');
+      sheet.getRange(2, 3, finalRows.length - 1, 2).setNumberFormat('@');
+    }
     sheet.getRange(1, 1, finalRows.length, headers.length).setValues(finalRows);
     sheet.getRange(1, 1, 1, headers.length)
       .setFontWeight('bold')
@@ -508,7 +532,7 @@ function getPlantingSurveyForMonth_(ss, selectedMonth) {
   const rows = sheet.getRange(2, 1, lastRow - 1, 8).getValues();
   const byCrop = {};
   rows.forEach(r => {
-    const month = (r[0] || '').toString().trim();
+    const month = normalizeThaiMonthCell_(r[0]);
     const crop = (r[1] || '').toString().trim();
     const cropYear = (r[2] || '').toString().trim();
     const asOfDate = (r[3] || '').toString().trim();
