@@ -45,25 +45,42 @@ const USERS_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" s
 const MAPPIN_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:6px;flex-shrink:0;"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
 const SURVEY_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:6px;flex-shrink:0;"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>`;
 
-function EChartBox({ option, height = '320px', onClick, clearOnChange = true, isReady = true, printClassName = 'print-chart-box' }) {
+function EChartBox({ option, height = '320px', onClick, clearOnChange = false, isReady = true, entranceDuration = 1000, printClassName = 'print-chart-box' }) {
   const ref = useRef(null);
   const chartRef = useRef(null);
   const onClickRef = useRef(onClick);
   onClickRef.current = onClick;
+  const isReadyRef = useRef(isReady);
+  isReadyRef.current = isReady;
+  const entranceDurationRef = useRef(entranceDuration);
+  entranceDurationRef.current = entranceDuration;
   const inViewRef = useRef(false);
   const hasAnimatedRef = useRef(false);
   const isPrintingRef = useRef(false);
+  const lastSizeRef = useRef({ width: 0, height: 0 });
   const optionRef = useRef(option);
   optionRef.current = option;
 
   useEffect(() => {
-    if (!ref.current) return;
-    const chart = echarts.init(ref.current, null, { renderer: 'svg' });
+    const el = ref.current;
+    if (!el) return;
+    const initRect = el.getBoundingClientRect();
+    const vh = typeof window !== 'undefined' ? (window.innerHeight || document.documentElement.clientHeight || 900) : 900;
+    inViewRef.current = initRect.height > 0 && initRect.bottom > -30 && initRect.top < vh + 30;
+    lastSizeRef.current = { width: Math.round(initRect.width), height: Math.round(initRect.height) };
+
+    const chart = echarts.init(el, null, { renderer: 'svg' });
     chartRef.current = chart;
     let restoreRaf = null;
     let restoreTimer = null;
     const restoreChartSize = () => {
       if (!chartRef.current || !ref.current) return;
+      const r = ref.current.getBoundingClientRect();
+      const w = Math.round(r.width);
+      const h = Math.round(r.height);
+      if (w > 0 && h > 0) {
+        lastSizeRef.current = { width: w, height: h };
+      }
       chartRef.current.resize({ width: 'auto', height: 'auto', animation: { duration: 0 } });
     };
     const handleBeforePrint = () => {
@@ -96,14 +113,20 @@ function EChartBox({ option, height = '320px', onClick, clearOnChange = true, is
       else handleAfterPrint();
     };
 
-    const ro = new ResizeObserver(() => {
+    const ro = new ResizeObserver(entries => {
+      const entry = entries[0];
+      const nextW = Math.round(entry?.contentRect?.width ?? ref.current?.clientWidth ?? 0);
+      const nextH = Math.round(entry?.contentRect?.height ?? ref.current?.clientHeight ?? 0);
+      if (nextW === 0 || nextH === 0) return;
       if (printMql && printMql.matches) {
         handleBeforePrint();
-      } else {
-        chart.resize({ width: 'auto', height: 'auto', animation: { duration: 0 } });
+        return;
       }
+      if (nextW === lastSizeRef.current.width && nextH === lastSizeRef.current.height) return;
+      lastSizeRef.current = { width: nextW, height: nextH };
+      chart.resize({ width: 'auto', height: 'auto', animation: { duration: 0 } });
     });
-    ro.observe(ref.current);
+    ro.observe(el);
 
     const handleClick = params => {
       if (onClickRef.current) onClickRef.current(params);
@@ -122,14 +145,14 @@ function EChartBox({ option, height = '320px', onClick, clearOnChange = true, is
           if (entry.isIntersecting) {
             inViewRef.current = true;
             if (isPrintingRef.current) return;
-            if (chartRef.current && optionRef.current && isReady && !hasAnimatedRef.current) {
+            if (chartRef.current && optionRef.current && isReadyRef.current && !hasAnimatedRef.current) {
               hasAnimatedRef.current = true;
               chartRef.current.clear();
               chartRef.current.setOption({
                 animation: true,
-                animationDuration: 1000,
+                animationDuration: entranceDurationRef.current,
                 animationEasing: 'cubicOut',
-                animationDurationUpdate: 1000,
+                animationDurationUpdate: 600,
                 animationEasingUpdate: 'cubicOut',
                 ...optionRef.current
               }, true);
@@ -141,7 +164,7 @@ function EChartBox({ option, height = '320px', onClick, clearOnChange = true, is
       },
       { threshold: 0.1, rootMargin: '30px' }
     );
-    observer.observe(ref.current);
+    observer.observe(el);
 
     return () => {
       if (restoreRaf) cancelAnimationFrame(restoreRaf);
@@ -157,25 +180,46 @@ function EChartBox({ option, height = '320px', onClick, clearOnChange = true, is
       chart.dispose();
       chartRef.current = null;
     };
-  }, [isReady]);
+  }, []);
 
   useEffect(() => {
     const chart = chartRef.current;
-    if (!chart || !option) return;
+    const el = ref.current;
+    if (!chart || !option || !el || isPrintingRef.current) return;
+
+    const curW = Math.round(el.clientWidth);
+    const curH = Math.round(el.clientHeight);
+    if (curW > 0 && curH > 0 && (curW !== lastSizeRef.current.width || curH !== lastSizeRef.current.height)) {
+      lastSizeRef.current = { width: curW, height: curH };
+      chart.resize({ width: 'auto', height: 'auto', animation: { duration: 0 } });
+    }
 
     if (isReady && inViewRef.current) {
-      hasAnimatedRef.current = true;
-      if (clearOnChange) {
+      if (!hasAnimatedRef.current || clearOnChange) {
+        hasAnimatedRef.current = true;
         chart.clear();
+        chart.setOption({
+          animation: true,
+          animationDuration: entranceDuration === 1000 ? 1000 : entranceDuration,
+          animationEasing: 'cubicOut',
+          animationDurationUpdate: 600,
+          animationEasingUpdate: 'cubicOut',
+          ...option
+        }, true);
+      } else {
+        chart.setOption({
+          animation: true,
+          animationDuration: 600,
+          animationEasing: 'cubicOut',
+          animationDurationUpdate: 600,
+          animationEasingUpdate: 'cubicOut',
+          ...option
+        }, { replaceMerge: ['series'] });
       }
-      chart.setOption({
-        animation: true,
-        animationDuration: 1000,
-        animationEasing: 'cubicOut',
-        animationDurationUpdate: 1000,
-        animationEasingUpdate: 'cubicOut',
-        ...option
-      }, true);
+    } else if (!isReady) {
+      if (!inViewRef.current) {
+        hasAnimatedRef.current = false;
+      }
     } else {
       hasAnimatedRef.current = false;
       chart.setOption({
@@ -183,7 +227,7 @@ function EChartBox({ option, height = '320px', onClick, clearOnChange = true, is
         ...option
       }, true);
     }
-  }, [option, clearOnChange, isReady]);
+  }, [option, height, clearOnChange, isReady, entranceDuration]);
 
   return <div ref={ref} className={printClassName} style={{ width: '100%', height }} />;
 }
@@ -203,6 +247,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
   const [localCrop, setLocalCrop] = useState(selectedCrop || CROP_META[0].name);
   const [cmpScope, setCmpScope] = useState('ALL');
   const [cmpMetric, setCmpMetric] = useState('area');
+  const [cmpInteracted, setCmpInteracted] = useState(false);
   const [cmpCropDropdownOpen, setCmpCropDropdownOpen] = useState(false);
   const cmpCropDropdownRef = useRef(null);
 
@@ -348,6 +393,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
 
     const series = [
       {
+        id: 'overview-area',
         name: 'พื้นที่เพาะปลูก (ไร่)',
         type: 'bar',
         yAxisIndex: 0,
@@ -365,6 +411,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
         })
       },
       {
+        id: 'overview-hh',
         name: 'เกษตรกร (ครัวเรือน)',
         type: 'bar',
         yAxisIndex: 1,
@@ -484,6 +531,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
       },
       legend: { show: false },
       series: [{
+        id: 'donut-groups',
         type: 'pie',
         radius: ['60%', '86%'],
         center: ['50%', '48%'],
@@ -491,6 +539,8 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
         animationType: 'expansion',
         animationDuration: 1000,
         animationEasing: 'cubicOut',
+        animationDurationUpdate: 600,
+        animationEasingUpdate: 'cubicOut',
         itemStyle: { borderRadius: 10, borderColor: darkMode ? '#0b211c' : '#fff', borderWidth: 3 },
         labelLine: { show: false },
         label: {
@@ -566,6 +616,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
       ],
       series: [
         {
+          id: 'deepdive-area',
           name: 'ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ไร่)',
           type: 'bar',
           yAxisIndex: 0,
@@ -582,6 +633,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           })
         },
         {
+          id: 'deepdive-hh',
           name: 'ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ครัวเรือน)',
           type: 'bar',
           yAxisIndex: 1,
@@ -678,6 +730,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
       },
       series: [
         {
+          id: 'cmp-ov-reg',
           name: isArea ? 'ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ไร่)' : 'ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ครัวเรือน)',
           type: 'bar',
           barMaxWidth: 22,
@@ -703,6 +756,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           }))
         },
         {
+          id: 'cmp-ov-survey',
           name: isArea ? 'ข้อมูลสำรวจการเพาะปลูก (ไร่)' : 'ข้อมูลสำรวจการเพาะปลูก (ครัวเรือน)',
           type: 'bar',
           barMaxWidth: 22,
@@ -808,6 +862,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
       },
       series: [
         {
+          id: 'cmp-dist-reg',
           name: isArea ? 'ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ไร่)' : 'ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ครัวเรือน)',
           type: 'bar',
           barMaxWidth: 16,
@@ -823,6 +878,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           })
         },
         {
+          id: 'cmp-dist-survey',
           name: isArea ? 'ข้อมูลสำรวจการเพาะปลูก (ไร่)' : 'ข้อมูลสำรวจการเพาะปลูก (ครัวเรือน)',
           type: 'bar',
           barMaxWidth: 16,
@@ -925,6 +981,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
     if (showArea) {
       if (hasMultipleMonths) {
         activeSeries.push({
+          id: 'trend-area-wave',
           name: 'พื้นที่เพาะปลูก-wave',
           type: 'line',
           xAxisIndex: 1,
@@ -940,6 +997,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
       }
 
       activeSeries.push({
+        id: 'trend-area-pts',
         name: 'พื้นที่เพาะปลูก (ไร่)',
         type: 'line',
         xAxisIndex: 0,
@@ -986,6 +1044,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
     if (showHH) {
       if (hasMultipleMonths) {
         activeSeries.push({
+          id: 'trend-hh-wave',
           name: 'เกษตรกร-wave',
           type: 'line',
           xAxisIndex: 1,
@@ -1006,6 +1065,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
       }
 
       activeSeries.push({
+        id: 'trend-hh-pts',
         name: 'เกษตรกร (ครัวเรือน)',
         type: 'line',
         xAxisIndex: 0,
@@ -1233,7 +1293,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           </div>
           <div className="flex-1 flex flex-col items-center justify-center">
             <div className="w-full">
-              <EChartBox option={donutOption} height="285px" clearOnChange={true} isReady={isReady} printClassName="print-donut-box" />
+              <EChartBox option={donutOption} height="285px" isReady={isReady} printClassName="print-donut-box" />
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 -mt-2 print:mt-1.5 print:gap-x-3">
               {donutEntries.map(e => (
@@ -1407,6 +1467,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
                       <button
                         type="button"
                         onClick={() => {
+                          setCmpInteracted(true);
                           setCmpScope('ALL');
                           setCmpCropDropdownOpen(false);
                         }}
@@ -1429,6 +1490,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
                             key={c.name}
                             type="button"
                             onClick={() => {
+                              setCmpInteracted(true);
                               setCmpScope(c.name);
                               setCmpCropDropdownOpen(false);
                             }}
@@ -1579,12 +1641,20 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
 
           {activeCmpScope === 'ALL' && cmpOverviewOption ? (
             <EChartBox
+              key="cmp-overview"
               option={cmpOverviewOption}
               height={`${Math.max(210, Math.min(540, (cmpOverviewData?.items?.length || 1) * 76 + 90))}px`}
+              entranceDuration={cmpInteracted ? 600 : 1000}
               isReady={isReady}
             />
           ) : cmpDistrictOption ? (
-            <EChartBox option={cmpDistrictOption} height="305px" isReady={isReady} />
+            <EChartBox
+              key="cmp-district"
+              option={cmpDistrictOption}
+              height="305px"
+              entranceDuration={600}
+              isReady={isReady}
+            />
           ) : null}
         </div>
       )}
