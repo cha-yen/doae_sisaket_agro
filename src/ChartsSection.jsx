@@ -201,9 +201,8 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
   const [cropDropdownOpen, setCropDropdownOpen] = useState(false);
   const cropDropdownRef = useRef(null);
   const [localCrop, setLocalCrop] = useState(selectedCrop || CROP_META[0].name);
-  const [cmpView, setCmpView] = useState('overview');
+  const [cmpScope, setCmpScope] = useState('ALL');
   const [cmpMetric, setCmpMetric] = useState('area');
-  const [cmpCrop, setCmpCrop] = useState('');
   const [cmpCropDropdownOpen, setCmpCropDropdownOpen] = useState(false);
   const cmpCropDropdownRef = useRef(null);
 
@@ -217,15 +216,15 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
     return CROP_META.filter(c => survey[c.name]?.districts && Object.keys(survey[c.name].districts).length > 0);
   }, [data]);
 
-  const activeCmpCrop = useMemo(() => {
-    if (importedCrops.length === 0) return '';
-    if (cmpCrop && importedCrops.some(c => c.name === cmpCrop)) return cmpCrop;
-    return importedCrops[0].name;
-  }, [importedCrops, cmpCrop]);
+  const activeCmpScope = useMemo(() => {
+    if (cmpScope === 'ALL') return 'ALL';
+    if (importedCrops.some(c => c.name === cmpScope)) return cmpScope;
+    return 'ALL';
+  }, [importedCrops, cmpScope]);
 
   const activeCmpCropMeta = useMemo(() => {
-    return CROP_META.find(c => c.name === activeCmpCrop) || importedCrops[0] || CROP_META[0];
-  }, [activeCmpCrop, importedCrops]);
+    return CROP_META.find(c => c.name === activeCmpScope) || importedCrops[0] || CROP_META[0];
+  }, [activeCmpScope, importedCrops]);
 
   useEffect(() => {
     const handleClickOutside = e => {
@@ -301,10 +300,10 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
   }, [data, selectedDistrict, importedCrops, cmpMetric]);
 
   const cmpDistrictData = useMemo(() => {
-    if (!activeCmpCrop || !data?.plantingSurvey?.[activeCmpCrop]) return null;
+    if (activeCmpScope === 'ALL' || !data?.plantingSurvey?.[activeCmpScope]) return null;
     const modeKey = cmpMetric === 'farmers' ? 'cmp_hh' : 'cmp_area';
-    return buildDistrictComparison(data?.districts || [], activeCmpCrop, data.plantingSurvey[activeCmpCrop], modeKey);
-  }, [data, activeCmpCrop, cmpMetric]);
+    return buildDistrictComparison(data?.districts || [], activeCmpScope, data.plantingSurvey[activeCmpScope], modeKey);
+  }, [data, activeCmpScope, cmpMetric]);
   const cumulativeSeries = useMemo(() => {
     const hist = data?.history || [];
     const labels = hist.map(h => h.month);
@@ -640,7 +639,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           const diffColor = item.diff >= 0 ? '#059669' : '#e11d48';
           const covText = item.coveragePct !== null ? `${item.coveragePct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%` : 'ไม่มีฐานสำรวจ';
           const dateNote = item.asOfDate
-            ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(15,23,42,0.08);font-size:11px;color:#64748b;">ข้อมูลสำรวจการเพาะปลูก ณ ${item.asOfDate}${item.isFallback && item.sourceMonth ? ` (${item.sourceMonth})` : ''}</div>`
+            ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(15,23,42,0.08);font-size:11px;color:#64748b;">ข้อมูลสำรวจการเพาะปลูก ณ ${item.asOfDate}</div>`
             : '';
           return `<div style="font-family:'Noto Sans Thai',sans-serif;min-width:240px;">
             <div style="color:#0f172a;font-weight:700;font-size:13px;margin-bottom:6px;border-bottom:1px solid rgba(15,23,42,0.08);padding-bottom:4px;">${iconImg}${item.crop}</div>
@@ -657,7 +656,6 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
               <span style="color:#1d4ed8;font-weight:700;">สัดส่วน ${covText}</span>
             </div>
             ${dateNote}
-            <div style="margin-top:4px;font-size:10.5px;color:#2563eb;font-weight:600;">คลิกที่แท่งเพื่อดูรายละเอียดรายอำเภอ (22 อำเภอ)</div>
           </div>`;
         }
       },
@@ -686,7 +684,6 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           barMaxWidth: 22,
           barMinHeight: 10,
           barGap: '24%',
-          cursor: 'pointer',
           label: {
             show: true,
             position: 'right',
@@ -714,7 +711,6 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           barMaxWidth: 22,
           barMinHeight: 10,
           barGap: '24%',
-          cursor: 'pointer',
           label: {
             show: true,
             position: 'right',
@@ -778,7 +774,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           const diffColor = diffVal >= 0 ? '#059669' : '#e11d48';
           const covText = covPct !== null ? `${covPct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%` : 'ไม่มีฐานสำรวจ';
           const dateNote = cmpDistrictData.asOfDate
-            ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(15,23,42,0.08);font-size:11px;color:#64748b;">ข้อมูลสำรวจการเพาะปลูก ณ ${cmpDistrictData.asOfDate}${cmpDistrictData.isFallback && cmpDistrictData.sourceMonth ? ` (${cmpDistrictData.sourceMonth})` : ''}</div>`
+            ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(15,23,42,0.08);font-size:11px;color:#64748b;">ข้อมูลสำรวจการเพาะปลูก ณ ${cmpDistrictData.asOfDate}</div>`
             : '';
           return `<div style="font-family:'Noto Sans Thai',sans-serif;min-width:235px;">
             <div style="color:#0f172a;font-weight:700;font-size:13px;margin-bottom:6px;border-bottom:1px solid rgba(15,23,42,0.08);padding-bottom:4px;display:flex;align-items:center;">${MAPPIN_SVG}<span>อำเภอ${item.name}</span></div>
@@ -1227,7 +1223,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
               <span className={darkMode ? 'text-slate-200' : 'text-slate-700'}>เกษตรกร (ครัวเรือน)</span>
             </div>
           </div>
-          <EChartBox option={overviewBarOption} height="295px" isReady={isReady} onClick={params => { if (params?.data?.cropName) onSelectCrop(params.data.cropName); }} />
+          <EChartBox option={overviewBarOption} height="295px" isReady={isReady} />
         </div>
         <div className={`lg:col-span-4 rounded-3xl p-6 flex flex-col ${cardCls}`}>
           <div className="flex items-center justify-between mb-1">
@@ -1371,52 +1367,103 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
                   เปรียบเทียบข้อมูลสำรวจการขึ้นทะเบียนเกษตร และข้อมูลสำรวจการเพาะปลูก
                 </h2>
                 <p className="text-xs opacity-60">
-                  {cmpView === 'overview'
-                    ? `ภาพรวมทุกพืชที่มีข้อมูลสำรวจการเพาะปลูก (${isAll ? 'ทั้งจังหวัด 22 อำเภอ' : 'อำเภอ' + selectedDistrict}) · คลิกที่แท่งพืชเพื่อเจาะลึกรายอำเภอ`
-                    : 'เจาะลึกเปรียบเทียบรายอำเภอทั้ง 22 อำเภอ (อิสระจากตัวกรองอำเภอด้านบน)'}
+                  {activeCmpScope === 'ALL'
+                    ? `ภาพรวมทุกพืชที่มีข้อมูลสำรวจการเพาะปลูก (${isAll ? 'ทั้งจังหวัด 22 อำเภอ' : 'อำเภอ' + selectedDistrict})`
+                    : 'เปรียบเทียบรายอำเภอทั้ง 22 อำเภอ (อิสระจากตัวกรองอำเภอด้านบน)'}
                 </p>
               </div>
             </div>
 
-            <div className="no-print flex flex-wrap items-center gap-2">
-              <div
-                className={`inline-flex items-center p-1 rounded-full border text-xs font-bold ${
-                  darkMode ? 'bg-slate-800 border-slate-700' : 'bg-slate-100/90 border-slate-200/80'
-                }`}
-              >
+            <div className="no-print flex flex-wrap items-center gap-2.5">
+              <div className="relative" ref={cmpCropDropdownRef}>
                 <button
                   type="button"
-                  onClick={() => setCmpView('overview')}
-                  className={`px-3 py-1.5 rounded-full transition cursor-pointer ${
-                    cmpView === 'overview'
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : darkMode ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+                  onClick={() => setCmpCropDropdownOpen(!cmpCropDropdownOpen)}
+                  className={`w-48 flex items-center justify-between gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border outline-none focus:outline-none transition cursor-pointer bg-white shadow-[0_8px_25px_-6px_rgba(15,23,42,0.06)] ${
+                    darkMode
+                      ? cmpCropDropdownOpen
+                        ? 'border-blue-500/40 text-blue-400 bg-slate-800'
+                        : 'border-slate-700 text-slate-200 bg-slate-800'
+                      : cmpCropDropdownOpen
+                      ? 'border-blue-500/40 text-blue-600'
+                      : 'border-slate-200/80 text-slate-700 hover:bg-blue-50/60 hover:text-blue-600 hover:border-blue-500/30'
                   }`}
                 >
-                  ภาพรวมรายพืช
+                  <span className="flex items-center gap-2 min-w-0">
+                    {activeCmpScope === 'ALL' ? (
+                      <Layers className="w-4 h-4 text-blue-600 shrink-0" />
+                    ) : (
+                      <img src={activeCmpCropMeta.icon} alt="" className="w-4.5 h-4.5 object-contain shrink-0" />
+                    )}
+                    <span className="truncate">
+                      {activeCmpScope === 'ALL' ? 'ภาพรวมทุกพืช' : activeCmpCropMeta.name}
+                    </span>
+                  </span>
+                  <ChevronDown className={`w-4 h-4 shrink-0 transition-transform duration-200 ${cmpCropDropdownOpen ? 'rotate-180 text-blue-500' : 'text-slate-400'}`} />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setCmpView('district')}
-                  className={`px-3 py-1.5 rounded-full transition cursor-pointer ${
-                    cmpView === 'district'
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : darkMode ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  รายอำเภอ (22 อำเภอ)
-                </button>
+
+                {cmpCropDropdownOpen && (
+                  <div
+                    className={`absolute right-0 mt-2 w-60 rounded-2xl overflow-hidden shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border p-1.5 z-50 ${
+                      darkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-100'
+                    }`}
+                  >
+                    <div className="max-h-72 overflow-y-auto custom-scrollbar p-0.5 space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCmpScope('ALL');
+                          setCmpCropDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm outline-none focus:outline-none transition cursor-pointer flex items-center gap-2.5 ${
+                          activeCmpScope === 'ALL'
+                            ? 'bg-blue-600 text-white font-bold shadow-xs'
+                            : darkMode
+                            ? 'text-slate-200 font-semibold hover:bg-slate-800 hover:text-blue-400'
+                            : 'text-slate-700 font-semibold hover:bg-blue-50 hover:text-blue-600'
+                        }`}
+                      >
+                        <Layers className={`w-4.5 h-4.5 shrink-0 ${activeCmpScope === 'ALL' ? 'text-white' : 'text-blue-600'}`} />
+                        <span className="truncate">ภาพรวมทุกพืช</span>
+                      </button>
+                      <div className={`my-1 border-t ${darkMode ? 'border-slate-800' : 'border-slate-100'}`} />
+                      {importedCrops.map(c => {
+                        const isSel = c.name === activeCmpScope;
+                        return (
+                          <button
+                            key={c.name}
+                            type="button"
+                            onClick={() => {
+                              setCmpScope(c.name);
+                              setCmpCropDropdownOpen(false);
+                            }}
+                            className={`w-full text-left px-3.5 py-2 rounded-xl text-sm outline-none focus:outline-none transition cursor-pointer flex items-center gap-2.5 ${
+                              isSel
+                                ? 'bg-blue-600 text-white font-bold shadow-xs'
+                                : darkMode
+                                ? 'text-slate-200 font-semibold hover:bg-slate-800 hover:text-blue-400'
+                                : 'text-slate-700 font-semibold hover:bg-blue-50 hover:text-blue-600'
+                            }`}
+                          >
+                            <img src={c.icon} alt="" className="w-5 h-5 object-contain shrink-0" />
+                            <span className="truncate">{c.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div
-                className={`inline-flex items-center p-1 rounded-full border text-xs font-bold ${
+                className={`inline-flex items-center p-1 rounded-full border text-xs font-bold shrink-0 ${
                   darkMode ? 'bg-slate-800 border-slate-700' : 'bg-slate-100/90 border-slate-200/80'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => setCmpMetric('area')}
-                  className={`px-3 py-1.5 rounded-full transition cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full transition cursor-pointer ${
                     cmpMetric === 'area'
                       ? 'bg-emerald-500 text-white shadow-xs'
                       : darkMode ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'
@@ -1427,7 +1474,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
                 <button
                   type="button"
                   onClick={() => setCmpMetric('farmers')}
-                  className={`px-3 py-1.5 rounded-full transition cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full transition cursor-pointer ${
                     cmpMetric === 'farmers'
                       ? 'bg-amber-500 text-white shadow-xs'
                       : darkMode ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'
@@ -1436,67 +1483,11 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
                   เกษตรกร (ราย)
                 </button>
               </div>
-
-              {cmpView === 'district' && (
-                <div className="relative" ref={cmpCropDropdownRef}>
-                  <button
-                    type="button"
-                    onClick={() => setCmpCropDropdownOpen(!cmpCropDropdownOpen)}
-                    className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold border outline-none focus:outline-none transition cursor-pointer bg-white shadow-[0_8px_25px_-6px_rgba(15,23,42,0.06)] ${
-                      darkMode
-                        ? cmpCropDropdownOpen
-                          ? 'border-blue-500/40 text-blue-400 bg-slate-800'
-                          : 'border-slate-700 text-slate-200 bg-slate-800'
-                        : cmpCropDropdownOpen
-                        ? 'border-blue-500/40 text-blue-600'
-                        : 'border-slate-200/80 text-slate-700 hover:bg-blue-50/60 hover:text-blue-600 hover:border-blue-500/30'
-                    }`}
-                  >
-                    <img src={activeCmpCropMeta.icon} alt="" className="w-4.5 h-4.5 object-contain shrink-0" />
-                    <span>{activeCmpCropMeta.name}</span>
-                    <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${cmpCropDropdownOpen ? 'rotate-180 text-blue-500' : 'text-slate-400'}`} />
-                  </button>
-
-                  {cmpCropDropdownOpen && (
-                    <div
-                      className={`absolute right-0 mt-2 w-60 rounded-2xl overflow-hidden shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border p-1.5 z-50 ${
-                        darkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-100'
-                      }`}
-                    >
-                      <div className="max-h-72 overflow-y-auto custom-scrollbar p-0.5 space-y-1">
-                        {importedCrops.map(c => {
-                          const isSel = c.name === activeCmpCrop;
-                          return (
-                            <button
-                              key={c.name}
-                              type="button"
-                              onClick={() => {
-                                setCmpCrop(c.name);
-                                setCmpCropDropdownOpen(false);
-                              }}
-                              className={`w-full text-left px-3.5 py-2 rounded-xl text-sm outline-none focus:outline-none transition cursor-pointer flex items-center gap-2.5 ${
-                                isSel
-                                  ? 'bg-blue-600 text-white font-bold shadow-xs'
-                                  : darkMode
-                                  ? 'text-slate-200 font-semibold hover:bg-slate-800 hover:text-blue-400'
-                                  : 'text-slate-700 font-semibold hover:bg-blue-50 hover:text-blue-600'
-                              }`}
-                            >
-                              <img src={c.icon} alt="" className="w-5 h-5 object-contain shrink-0" />
-                              <span className="truncate">{c.name}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
           </div>
 
           <div className="flex items-center justify-center my-4">
-            {cmpView === 'overview' && cmpOverviewData ? (
+            {activeCmpScope === 'ALL' && cmpOverviewData ? (
               <div
                 className={`inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full border text-xs shadow-xs transition-colors ${
                   darkMode
@@ -1580,7 +1571,6 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
                 {cmpDistrictData.asOfDate && (
                   <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                     · ข้อมูล ณ {cmpDistrictData.asOfDate}
-                    {cmpDistrictData.isFallback && cmpDistrictData.sourceMonth ? ` (${cmpDistrictData.sourceMonth})` : ''}
                   </span>
                 )}
               </div>
@@ -1602,18 +1592,11 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
             </div>
           </div>
 
-          {cmpView === 'overview' && cmpOverviewOption ? (
+          {activeCmpScope === 'ALL' && cmpOverviewOption ? (
             <EChartBox
               option={cmpOverviewOption}
               height={`${Math.max(210, Math.min(540, (cmpOverviewData?.items?.length || 1) * 76 + 90))}px`}
               isReady={isReady}
-              onClick={params => {
-                const clickedCrop = params?.data?.cropName || params?.name;
-                if (clickedCrop && importedCrops.some(c => c.name === clickedCrop)) {
-                  setCmpCrop(clickedCrop);
-                  setCmpView('district');
-                }
-              }}
             />
           ) : cmpDistrictOption ? (
             <EChartBox option={cmpDistrictOption} height="305px" isReady={isReady} />
