@@ -277,14 +277,40 @@ gasCtx.savePlantingSurveyImport([
 
 const novRes = gasCtx.getPlantingSurveyForMonth_(mockSS, 'พฤศจิกายน 2569');
 assert(novRes['หอมแดง'], 'Must return พฤศจิกายน 2569 data');
+assert.strictEqual(novRes['หอมแดง'].isFallback, false);
 assert.strictEqual(novRes['หอมแดง'].asOfDate, '2 ธ.ค. 2569 เวลา 15:15 น.', 'Code.gs must store and return Thai standard date-time format');
 assert.strictEqual(novRes['หอมแดง'].totalArea, 3121, 'Must sum monthly area');
 assert.strictEqual(novRes['หอมแดง'].totalCumulativeArea, 23742, 'Must sum cumulative area');
 assert.strictEqual(novRes['หอมแดง'].districts['ราษีไศล'].area, 2000);
 assert.strictEqual(novRes['หอมแดง'].districts['ราษีไศล'].cumulativeArea, 3785);
-const decEmpty = gasCtx.getPlantingSurveyForMonth_(mockSS, 'ธันวาคม 2569');
-assert.strictEqual(Object.keys(decEmpty).length, 0, 'Strict Month Match must not return Nov data for Dec');
-console.log('✓ Code.gs 9-column storage, formatThaiAsOfDate_, and Strict Month Match verified');
+
+const decCarry = gasCtx.getPlantingSurveyForMonth_(mockSS, 'ธันวาคม 2569');
+assert(decCarry['หอมแดง'], 'Dec without its own import must carry forward latest prior month (Nov)');
+assert.strictEqual(decCarry['หอมแดง'].isFallback, true);
+assert.strictEqual(decCarry['หอมแดง'].month, 'พฤศจิกายน 2569');
+assert.strictEqual(decCarry['หอมแดง'].districts['ราษีไศล'].area, 2000);
+
+const octEmpty = gasCtx.getPlantingSurveyForMonth_(mockSS, 'ตุลาคม 2569');
+assert.strictEqual(Object.keys(octEmpty).length, 0, 'Must NEVER pull future Nov data backward into Oct');
+
+gasCtx.savePlantingSurveyImport([
+  {
+    month: 'ธันวาคม 2569',
+    crop: 'หอมแดง',
+    cropYear: '2569',
+    asOfDate: '10/12/2569 11:00 น.',
+    districts: [
+      { name: 'ราษีไศล', area: 450, cumulativeArea: 4235, farmers: 850 }
+    ]
+  }
+]);
+const decExact = gasCtx.getPlantingSurveyForMonth_(mockSS, 'ธันวาคม 2569');
+assert.strictEqual(decExact['หอมแดง'].isFallback, false, 'Once Dec is imported, must switch to Dec exact data');
+assert.strictEqual(decExact['หอมแดง'].districts['ราษีไศล'].area, 450, 'Must show Dec monthly area ONLY (never stack Nov + Dec)');
+assert.strictEqual(decExact['หอมแดง'].asOfDate, '10 ธ.ค. 2569 เวลา 11:00 น.');
+const novStill = gasCtx.getPlantingSurveyForMonth_(mockSS, 'พฤศจิกายน 2569');
+assert.strictEqual(novStill['หอมแดง'].districts['ราษีไศล'].area, 2000, 'Nov data must remain untouched');
+console.log('✓ Code.gs 9-column storage, formatThaiAsOfDate_, and Backward-Only Carry-Forward Fallback verified');
 
 const chartsSrc = fs.readFileSync(path.join(ROOT, 'src', 'ChartsSection.jsx'), 'utf-8');
 assert(chartsSrc.includes('id="sec-comparison"'));

@@ -13,7 +13,7 @@ const CONFIG = {
   get DEFAULT_FORM_URL() { return getScriptProp_('DEFAULT_FORM_URL', ''); },
   get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', 'https://doae-sisaket-crops.vercel.app/'); },
   TOTAL_DISTRICTS: 22,
-  SCRIPT_VERSION: 'v2.21.0',
+  SCRIPT_VERSION: 'v2.21.1',
   PLANTING_SURVEY_SHEET: 'ข้อมูลสำรวจการเพาะปลูก',
   get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', 'นายอนุชิต แสงดี'); },
   get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', '[REDACTED_PHONE]'); },
@@ -233,7 +233,7 @@ function buildPlantingSurveyImportHtml_(existingKeys) {
     '<p class="sub">รองรับไฟล์ .xlsx จากกลุ่มส่งเสริมและพัฒนาการผลิต (อ่านข้อมูลจากแท็บ <strong>"ทุกอำเภอ"</strong>) เลือกได้หลายไฟล์พร้อมกัน</p>',
     '<div id="drop" class="drop"><div class="drop-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>',
     '<strong>คลิกเพื่อเลือกไฟล์ Excel หรือลากไฟล์มาวางที่นี่</strong>',
-    '<span>ระบบจะล็อกชนิดพืชตามไฟล์, รวมยอดปลูกสะสมถึงรอบเดือนที่เลือก และเขียนทับข้อมูลเดิมอัตโนมัติเมื่อตรงพืชและเดือนเดียวกัน</span>',
+    '<span>ระบบจะล็อกชนิดพืชตามไฟล์, แยกยอดปลูกรายเดือน (เฉพาะเดือนที่เลือก) และยอดรวมทั้งปีอัตโนมัติ พร้อมเขียนทับข้อมูลเดิมเมื่อตรงพืชและเดือนเดียวกัน</span>',
     '<input id="fileInput" type="file" accept=".xlsx,.xls" multiple style="display:none"></div>',
     '<div id="err" class="err"></div><div id="ok" class="ok"></div>',
     '<div id="list" class="list"></div><div id="ddPortal" class="dd-menu"></div>',
@@ -604,6 +604,13 @@ function getPlantingSurveyForMonth_(ss, selectedMonth) {
     const monthMap = byCrop[crop];
     if (selectedMonth && monthMap[selectedMonth]) {
       output[crop] = Object.assign({}, monthMap[selectedMonth], { isFallback: false });
+      return;
+    }
+    const priorMonths = Object.keys(monthMap)
+      .filter(m => !selectedMonth || compareThaiMonthDesc_(m, selectedMonth) >= 0)
+      .sort(compareThaiMonthDesc_);
+    if (priorMonths.length > 0) {
+      output[crop] = Object.assign({}, monthMap[priorMonths[0]], { isFallback: true });
     }
   });
   return output;
