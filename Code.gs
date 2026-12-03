@@ -13,7 +13,7 @@ const CONFIG = {
   get DEFAULT_FORM_URL() { return getScriptProp_('DEFAULT_FORM_URL', ''); },
   get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', 'https://doae-sisaket-crops.vercel.app/'); },
   TOTAL_DISTRICTS: 22,
-  SCRIPT_VERSION: 'v2.19.1',
+  SCRIPT_VERSION: 'v2.20.0',
   PLANTING_SURVEY_SHEET: 'ข้อมูลสำรวจการเพาะปลูก',
   get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', 'นายอนุชิต แสงดี'); },
   get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', '[REDACTED_PHONE]'); },
@@ -570,11 +570,6 @@ function getPlantingSurveyForMonth_(ss, selectedMonth) {
     const monthMap = byCrop[crop];
     if (selectedMonth && monthMap[selectedMonth]) {
       output[crop] = Object.assign({}, monthMap[selectedMonth], { isFallback: false });
-      return;
-    }
-    const sortedMonths = Object.keys(monthMap).sort(compareThaiMonthDesc_);
-    if (sortedMonths.length > 0) {
-      output[crop] = Object.assign({}, monthMap[sortedMonths[0]], { isFallback: true });
     }
   });
   return output;
