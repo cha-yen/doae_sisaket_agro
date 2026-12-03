@@ -37,13 +37,13 @@ export default function ScreenLoaderOverlay({
   }, [mounted]);
 
   useEffect(() => {
-    if (!mounted) return;
+    if (!show) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prevOverflow;
     };
-  }, [mounted]);
+  }, [show]);
 
   if (!mounted) return null;
 
