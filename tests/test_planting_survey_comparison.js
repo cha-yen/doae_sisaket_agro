@@ -284,16 +284,23 @@ assert.strictEqual(overwriteRes.overwrittenCount, 1, 'Re-importing same (month, 
 assert.strictEqual(overwriteRes.insertedCount, 0);
 const surveySheet = mockSS.getSheetByName('ข้อมูลสำรวจการเพาะปลูก');
 assert.strictEqual(surveySheet.getLastRow(), 3, 'Must overwrite in-place with zero duplicate rows (1 header + 2 district rows)');
-console.log('✓ Code.gs savePlantingSurveyImport overwrites cleanly with zero duplicates and accurate counts');
+
+assert.strictEqual(gasCtx.normalizeThaiMonthCell_(new Date(2569, 10, 1, 7, 0, 0)), 'พฤศจิกายน 2569', 'Must normalize BE Date object from Google Sheets back to พฤศจิกายน 2569');
+assert.strictEqual(gasCtx.normalizeThaiMonthCell_(new Date(2026, 10, 1, 7, 0, 0)), 'พฤศจิกายน 2569', 'Must normalize CE Date object back to พฤศจิกายน 2569');
+assert.strictEqual(gasCtx.normalizeThaiMonthCell_('ธันวาคม 2569'), 'ธันวาคม 2569', 'Must preserve plain Thai month string');
+console.log('✓ Code.gs savePlantingSurveyImport overwrites cleanly and normalizeThaiMonthCell_ fixes Google Sheets Date coercion');
 
 const chartsSrc = fs.readFileSync(path.join(ROOT, 'src', 'ChartsSection.jsx'), 'utf-8');
 assert(chartsSrc.includes('id="sec-comparison"'), 'ChartsSection must render dedicated #sec-comparison card');
-assert(chartsSrc.includes('ภาพรวมรายพืช') && chartsSrc.includes('รายอำเภอ (22 อำเภอ)'), '#sec-comparison must support both ภาพรวมรายพืช and รายอำเภอ (22 อำเภอ) views');
+assert(chartsSrc.includes('ภาพรวมทุกพืช'), '#sec-comparison must use unified ภาพรวมทุกพืช scope dropdown');
 assert(chartsSrc.includes('พื้นที่ (ไร่)') && chartsSrc.includes('เกษตรกร (ราย)'), '#sec-comparison must support area and farmer unit switches');
 assert(chartsSrc.includes('ข้อมูลสำรวจการขึ้นทะเบียนเกษตร') && chartsSrc.includes('ข้อมูลสำรวจการเพาะปลูก'), '#sec-comparison must use official terminology');
+assert(!chartsSrc.includes('คลิกที่แท่งพืชเพื่อเจาะลึกรายอำเภอ'), 'Must remove strikethrough subtitle click hint');
+assert(!chartsSrc.includes('คลิกที่แท่งเพื่อดูรายละเอียดรายอำเภอ'), 'Must remove strikethrough tooltip click hint');
+assert(!/<EChartBox[^>]*onClick=/.test(chartsSrc), 'All EChartBox charts must have onClick removed so navigation is strictly dropdown-driven');
 const deepDiveJsxMatch = chartsSrc.match(/id="sec-deepdive"[\s\S]*?(?:id="sec-comparison"|<\/div>\s*\);\s*}\);)/);
 assert(deepDiveJsxMatch && !deepDiveJsxMatch[0].includes('เทียบพื้นที่ (ไร่)'), '#sec-deepdive must stay clean registration-only without crammed comparison toggle');
-console.log('✓ ChartsSection separates #sec-comparison cleanly and restores #sec-deepdive to pure registration view');
+console.log('✓ ChartsSection has Zero-Layout-Shift unified dropdown, zero chart click handlers, and all strikethrough hints removed');
 
 const filesToCheckZeroComments = [
   path.join(ROOT, 'Code.gs'),
