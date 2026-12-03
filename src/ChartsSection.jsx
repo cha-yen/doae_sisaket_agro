@@ -637,7 +637,6 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           const iconImg = cMeta?.icon ? `<img src="${cMeta.icon}" alt="" style="width:16px;height:16px;object-fit:contain;vertical-align:-2px;margin-right:6px;display:inline-block;" />` : '';
           const diffSign = item.diff > 0 ? '+' : '';
           const diffColor = item.diff >= 0 ? '#059669' : '#e11d48';
-          const covText = item.coveragePct !== null ? `${item.coveragePct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%` : 'ไม่มีฐานสำรวจ';
           const dateNote = item.asOfDate
             ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(15,23,42,0.08);font-size:11px;color:#64748b;">ข้อมูลสำรวจการเพาะปลูก ณ ${item.asOfDate}</div>`
             : '';
@@ -652,15 +651,15 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
               <span>${fmtVal(item.surveyVal)} ${surveyUnit}</span>
             </div>
             <div style="background:#f8fafc;border-radius:10px;padding:6px 9px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <span style="color:#475569;font-weight:600;">ส่วนต่าง: <strong style="color:${diffColor};">${diffSign}${fmtVal(item.diff)} ${surveyUnit}</strong></span>
-              <span style="color:#1d4ed8;font-weight:700;">สัดส่วน ${covText}</span>
+              <span style="color:#475569;font-weight:600;">ส่วนต่าง</span>
+              <strong style="color:${diffColor};">${diffSign}${fmtVal(item.diff)} ${surveyUnit}</strong>
             </div>
             ${dateNote}
           </div>`;
         }
       },
       legend: { show: false },
-      grid: { left: 16, right: 98, top: 14, bottom: 14, containLabel: true },
+      grid: { left: 16, right: 76, top: 14, bottom: 14, containLabel: true },
       xAxis: {
         type: 'value',
         splitNumber: 4,
@@ -694,9 +693,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
             color: regColorHex,
             formatter: p => {
               const item = cmpOverviewData.items[p.dataIndex];
-              if (!item) return '';
-              const pctStr = item.coveragePct !== null ? ` (${item.coveragePct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%)` : '';
-              return `${fmtVal(item.regVal)}${pctStr}`;
+              return item ? fmtVal(item.regVal) : '';
             }
           },
           data: cmpOverviewData.items.map(i => ({
@@ -769,10 +766,8 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
           const regVal = isArea ? item.regArea : item.regHH;
           const surVal = isArea ? item.surveyArea : item.surveyFarmers;
           const diffVal = isArea ? item.diffArea : item.diffFarmers;
-          const covPct = isArea ? item.coverageAreaPct : item.coverageFarmersPct;
           const diffSign = diffVal > 0 ? '+' : '';
           const diffColor = diffVal >= 0 ? '#059669' : '#e11d48';
-          const covText = covPct !== null ? `${covPct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%` : 'ไม่มีฐานสำรวจ';
           const dateNote = cmpDistrictData.asOfDate
             ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(15,23,42,0.08);font-size:11px;color:#64748b;">ข้อมูลสำรวจการเพาะปลูก ณ ${cmpDistrictData.asOfDate}</div>`
             : '';
@@ -787,8 +782,8 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
               <span>${fmtVal(surVal)} ${surveyUnit}</span>
             </div>
             <div style="background:#f8fafc;border-radius:10px;padding:6px 9px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <span style="color:#475569;font-weight:600;">ส่วนต่าง: <strong style="color:${diffColor};">${diffSign}${fmtVal(diffVal)} ${surveyUnit}</strong></span>
-              <span style="color:#1d4ed8;font-weight:700;">สัดส่วน ${covText}</span>
+              <span style="color:#475569;font-weight:600;">ส่วนต่าง</span>
+              <strong style="color:${diffColor};">${diffSign}${fmtVal(diffVal)} ${surveyUnit}</strong>
             </div>
             ${dateNote}
           </div>`;
@@ -1513,11 +1508,6 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
                 <span className="font-semibold text-blue-700 dark:text-blue-300">
                   {cmpMetric === 'area' ? 'ไร่' : 'ครัวเรือน'}
                 </span>
-                {cmpOverviewData.overallPct !== null && (
-                  <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">
-                    {cmpOverviewData.overallPct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%
-                  </span>
-                )}
                 {cmpOverviewData.items[0]?.asOfDate && (
                   <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                     · ข้อมูล ณ {cmpOverviewData.items[0].asOfDate}
@@ -1547,11 +1537,6 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
                       {cmpDistrictData.totalSurveyArea.toLocaleString('th-TH', { maximumFractionDigits: 2 })}
                     </span>
                     <span className="font-semibold text-blue-700 dark:text-blue-300">ไร่</span>
-                    {cmpDistrictData.overallAreaPct !== null && (
-                      <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">
-                        {cmpDistrictData.overallAreaPct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%
-                      </span>
-                    )}
                   </>
                 ) : (
                   <>
@@ -1566,11 +1551,6 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, onSe
                       {cmpDistrictData.totalSurveyFarmers.toLocaleString('th-TH')}
                     </span>
                     <span className="font-semibold text-blue-700 dark:text-blue-300">ครัวเรือน</span>
-                    {cmpDistrictData.overallFarmersPct !== null && (
-                      <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">
-                        {cmpDistrictData.overallFarmersPct.toLocaleString('th-TH', { maximumFractionDigits: 2 })}%
-                      </span>
-                    )}
                   </>
                 )}
                 {cmpDistrictData.asOfDate && (
