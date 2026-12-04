@@ -10,7 +10,7 @@ import {
   parseAllDistrictsCumulativeRows,
   buildDistrictComparison,
   buildCropOverviewComparison
-} from '../src/utils/plantingSurvey.js';
+} from '../src/modules/crops/utils/plantingSurvey.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -314,7 +314,7 @@ assert.strictEqual(novStill['หอมแดง'].districts['ราษีไศ�
 console.log('✓ Code.gs 9-column storage, formatThaiAsOfDate_, and Backward-Only Carry-Forward Fallback verified');
 
 const chartsSrc = readChartsBundle();
-const cmpCardSrc = fs.readFileSync(path.join(ROOT, 'src', 'components', 'charts', 'ComparisonChartCard.jsx'), 'utf-8');
+const cmpCardSrc = fs.readFileSync(path.join(ROOT, 'src', 'modules', 'crops', 'components', 'ComparisonChartCard.jsx'), 'utf-8');
 assert(chartsSrc.includes('id="sec-comparison"'));
 assert(chartsSrc.includes('ภาพรวมทุกพืช'));
 assert(chartsSrc.includes('ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ครัวเรือน)') && chartsSrc.includes('ข้อมูลสำรวจการเพาะปลูก (ครัวเรือน)'));
@@ -332,8 +332,9 @@ assert(!cmpSectionBlock.includes('overallPct') && !cmpSectionBlock.includes('ove
 console.log('✓ ChartsSection removes all percentages from #sec-comparison (pill, bar labels, tooltips) while preserving ส่วนต่าง and ข้อมูล ณ');
 
 const filesToCheckZeroComments = [
-  path.join(ROOT, 'src', 'utils', 'plantingSurvey.js'),
-  path.join(ROOT, 'src', 'components', 'charts', 'ComparisonChartCard.jsx'),
+  path.join(ROOT, 'src', 'modules', 'crops', 'utils', 'plantingSurvey.js'),
+  path.join(ROOT, 'src', 'modules', 'crops', 'components', 'ComparisonChartCard.jsx'),
+  path.join(ROOT, 'src', 'modules', 'crops', 'CropsModule.jsx'),
   path.join(ROOT, 'src', 'App.jsx')
 ];
 for (const fp of filesToCheckZeroComments) {

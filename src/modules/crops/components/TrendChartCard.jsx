@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import * as echarts from 'echarts/core';
 import { TrendingUp } from 'lucide-react';
-import EChartBox from './EChartBox';
+import EChartBox from '../../../shared/components/EChartBox';
 import {
   TREND_UP_SVG_WHITE,
   TREND_DOWN_SVG_WHITE,
@@ -9,7 +9,7 @@ import {
   SPROUT_SVG,
   USERS_SVG,
   WHITE_TOOLTIP_BASE
-} from '../../constants/crops';
+} from '../../../shared/constants/crops';
 
 export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls, subTextColor, gridLineColor, isReady }) {
   const [trendMetric, setTrendMetric] = useState('all');

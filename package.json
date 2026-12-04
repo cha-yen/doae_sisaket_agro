@@ -1,8 +1,8 @@
 {
-  "name": "doae_sisaket_crops",
+  "name": "doae_sisaket_agro",
   "private": true,
-  "version": "2.0.0",
-  "description": "ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด สำนักงานเกษตรจังหวัดศรีสะเกษ (Executive BI Command Center)",
+  "version": "2.24.0",
+  "description": "ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ สำนักงานเกษตรจังหวัดศรีสะเกษ (DOAE Sisaket Agro Data Center)",
   "type": "module",
   "scripts": {
     "dev": "vite",

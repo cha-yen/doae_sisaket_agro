@@ -1,16 +1,11 @@
-import { CROP_META } from '../constants/crops';
+import { CROP_META } from '../../../shared/constants/crops';
+import { DISTRICT_NAMES } from '../../../shared/constants/districts22';
 import { formatThaiAsOfDate } from './plantingSurvey';
-import { getCurrentThaiMonthString } from '../components/modals/DistrictUpdateModal.jsx';
+import { getCurrentThaiMonthString } from '../components/DistrictUpdateModal.jsx';
+
+export { DISTRICT_NAMES };
 
 export const DEFAULT_FORM_URL = (typeof import.meta !== 'undefined' && (import.meta.env?.VITE_DEFAULT_FORM_URL || import.meta.env?.DEFAULT_FORM_URL)) || '';
-
-export const DISTRICT_NAMES = [
-  'กันทรลักษ์', 'กันทรารมย์', 'ขุขันธ์', 'ขุนหาญ', 'น้ำเกลี้ยง',
-  'โนนคูณ', 'บึงบูรพ์', 'เบญจลักษ์', 'ปรางค์กู่', 'พยุห์',
-  'โพธิ์ศรีสุวรรณ', 'ไพรบึง', 'ภูสิงห์', 'เมืองจันทร์', 'เมืองศรีสะเกษ',
-  'ยางชุมน้อย', 'ราษีไศล', 'วังหิน', 'ศรีรัตนะ', 'ศิลาลาด',
-  'ห้วยทับทัน', 'อุทุมพรพิสัย'
-];
 
 export function buildInitialCleanData(requestedMonth = '') {
   const currentMonthName = requestedMonth || getCurrentThaiMonthString();

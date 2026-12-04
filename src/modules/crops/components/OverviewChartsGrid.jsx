@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import * as echarts from 'echarts/core';
 import { BarChart3, PieChart as PieIcon } from 'lucide-react';
-import EChartBox from './EChartBox';
+import EChartBox from '../../../shared/components/EChartBox';
 import {
   CROP_META,
   GROUP_COLORS,
@@ -10,7 +10,7 @@ import {
   USERS_SVG,
   WHITE_TOOLTIP_BASE,
   formatPct
-} from '../../constants/crops';
+} from '../../../shared/constants/crops';
 
 export default function OverviewChartsGrid({ displayedCrops, currentScopeTotals, groupTotals, darkMode, cardCls, textColor, subTextColor, gridLineColor, isReady }) {
   const [donutMetric, setDonutMetric] = useState('area');

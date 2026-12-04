@@ -1,5 +1,5 @@
 // test_custom_plant_icons.js
-// TDD Unit Test for Custom Plant and Group PNG Icons in doae_sisaket_crops
+// TDD Unit Test for Custom Plant and Group PNG Icons in doae_sisaket_agro
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';

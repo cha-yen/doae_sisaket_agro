@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts/core';
 import { ChevronDown, Layers } from 'lucide-react';
-import EChartBox from './EChartBox';
+import EChartBox from '../../../shared/components/EChartBox';
 import {
   CROP_META,
   MAPPIN_SVG,
@@ -9,7 +9,7 @@ import {
   USERS_SVG,
   WHITE_TOOLTIP_BASE,
   formatPct
-} from '../../constants/crops';
+} from '../../../shared/constants/crops';
 
 export default function DeepDiveChartCard({ data, selectedCrop, onSelectCrop, darkMode, cardCls, textColor, subTextColor, gridLineColor, isReady }) {
   const [cropDropdownOpen, setCropDropdownOpen] = useState(false);

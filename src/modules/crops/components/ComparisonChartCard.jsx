@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts/core';
 import { ChevronDown, Layers, Scale } from 'lucide-react';
-import EChartBox from './EChartBox';
-import { buildDistrictComparison, buildCropOverviewComparison } from '../../utils/plantingSurvey';
+import EChartBox from '../../../shared/components/EChartBox';
+import { buildDistrictComparison, buildCropOverviewComparison } from '../utils/plantingSurvey';
 import {
   CROP_META,
   MAPPIN_SVG,
@@ -10,7 +10,7 @@ import {
   SURVEY_SVG,
   USERS_SVG,
   WHITE_TOOLTIP_BASE
-} from '../../constants/crops';
+} from '../../../shared/constants/crops';
 
 export default function ComparisonChartCard({ data, selectedDistrict, isAll, importedCrops, darkMode, cardCls, textColor, subTextColor, gridLineColor, isReady }) {
   const [cmpScope, setCmpScope] = useState('ALL');

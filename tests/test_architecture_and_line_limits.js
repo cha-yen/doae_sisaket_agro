@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.join(__dirname, '..');
 
-console.log('--- Testing Modular Architecture, <= 1,000 Line Hard Limit, Zero Comments & IP Guard (v2.23.0) ---');
+console.log('--- Testing Feature-Sliced Architecture, <= 1,000 Line Hard Limit, Zero Comments, Domain URLs & IP Guard (v2.24.0) ---');
 
 function walkFiles(dir, exts) {
   if (!fs.existsSync(dir)) return [];
@@ -51,12 +51,56 @@ for (const { dir, exts } of sourceDirs) {
         `Zero comments rule violated in ${rel}`
       );
     }
+
+    assert(
+      !content.includes('doae-sisaket-crops.vercel.app'),
+      `Legacy domain doae-sisaket-crops.vercel.app must NOT exist in ${rel}`
+    );
   }
 }
 
 assert(checkedFiles.length >= 20, `Expected modular codebase (>= 20 source files), found ${checkedFiles.length}`);
 const maxFile = checkedFiles.reduce((a, b) => (b.lineCount > a.lineCount ? b : a), checkedFiles[0]);
-console.log(`✓ Audited ${checkedFiles.length} source files (max: ${maxFile.rel} = ${maxFile.lineCount} lines <= ${hardCeiling}, 0 comments)`);
+console.log(`✓ Audited ${checkedFiles.length} source files (max: ${maxFile.rel} = ${maxFile.lineCount} lines <= ${hardCeiling}, 0 comments, 0 legacy domains)`);
+
+const requiredFeatureSlicedPaths = [
+  'src/App.jsx',
+  'src/shared/components/EChartBox.jsx',
+  'src/shared/components/Tooltip.jsx',
+  'src/shared/components/SpeederLoader.jsx',
+  'src/shared/components/ScreenLoaderOverlay.jsx',
+  'src/shared/components/SystemInfoModals.jsx',
+  'src/shared/constants/districts22.js',
+  'src/shared/constants/crops.js',
+  'src/shared/hooks/useAnimatedCounter.js',
+  'src/shared/styles/index.css',
+  'src/shared/styles/SpeederLoader.css',
+  'src/modules/crops/CropsModule.jsx',
+  'src/modules/crops/components/HeaderBar.jsx',
+  'src/modules/crops/components/KpiAndTimelineSection.jsx',
+  'src/modules/crops/components/ChartsSection.jsx',
+  'src/modules/crops/components/DataTableSection.jsx',
+  'src/modules/crops/components/DistrictUpdateModal.jsx',
+  'src/modules/crops/utils/dataset.js',
+  'src/modules/crops/utils/plantingSurvey.js',
+  'src/modules/crops/utils/exportExcel.js'
+];
+for (const relPath of requiredFeatureSlicedPaths) {
+  assert(fs.existsSync(path.join(ROOT, relPath)), `Feature-Sliced path missing: ${relPath}`);
+}
+const removedLegacyDirs = ['src/components', 'src/constants', 'src/hooks', 'src/styles', 'src/utils'];
+for (const legacyDir of removedLegacyDirs) {
+  assert(!fs.existsSync(path.join(ROOT, legacyDir)), `Legacy directory must be removed: ${legacyDir}`);
+}
+const appShellLines = fs.readFileSync(path.join(ROOT, 'src', 'App.jsx'), 'utf-8').trim().split(/\r?\n/).length;
+assert(appShellLines <= 25, `src/App.jsx must remain a Thin Root Shell (<= 25 lines, got ${appShellLines})`);
+const { SISAKET_DISTRICTS_22, DISTRICT_NAMES } = await import('../src/shared/constants/districts22.js');
+assert.strictEqual(SISAKET_DISTRICTS_22.length, 22, 'SISAKET_DISTRICTS_22 must contain exactly 22 districts');
+assert.strictEqual(DISTRICT_NAMES.length, 22, 'DISTRICT_NAMES must contain exactly 22 districts');
+SISAKET_DISTRICTS_22.forEach(d => {
+  assert(d.name && typeof d.lat === 'number' && typeof d.lon === 'number', `Invalid district GPS record: ${JSON.stringify(d)}`);
+});
+console.log('✓ Feature-Sliced architecture (src/shared + src/modules/crops), Thin App.jsx shell, and 22-district GPS constants verified');
 
 assert(!fs.existsSync(path.join(ROOT, 'Code.gs')), 'Legacy root monolithic Code.gs must be removed in favor of gas/*.gs');
 const gasFiles = fs.readdirSync(path.join(ROOT, 'gas')).filter(f => f.endsWith('.gs'));
@@ -66,8 +110,10 @@ execSync('node scripts/build-gas.mjs', { cwd: ROOT, stdio: 'pipe' });
 const builtGasPath = path.join(ROOT, 'dist-gas', 'Code.gs');
 assert(fs.existsSync(builtGasPath), 'build-gas.mjs must output dist-gas/Code.gs');
 const builtGas = fs.readFileSync(builtGasPath, 'utf-8');
-assert(builtGas.includes("SCRIPT_VERSION: 'v2.23.0'"), 'Built dist-gas/Code.gs must carry SCRIPT_VERSION v2.23.0');
-console.log(`✓ Modular gas/ (${gasFiles.length} files) compiles cleanly to dist-gas/Code.gs`);
+assert(builtGas.includes("SCRIPT_VERSION: 'v2.24.0'"), 'Built dist-gas/Code.gs must carry SCRIPT_VERSION v2.24.0');
+assert(builtGas.includes('https://doae-sisaket-agro.vercel.app/'), 'Built dist-gas/Code.gs must use new domain https://doae-sisaket-agro.vercel.app/');
+assert(!builtGas.includes('doae-sisaket-crops.vercel.app'), 'Built dist-gas/Code.gs must NOT contain legacy doae-sisaket-crops.vercel.app URL');
+console.log(`✓ Modular gas/ (${gasFiles.length} files) compiles cleanly to dist-gas/Code.gs (v2.24.0 + new domain)`);
 
 const gitignore = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf-8');
 assert(gitignore.includes('GEMINI.md'), '.gitignore must protect private GEMINI.md');
@@ -78,4 +124,4 @@ const trackedGemini = execSync('git ls-files GEMINI.md .GEMINI.md AGENTS.md dist
 assert.strictEqual(trackedGemini, '', `Private rulebook or dist-gas must NEVER be tracked by Git (found: ${trackedGemini})`);
 console.log('✓ IP Protection verified: GEMINI.md and dist-gas/ are gitignored and untracked');
 
-console.log('\n--- ALL v2.23.0 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');
+console.log('\n--- ALL v2.24.0 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');
