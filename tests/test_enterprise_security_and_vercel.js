@@ -36,7 +36,8 @@ assert(!envExample.includes('1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms'),
   '.env.example must not contain bulky fake examples');
 console.log('✓ .env.example is clean, minimal, and consolidated to 3 canonical variables');
 
-const codeGs = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf-8');
+const { readGasBundle } = await import('./_sourceLoader.js');
+const codeGs = readGasBundle();
 assert(!codeGs.includes('[REDACTED_FORM_ID]'), 'Code.gs must not contain hardcoded FORM_ID');
 assert(!codeGs.includes('[REDACTED_GAS_ID]'), 'Code.gs must not contain hardcoded deployment ID');
 assert(codeGs.includes('getScriptProp_'), 'Code.gs must use getScriptProp_ for dynamic configuration');
@@ -58,7 +59,18 @@ assert(!viteConfig.includes('[REDACTED_GAS_ID]'),
 assert(viteConfig.includes("'/api/dashboard'"), 'vite.config.js must define dev proxy for /api/dashboard');
 console.log('✓ vite.config.js uses dynamic loadEnv and configures dev proxy with zero hardcoding');
 
-const srcFiles = ['App.jsx', 'ChartsSection.jsx', 'DataTableSection.jsx', 'DistrictUpdateModal.jsx', 'SourceAttributionModal.jsx', 'Tooltip.jsx'];
+const srcFiles = [
+  'App.jsx',
+  'constants/crops.js',
+  'utils/dataset.js',
+  'components/charts/EChartBox.jsx',
+  'components/charts/ChartsSection.jsx',
+  'components/table/DataTableSection.jsx',
+  'components/modals/DistrictUpdateModal.jsx',
+  'components/modals/SourceAttributionModal.jsx',
+  'components/modals/SystemInfoModals.jsx',
+  'components/common/Tooltip.jsx'
+];
 srcFiles.forEach(f => {
   const content = fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf-8');
   assert(!content.includes('GAS_API_URL'), `${f} must not contain GAS_API_URL`);

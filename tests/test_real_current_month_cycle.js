@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 
 console.log('--- Testing Real Current Month Calculation & Zero Future Hardcoding ---');
 
-const modalContent = fs.readFileSync(path.join(__dirname, '..', 'src', 'DistrictUpdateModal.jsx'), 'utf-8');
+const modalContent = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'modals', 'DistrictUpdateModal.jsx'), 'utf-8');
 const appContent = fs.readFileSync(path.join(__dirname, '..', 'src', 'App.jsx'), 'utf-8');
 
 assert(modalContent.includes('function getCurrentThaiMonthString'), "DistrictUpdateModal.jsx must export getCurrentThaiMonthString");

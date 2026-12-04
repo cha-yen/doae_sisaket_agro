@@ -52,7 +52,8 @@ const cycleDec2 = getSubmissionCycleInfo(dec2);
 assert.strictEqual(cycleDec2.isOpen, true, 'Dec 2, 2026 must be open (isOpen: true)');
 console.log('✓ Dec 1 and Dec 2, 2026 cycle calculations correctly result in isOpen = true (days 1-25)');
 
-const appContent = fs.readFileSync(path.join(__dirname, '..', 'src', 'App.jsx'), 'utf-8');
+const { readAppBundle } = await import('./_sourceLoader.js');
+const appContent = readAppBundle();
 
 assert(
   appContent.includes('{isCurrentMonth && cycleInfo.isOpen && ('),

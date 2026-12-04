@@ -1,10 +1,5 @@
-/*
-From Uiverse.io by anand_4957 - https://uiverse.io/anand_4957/moody-ladybug-99
-MIT License, Copyright (c) anand_4957 (Anand Kotadiya)
-*/
-
 import React from 'react';
-import './SpeederLoader.css';
+import '../../styles/SpeederLoader.css';
 
 export default function SpeederLoader({ color = '#34d399', className = '' }) {
   return (

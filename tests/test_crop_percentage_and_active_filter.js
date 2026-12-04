@@ -65,11 +65,9 @@ assert(!filtered.some(c => c.name === 'กระเทียม'), 'กระเ
 assert(!filtered.some(c => c.name === 'พริก'), 'พริก must be excluded');
 console.log('✓ Active crop filtering logic verified (9 crops active, 3 zero crops excluded)');
 
-// 3. Static Code Verification in ChartsSection.jsx
-const chartsFilePath = path.join(__dirname, '..', 'src', 'ChartsSection.jsx');
-assert(fs.existsSync(chartsFilePath), `File not found: ${chartsFilePath}`);
-
-const content = fs.readFileSync(chartsFilePath, 'utf-8');
+// 3. Static Code Verification in modular charts
+const { readChartsBundle } = await import('./_sourceLoader.js');
+const content = readChartsBundle();
 
 assert(
   content.includes('currentScopeTotals'),

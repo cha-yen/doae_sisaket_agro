@@ -154,7 +154,8 @@ assert.strictEqual(rasiItem.surveyArea, 2000, 'รายพืช 22 อำเ�
 assert.strictEqual(cmpDistrict.items[0].name, 'ราษีไศล', 'Rasi Salai (2,000 rai) ranks #1 in Nov monthly view');
 console.log('✓ buildCropOverviewComparison uses crop-year total (26,707) while buildDistrictComparison uses monthly area (3,843 / 2,000)');
 
-const codeGs = fs.readFileSync(path.join(ROOT, 'Code.gs'), 'utf-8');
+const { readGasBundle, readChartsBundle } = await import('./_sourceLoader.js');
+const codeGs = readGasBundle();
 const urlDialogMatch = codeGs.match(/function openUrlDialog_\([\s\S]*?function doGet\(/);
 assert(urlDialogMatch && !urlDialogMatch[0].includes('window.open(') && !urlDialogMatch[0].includes(',800)'));
 
@@ -312,7 +313,8 @@ const novStill = gasCtx.getPlantingSurveyForMonth_(mockSS, 'พฤศจิก�
 assert.strictEqual(novStill['หอมแดง'].districts['ราษีไศล'].area, 2000, 'Nov data must remain untouched');
 console.log('✓ Code.gs 9-column storage, formatThaiAsOfDate_, and Backward-Only Carry-Forward Fallback verified');
 
-const chartsSrc = fs.readFileSync(path.join(ROOT, 'src', 'ChartsSection.jsx'), 'utf-8');
+const chartsSrc = readChartsBundle();
+const cmpCardSrc = fs.readFileSync(path.join(ROOT, 'src', 'components', 'charts', 'ComparisonChartCard.jsx'), 'utf-8');
 assert(chartsSrc.includes('id="sec-comparison"'));
 assert(chartsSrc.includes('ภาพรวมทุกพืช'));
 assert(chartsSrc.includes('ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ครัวเรือน)') && chartsSrc.includes('ข้อมูลสำรวจการเพาะปลูก (ครัวเรือน)'));
@@ -322,18 +324,16 @@ assert(!chartsSrc.includes('ประจำเดือน ${activeMonthLabel}')
 assert(!chartsSrc.includes('· ประจำเดือน ${data.currentMonth}'), 'Must remove strikethrough ประจำเดือน prefix from summary pill');
 assert(chartsSrc.includes('ข้อมูล ณ '), 'Must keep ข้อมูล ณ verification date-time');
 assert(!/<EChartBox[^>]*onClick=/.test(chartsSrc), 'All EChartBox charts must have onClick removed');
-const cmpOptionBlock = chartsSrc.substring(chartsSrc.indexOf('const cmpOverviewOption ='), chartsSrc.indexOf('const cumulativeLineOption ='));
-assert(!cmpOptionBlock.includes('สัดส่วน'), 'Comparison tooltips must NOT display สัดส่วน percentage');
-assert(!cmpOptionBlock.includes('coveragePct') && !cmpOptionBlock.includes('coverageAreaPct') && !cmpOptionBlock.includes('coverageFarmersPct'), 'Comparison charts must NOT render coverage percentages on bar labels or tooltips');
-assert(cmpOptionBlock.includes('ส่วนต่าง'), 'Comparison tooltips must keep clean ส่วนต่าง (+/-) summary');
-const cmpSectionBlock = chartsSrc.substring(chartsSrc.indexOf('id="sec-comparison"'));
+assert(!cmpCardSrc.includes('สัดส่วน'), 'Comparison tooltips must NOT display สัดส่วน percentage');
+assert(!cmpCardSrc.includes('coveragePct') && !cmpCardSrc.includes('coverageAreaPct') && !cmpCardSrc.includes('coverageFarmersPct'), 'Comparison charts must NOT render coverage percentages on bar labels or tooltips');
+assert(cmpCardSrc.includes('ส่วนต่าง'), 'Comparison tooltips must keep clean ส่วนต่าง (+/-) summary');
+const cmpSectionBlock = cmpCardSrc.substring(cmpCardSrc.indexOf('id="sec-comparison"'));
 assert(!cmpSectionBlock.includes('overallPct') && !cmpSectionBlock.includes('overallAreaPct') && !cmpSectionBlock.includes('overallFarmersPct'), 'Comparison summary pill must NOT render any single percentage badge');
 console.log('✓ ChartsSection removes all percentages from #sec-comparison (pill, bar labels, tooltips) while preserving ส่วนต่าง and ข้อมูล ณ');
 
 const filesToCheckZeroComments = [
-  path.join(ROOT, 'Code.gs'),
   path.join(ROOT, 'src', 'utils', 'plantingSurvey.js'),
-  path.join(ROOT, 'src', 'ChartsSection.jsx'),
+  path.join(ROOT, 'src', 'components', 'charts', 'ComparisonChartCard.jsx'),
   path.join(ROOT, 'src', 'App.jsx')
 ];
 for (const fp of filesToCheckZeroComments) {

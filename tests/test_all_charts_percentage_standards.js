@@ -40,11 +40,9 @@ assert.strictEqual(formatPct(48, 20018), '0.24%', 'Must format as 0.24%');
 
 console.log('✓ formatPct 2-decimal precision and auto-rounding verified');
 
-// 2. Static Codebase Verification in ChartsSection.jsx
-const filePath = path.join(__dirname, '..', 'src', 'ChartsSection.jsx');
-assert(fs.existsSync(filePath), `File not found: ${filePath}`);
-
-const content = fs.readFileSync(filePath, 'utf-8');
+// 2. Static Codebase Verification in modular charts & constants
+const { readChartsBundle } = await import('./_sourceLoader.js');
+const content = readChartsBundle();
 
 // Check formatPct implementation returns toFixed(2)
 assert(

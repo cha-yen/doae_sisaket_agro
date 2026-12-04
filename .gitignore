@@ -11,10 +11,14 @@ dist-ssr/
 # Intellectual Property, AI Skills & Internal Prompts
 .agents/
 .gemini/
+GEMINI.md
+.GEMINI.md
+AGENTS.md
 *.agent
 *.prompt
 brain/
 scratch/
+dist-gas/
 
 # Secrets & Environment Variables
 .env

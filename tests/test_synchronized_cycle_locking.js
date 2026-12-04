@@ -33,7 +33,8 @@ assert.strictEqual(isSubmissionCycleOpen(26), false, 'Day 26: Forms must be LOCK
 assert.strictEqual(isSubmissionCycleOpen(31), false, 'Day 31: Forms must be LOCKED');
 console.log('✓ Days 1-25 (OPEN) and 26-31 (LOCKED) boundaries verified for both channels');
 
-const codeGs = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf-8');
+const { readGasBundle, readAppBundle } = await import('./_sourceLoader.js');
+const codeGs = readGasBundle();
 assert(codeGs.includes('function isSubmissionCycleOpen_'), 'Code.gs must define isSubmissionCycleOpen_');
 assert(codeGs.includes('day >= 1 && day <= 25'), 'isSubmissionCycleOpen_ must enforce day >= 1 && day <= 25');
 assert(!codeGs.includes('day >= 5 && day <= 25'), 'Code.gs must not retain old day >= 5 && day <= 25 rule');
@@ -59,7 +60,7 @@ assert(codeGs.includes('getNextMonthSheetName'), 'Code.gs must define getNextMon
 assert(!codeGs.includes('👉'), 'Code.gs must not contain emoji surrogate pairs that cause Google Forms API errors');
 console.log('✓ Code.gs strictly locks Google Forms with custom Thai status messages, decimal guidelines, and clean contact formatting');
 
-const appJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'App.jsx'), 'utf-8');
+const appJsx = readAppBundle();
 assert(appJsx.includes('{isCurrentMonth && cycleInfo.isOpen && ('), 'App.jsx must condition update button on cycleInfo.isOpen');
 console.log('✓ App.jsx strictly hides "+ บันทึก/อัปเดตข้อมูล" when cycleInfo.isOpen is false');
 

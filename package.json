@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build:gas": "node scripts/build-gas.mjs",
+    "build": "node scripts/build-gas.mjs && vite build",
     "preview": "vite preview",
     "test": "node tests/run_all.js"
   },
