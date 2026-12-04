@@ -9,10 +9,9 @@ const __dirname = path.dirname(__filename);
 
 console.log('🧪 Running TDD tests: real sheets integration, 4-column schema, and cycle 1-25...\n');
 
-// 1. Verify Code.gs Schema & Channel Logic
-const codeGsPath = path.join(__dirname, '..', 'Code.gs');
-assert(fs.existsSync(codeGsPath), 'Code.gs must exist');
-const codeGsContent = fs.readFileSync(codeGsPath, 'utf8');
+// 1. Verify GAS Schema & Channel Logic
+const { readGasBundle, readAppBundle } = await import('./_sourceLoader.js');
+const codeGsContent = readGasBundle();
 
 // Test 1: 4-column schema constants
 assert(codeGsContent.includes('TIMESTAMP_COL: 29'), 'Code.gs must define TIMESTAMP_COL as 29 (AC)');
@@ -28,10 +27,8 @@ assert(codeGsContent.includes("'เจ้าหน้าที่แก้ไข
 assert(codeGsContent.includes("'เจ้าหน้าที่เกษตรจังหวัด'"), "Code.gs must record 'เจ้าหน้าที่เกษตรจังหวัด' when edited directly");
 console.log('✅ Test 2 Passed: Code.gs uses standard channel labels and attribution');
 
-// 2. Verify App.jsx Mock Data Elimination
-const appJsxPath = path.join(__dirname, '..', 'src', 'App.jsx');
-assert(fs.existsSync(appJsxPath), 'App.jsx must exist');
-const appJsxContent = fs.readFileSync(appJsxPath, 'utf8');
+// 2. Verify App Bundle Mock Data Elimination
+const appJsxContent = readAppBundle();
 
 // Test 3: Complete purge of mock data constants
 assert(!appJsxContent.includes('ENABLE_MOCK_OCTOBER'), 'App.jsx must NOT contain ENABLE_MOCK_OCTOBER');

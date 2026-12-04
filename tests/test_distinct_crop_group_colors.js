@@ -11,13 +11,12 @@ const __dirname = path.dirname(__filename);
 
 console.log('--- Testing Distinct Crop Group Colors ---');
 
-const chartsPath = path.join(__dirname, '..', 'src', 'ChartsSection.jsx');
-const dataTablePath = path.join(__dirname, '..', 'src', 'DataTableSection.jsx');
+const { readChartsBundle } = await import('./_sourceLoader.js');
+const dataTablePath = path.join(__dirname, '..', 'src', 'components', 'table', 'DataTableSection.jsx');
 
-assert(fs.existsSync(chartsPath), `File not found: ${chartsPath}`);
 assert(fs.existsSync(dataTablePath), `File not found: ${dataTablePath}`);
 
-const chartsContent = fs.readFileSync(chartsPath, 'utf-8');
+const chartsContent = readChartsBundle();
 const dataTableContent = fs.readFileSync(dataTablePath, 'utf-8');
 
 // 1. Verify that teal '#14b8a6' is no longer used for 'ไม้ผล' in GROUP_COLORS (which conflicted with green '#10b981')

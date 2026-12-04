@@ -9,13 +9,11 @@ const ROOT = path.join(__dirname, '..');
 
 console.log('--- Testing EChartBox Animation, Horizontal Line Stroke, Zero Scrollbar Shift & Donut Redraw (TDD v2.22.1) ---');
 
-const chartsSrc = fs.readFileSync(path.join(ROOT, 'src', 'ChartsSection.jsx'), 'utf-8');
-const cssSrc = fs.readFileSync(path.join(ROOT, 'src', 'index.css'), 'utf-8');
-const loaderSrc = fs.readFileSync(path.join(ROOT, 'src', 'ScreenLoaderOverlay.jsx'), 'utf-8');
-
-const echartBoxEnd = chartsSrc.indexOf('function formatPct(');
-assert(echartBoxEnd > 0, 'EChartBox definition must exist before formatPct');
-const echartBoxSrc = chartsSrc.substring(chartsSrc.indexOf('function EChartBox('), echartBoxEnd);
+const { readChartsBundle } = await import('./_sourceLoader.js');
+const chartsSrc = readChartsBundle();
+const echartBoxSrc = fs.readFileSync(path.join(ROOT, 'src', 'components', 'charts', 'EChartBox.jsx'), 'utf-8');
+const cssSrc = fs.readFileSync(path.join(ROOT, 'src', 'styles', 'index.css'), 'utf-8');
+const loaderSrc = fs.readFileSync(path.join(ROOT, 'src', 'components', 'common', 'ScreenLoaderOverlay.jsx'), 'utf-8');
 
 assert(echartBoxSrc.includes('clearOnChange = false'), 'EChartBox must default clearOnChange to false for smooth morphing');
 assert(echartBoxSrc.includes('isReadyRef'), 'EChartBox must track isReady via ref so chart instance is not disposed on isReady changes');

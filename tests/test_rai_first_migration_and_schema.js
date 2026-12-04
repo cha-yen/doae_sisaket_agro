@@ -8,9 +8,8 @@ const __dirname = path.dirname(__filename);
 
 console.log('🧪 Running TDD tests: Rai-first schema, AF หมายเหตุ, Auto-backup migration...\n');
 
-const codeGsPath = path.join(__dirname, '..', 'Code.gs');
-assert(fs.existsSync(codeGsPath), 'Code.gs must exist');
-const codeGs = fs.readFileSync(codeGsPath, 'utf8');
+const { readGasBundle } = await import('./_sourceLoader.js');
+const codeGs = readGasBundle();
 
 // Test 1: Verify Schema Constants
 assert(codeGs.includes('TOTAL_AREA_COL: 27'), 'Code.gs must define TOTAL_AREA_COL as 27 (AA)');
@@ -41,7 +40,7 @@ assert(!codeGs.includes('runOneTimeMigrationSwap'), 'onOpen menu must NOT contai
 console.log('✅ Test 5 Passed: Temporary one-time migration code completely purged from production Code.gs');
 
 // Test 6: Verify DistrictUpdateModal.jsx UI Order
-const modalPath = path.join(__dirname, '..', 'src', 'DistrictUpdateModal.jsx');
+const modalPath = path.join(__dirname, '..', 'src', 'components', 'modals', 'DistrictUpdateModal.jsx');
 assert(fs.existsSync(modalPath), 'DistrictUpdateModal.jsx must exist');
 const modalContent = fs.readFileSync(modalPath, 'utf8');
 
