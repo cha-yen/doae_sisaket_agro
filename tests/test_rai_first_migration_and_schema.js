@@ -40,7 +40,7 @@ assert(!codeGs.includes('runOneTimeMigrationSwap'), 'onOpen menu must NOT contai
 console.log('✅ Test 5 Passed: Temporary one-time migration code completely purged from production Code.gs');
 
 // Test 6: Verify DistrictUpdateModal.jsx UI Order
-const modalPath = path.join(__dirname, '..', 'src', 'components', 'modals', 'DistrictUpdateModal.jsx');
+const modalPath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DistrictUpdateModal.jsx');
 assert(fs.existsSync(modalPath), 'DistrictUpdateModal.jsx must exist');
 const modalContent = fs.readFileSync(modalPath, 'utf8');
 

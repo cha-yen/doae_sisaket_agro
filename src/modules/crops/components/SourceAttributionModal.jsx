@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, ExternalLink, BarChart3, Sprout, Database } from 'lucide-react';
-import Tooltip from '../common/Tooltip.jsx';
+import Tooltip from '../../../shared/components/Tooltip.jsx';
 
 export default function SourceAttributionModal({
   isOpen,

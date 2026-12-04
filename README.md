@@ -1,7 +1,6 @@
-﻿# ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด จังหวัดศรีสะเกษ
-> **DOAE Sisaket Economic Crops Executive BI Dashboard**  
-> สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร  
-> 🌐 **Production URL:** [https://doae-sisaket-crops.vercel.app/](https://doae-sisaket-crops.vercel.app/)
+﻿# ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ (DOAE Sisaket Agro Data Center)
+> **สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร**  
+> 🌐 **Production URL:** [https://doae-sisaket-agro.vercel.app/](https://doae-sisaket-agro.vercel.app/)
 
 ---
 
@@ -28,7 +27,7 @@
 - **Data Visualization:** Apache ECharts
 - **Data Export:** SheetJS (XLSX)
 - **Backend & Database:** Google Apps Script (GAS Web API), Google Sheets, Google Forms
-- **Testing:** Node.js Native Test Runner (18 QA Regression Test Suites)
+- **Testing:** Node.js Native Test Runner (22 QA Regression Test Suites)
 - **Deployment:** Vercel Edge Serverless Functions
 
 ---
@@ -37,8 +36,8 @@
 
 ### 1. โคลนและติดตั้ง Dependencies
 ```bash
-git clone https://github.com/cha-yen/doae_sisaket_crops.git
-cd doae_sisaket_crops
+git clone https://github.com/cha-yen/doae_sisaket_agro.git
+cd doae_sisaket_agro
 npm install
 ```
 
@@ -64,7 +63,7 @@ npm run dev
 
 ## 🧪 การทดสอบระบบ (Automated QA Testing)
 
-ระบบมาพร้อมกับชุดทดสอบอัตโนมัติครอบคลุม 18 Suites:
+ระบบมาพร้อมกับชุดทดสอบอัตโนมัติครอบคลุม 22 Suites:
 ```bash
 npm test
 ```

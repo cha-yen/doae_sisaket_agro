@@ -4,8 +4,8 @@ import {
   Clock, ShieldCheck, History, ChevronRight, ChevronDown, Check, MapPin, Info,
   AlertTriangle
 } from 'lucide-react';
-import { CROP_META } from '../../constants/crops';
-import Tooltip from '../common/Tooltip.jsx';
+import { CROP_META } from '../../../shared/constants/crops';
+import Tooltip from '../../../shared/components/Tooltip.jsx';
 
 const REPORTERS_STORAGE_KEY = 'doae_saved_reporters_local_device_v1';
 

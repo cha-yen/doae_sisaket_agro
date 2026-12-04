@@ -77,7 +77,7 @@ console.log('✅ Test 4 Passed: Header logo well-proportioned and High-Contrast 
 assert(indexContent.includes('family=Noto+Sans+Thai:wght@300;400;500;600;700'), 'index.html must load Noto Sans Thai weights');
 assert(!indexContent.includes('Anuphan'), 'index.html must not load Anuphan font');
 
-const indexCssPath = path.join(__dirname, '..', 'src', 'styles', 'index.css');
+const indexCssPath = path.join(__dirname, '..', 'src', 'shared', 'styles', 'index.css');
 const indexCssContent = fs.readFileSync(indexCssPath, 'utf8');
 assert(indexCssContent.includes("--font-main: 'Noto Sans Thai', sans-serif;"), 'index.css must set --font-main exclusively to Noto Sans Thai');
 assert(!indexCssContent.includes('Google Sans'), 'index.css must not reference Google Sans');
@@ -107,7 +107,7 @@ assert(manualModalMatch[0].includes('sm:text-[14px]') || manualModalMatch[0].inc
 console.log('✅ Test 5 Passed: Single Noto Sans Thai font system, trimmed note, enlarged modal width, and comfortable typography scale verified');
 
 // Test 6: Translucent Dark Glass Loader Overlay with Optical Vertical Centering (v2.10.1)
-const overlayPath = path.join(__dirname, '..', 'src', 'components', 'common', 'ScreenLoaderOverlay.jsx');
+const overlayPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'ScreenLoaderOverlay.jsx');
 assert(fs.existsSync(overlayPath), 'ScreenLoaderOverlay.jsx must exist');
 const overlayContent = fs.readFileSync(overlayPath, 'utf8');
 assert(overlayContent.includes('backdrop-blur-2xl') || overlayContent.includes('backdrop-blur-xl'), 'ScreenLoaderOverlay must use heavy blur to diffuse background');
@@ -119,11 +119,11 @@ const currentAppJsx = appJsxContent;
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Translucent dark glass loader overlay with optical vertical centering verified');
 
-// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.23.0)
+// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.24.0)
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
 assert(aboutModalMatch, 'About modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(aboutContent.includes('v2.23.0'), 'About modal must display version badge v2.23.0');
+assert(aboutContent.includes('v2.24.0'), 'About modal must display version badge v2.24.0');
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
 assert(aboutContent.includes('ข้อมูลระบบและวัตถุประสงค์'), 'Card 1 header must state ข้อมูลระบบและวัตถุประสงค์');
@@ -132,10 +132,10 @@ assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain clut
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.23.0) verified');
+console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.24.0) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
-const dataTablePath = path.join(__dirname, '..', 'src', 'components', 'table', 'DataTableSection.jsx');
+const dataTablePath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx');
 assert(fs.existsSync(dataTablePath), 'DataTableSection.jsx must exist');
 const dataTableContent = fs.readFileSync(dataTablePath, 'utf8');
 
@@ -155,7 +155,7 @@ console.log('✅ Test 8 Passed: Visual clutter removal (3 divider lines, bullet 
 
 // Test 9: Monthly Cycle 1-25 Enforcement Across App, Modal & Code.gs (v2.15.0)
 const freshAppJsx = appJsxContent;
-const freshModalJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'modals', 'DistrictUpdateModal.jsx'), 'utf8');
+const freshModalJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DistrictUpdateModal.jsx'), 'utf8');
 assert(freshAppJsx.includes('new Date(year, month, 1, 0, 0, 0, 0)'), 'App.jsx must open monthly cycle on day 1 at 00:00');
 assert(freshAppJsx.includes('new Date(year, month + 1, 1, 0, 0, 0, 0)'), 'App.jsx must count down to day 1 of next month after day 25');
 assert(!freshAppJsx.includes('วันที่ 5 '), 'App.jsx must NOT contain legacy วันที่ 5 cycle text');
@@ -165,12 +165,12 @@ assert(!freshModalJsx.includes('วันที่ 5 '), 'DistrictUpdateModal.js
 console.log('✅ Test 9 Passed: Monthly cycle 1-25 verified across App.jsx and DistrictUpdateModal.jsx');
 
 // Test 10: Smooth taste 2.5 Animations (v2.13.0)
-const loaderPath = path.join(__dirname, '..', 'src', 'components', 'common', 'ScreenLoaderOverlay.jsx');
+const loaderPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'ScreenLoaderOverlay.jsx');
 const loaderContent = fs.readFileSync(loaderPath, 'utf8');
 assert(loaderContent.includes('duration-400') && loaderContent.includes('ease-out'), 'ScreenLoaderOverlay must use smooth 400ms ease-out transition');
 assert(loaderContent.includes('setMounted') && loaderContent.includes('setVisible'), 'ScreenLoaderOverlay must smoothly unmount with fade-out delay');
 
-const counterPath = path.join(__dirname, '..', 'src', 'hooks', 'useAnimatedCounter.js');
+const counterPath = path.join(__dirname, '..', 'src', 'shared', 'hooks', 'useAnimatedCounter.js');
 const counterContent = fs.readFileSync(counterPath, 'utf8');
 assert(counterContent.includes('duration = 900'), 'useAnimatedCounter must use 900ms smooth count-up duration');
 assert(counterContent.includes('enabled') && counterContent.includes('if (!enabled)'), 'useAnimatedCounter must support enabled flag to wait for loader completion');

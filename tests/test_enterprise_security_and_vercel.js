@@ -61,15 +61,17 @@ console.log('✓ vite.config.js uses dynamic loadEnv and configures dev proxy wi
 
 const srcFiles = [
   'App.jsx',
-  'constants/crops.js',
-  'utils/dataset.js',
-  'components/charts/EChartBox.jsx',
-  'components/charts/ChartsSection.jsx',
-  'components/table/DataTableSection.jsx',
-  'components/modals/DistrictUpdateModal.jsx',
-  'components/modals/SourceAttributionModal.jsx',
-  'components/modals/SystemInfoModals.jsx',
-  'components/common/Tooltip.jsx'
+  'shared/constants/crops.js',
+  'shared/constants/districts22.js',
+  'shared/components/EChartBox.jsx',
+  'shared/components/SystemInfoModals.jsx',
+  'shared/components/Tooltip.jsx',
+  'modules/crops/CropsModule.jsx',
+  'modules/crops/utils/dataset.js',
+  'modules/crops/components/ChartsSection.jsx',
+  'modules/crops/components/DataTableSection.jsx',
+  'modules/crops/components/DistrictUpdateModal.jsx',
+  'modules/crops/components/SourceAttributionModal.jsx'
 ];
 srcFiles.forEach(f => {
   const content = fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf-8');

@@ -11,9 +11,9 @@ console.log('--- Testing EChartBox Animation, Horizontal Line Stroke, Zero Scrol
 
 const { readChartsBundle } = await import('./_sourceLoader.js');
 const chartsSrc = readChartsBundle();
-const echartBoxSrc = fs.readFileSync(path.join(ROOT, 'src', 'components', 'charts', 'EChartBox.jsx'), 'utf-8');
-const cssSrc = fs.readFileSync(path.join(ROOT, 'src', 'styles', 'index.css'), 'utf-8');
-const loaderSrc = fs.readFileSync(path.join(ROOT, 'src', 'components', 'common', 'ScreenLoaderOverlay.jsx'), 'utf-8');
+const echartBoxSrc = fs.readFileSync(path.join(ROOT, 'src', 'shared', 'components', 'EChartBox.jsx'), 'utf-8');
+const cssSrc = fs.readFileSync(path.join(ROOT, 'src', 'shared', 'styles', 'index.css'), 'utf-8');
+const loaderSrc = fs.readFileSync(path.join(ROOT, 'src', 'shared', 'components', 'ScreenLoaderOverlay.jsx'), 'utf-8');
 
 assert(echartBoxSrc.includes('clearOnChange = false'), 'EChartBox must default clearOnChange to false for smooth morphing');
 assert(echartBoxSrc.includes('isReadyRef'), 'EChartBox must track isReady via ref so chart instance is not disposed on isReady changes');

@@ -14,13 +14,13 @@ export function readGasBundle() {
 
 export function readChartsBundle() {
   const paths = [
-    path.join(ROOT, 'src', 'constants', 'crops.js'),
-    path.join(ROOT, 'src', 'components', 'charts', 'EChartBox.jsx'),
-    path.join(ROOT, 'src', 'components', 'charts', 'ChartsSection.jsx'),
-    path.join(ROOT, 'src', 'components', 'charts', 'TrendChartCard.jsx'),
-    path.join(ROOT, 'src', 'components', 'charts', 'OverviewChartsGrid.jsx'),
-    path.join(ROOT, 'src', 'components', 'charts', 'DeepDiveChartCard.jsx'),
-    path.join(ROOT, 'src', 'components', 'charts', 'ComparisonChartCard.jsx')
+    path.join(ROOT, 'src', 'shared', 'constants', 'crops.js'),
+    path.join(ROOT, 'src', 'shared', 'components', 'EChartBox.jsx'),
+    path.join(ROOT, 'src', 'modules', 'crops', 'components', 'ChartsSection.jsx'),
+    path.join(ROOT, 'src', 'modules', 'crops', 'components', 'TrendChartCard.jsx'),
+    path.join(ROOT, 'src', 'modules', 'crops', 'components', 'OverviewChartsGrid.jsx'),
+    path.join(ROOT, 'src', 'modules', 'crops', 'components', 'DeepDiveChartCard.jsx'),
+    path.join(ROOT, 'src', 'modules', 'crops', 'components', 'ComparisonChartCard.jsx')
   ];
   return paths.map(p => fs.readFileSync(p, 'utf-8')).join('\n');
 }
@@ -28,10 +28,11 @@ export function readChartsBundle() {
 export function readAppBundle() {
   const paths = [
     path.join(ROOT, 'src', 'App.jsx'),
-    path.join(ROOT, 'src', 'utils', 'dataset.js'),
-    path.join(ROOT, 'src', 'components', 'layout', 'HeaderBar.jsx'),
-    path.join(ROOT, 'src', 'components', 'layout', 'KpiAndTimelineSection.jsx'),
-    path.join(ROOT, 'src', 'components', 'modals', 'SystemInfoModals.jsx')
+    path.join(ROOT, 'src', 'modules', 'crops', 'CropsModule.jsx'),
+    path.join(ROOT, 'src', 'modules', 'crops', 'utils', 'dataset.js'),
+    path.join(ROOT, 'src', 'modules', 'crops', 'components', 'HeaderBar.jsx'),
+    path.join(ROOT, 'src', 'modules', 'crops', 'components', 'KpiAndTimelineSection.jsx'),
+    path.join(ROOT, 'src', 'shared', 'components', 'SystemInfoModals.jsx')
   ];
   return paths.map(p => fs.readFileSync(p, 'utf-8')).join('\n');
 }

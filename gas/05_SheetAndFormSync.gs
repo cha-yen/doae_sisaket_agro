@@ -165,7 +165,7 @@ function formatContactInfo_() {
 }
 
 function formatDashboardUrl_() {
-  const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-crops.vercel.app/').trim();
+  const dashUrl = (CONFIG.DASHBOARD_URL || 'https://doae-sisaket-agro.vercel.app/').trim();
   return dashUrl ? `ตรวจสอบและอัปเดตข้อมูลแดชบอร์ด: ${dashUrl}` : '';
 }
 

@@ -1,5 +1,5 @@
 import React, { useMemo, memo } from 'react';
-import { CROP_META, GROUP_COLORS, GROUP_ICONS } from '../../constants/crops';
+import { CROP_META, GROUP_COLORS, GROUP_ICONS } from '../../../shared/constants/crops';
 import TrendChartCard from './TrendChartCard';
 import OverviewChartsGrid from './OverviewChartsGrid';
 import DeepDiveChartCard from './DeepDiveChartCard';

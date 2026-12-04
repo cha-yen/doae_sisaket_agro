@@ -11,7 +11,7 @@ const __dirname = path.dirname(__filename);
 
 console.log('--- Testing Modal Footer Cleanup in DistrictUpdateModal.jsx ---');
 
-const filePath = path.join(__dirname, '..', 'src', 'components', 'modals', 'DistrictUpdateModal.jsx');
+const filePath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DistrictUpdateModal.jsx');
 assert(fs.existsSync(filePath), `Error: File not found at ${filePath}`);
 
 const content = fs.readFileSync(filePath, 'utf-8');
