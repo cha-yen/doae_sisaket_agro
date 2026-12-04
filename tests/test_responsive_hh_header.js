@@ -11,7 +11,7 @@ const __dirname = path.dirname(__filename);
 
 console.log('--- Testing Responsive Household Header in DataTableSection.jsx ---');
 
-const filePath = path.join(__dirname, '..', 'src', 'components', 'table', 'DataTableSection.jsx');
+const filePath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx');
 assert(fs.existsSync(filePath), `Error: File not found at ${filePath}`);
 
 const content = fs.readFileSync(filePath, 'utf-8');

@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckCircle2, Clock, Sprout, Users, ChevronDown } from 'lucide-react';
-import Tooltip from '../common/Tooltip.jsx';
-import { getCurrentThaiMonthString, getNowThaiDateTimeString } from '../modals/DistrictUpdateModal.jsx';
+import Tooltip from '../../../shared/components/Tooltip.jsx';
+import { getCurrentThaiMonthString, getNowThaiDateTimeString } from './DistrictUpdateModal.jsx';
 
 export default function KpiAndTimelineSection({
   data,

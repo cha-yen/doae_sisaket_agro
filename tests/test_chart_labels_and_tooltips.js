@@ -1,5 +1,5 @@
 // test_chart_labels_and_tooltips.js
-// TDD Unit Test for Chart Pill Formatter and Tooltip SVG Icons in doae_sisaket_crops
+// TDD Unit Test for Chart Pill Formatter and Tooltip SVG Icons in doae_sisaket_agro
 import assert from 'node:assert';
 
 // SVG Icons definition

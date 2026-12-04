@@ -8,10 +8,10 @@ const __dirname = path.dirname(__filename);
 
 console.log('🧪 Running TDD tests: Multi-Tab ExcelJS Export (PDPA Safe) & Balanced 3-Page PDF Layout (v2.14.0)...\n');
 
-const exportExcelPath = path.join(__dirname, '..', 'src', 'utils', 'exportExcel.js');
-assert(fs.existsSync(exportExcelPath), 'src/utils/exportExcel.js must exist');
+const exportExcelPath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'utils', 'exportExcel.js');
+assert(fs.existsSync(exportExcelPath), 'src/modules/crops/utils/exportExcel.js must exist');
 
-const { sanitizeMonthPayload, buildMultiMonthWorkbook, EXPORT_CROP_META } = await import('../src/utils/exportExcel.js');
+const { sanitizeMonthPayload, buildMultiMonthWorkbook, EXPORT_CROP_META } = await import('../src/modules/crops/utils/exportExcel.js');
 
 assert.strictEqual(EXPORT_CROP_META.length, 12, 'EXPORT_CROP_META must cover all 12 economic crops');
 
@@ -110,7 +110,7 @@ assert(novWs.getCell('B9').value && typeof novWs.getCell('B9').value === 'object
 console.log('✅ Test 2 Passed: Multi-tab ExcelJS workbook builds with tabs per month, SUM formulas, 0 vs - consistency, frozen panes, landscape print setup, and zero PII');
 
 const { readAppBundle, readChartsBundle } = await import('./_sourceLoader.js');
-const indexCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'index.css'), 'utf8');
+const indexCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared', 'styles', 'index.css'), 'utf8');
 assert(indexCss.includes('print-color-adjust: exact'), 'index.css must enforce exact print colors');
 assert(indexCss.includes('break-before: page') || indexCss.includes('page-break-before: always'), 'index.css must define explicit page breaks for balanced 3-page PDF');
 assert(indexCss.includes('#smartReportTable'), 'index.css must style #smartReportTable specifically for A4 landscape single-page fit');
@@ -131,7 +131,7 @@ assert(appJsx.includes('print-only-header'), 'App.jsx must include print-only of
 assert(appJsx.includes('print-root'), 'App.jsx must tag root container with print-root for pure-white print background');
 assert(appJsx.includes('handlePrintPDF'), 'App.jsx must use handlePrintPDF for coordinated ECharts print');
 
-const loaderJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'common', 'ScreenLoaderOverlay.jsx'), 'utf8');
+const loaderJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared', 'components', 'ScreenLoaderOverlay.jsx'), 'utf8');
 assert(loaderJsx.includes('no-print'), 'ScreenLoaderOverlay must carry no-print class so it never prints in PDF');
 
 const chartsJsx = readChartsBundle();
@@ -142,7 +142,7 @@ assert(!chartsJsx.includes('resize({ width: w'), 'ChartsSection must NEVER pass 
 assert(chartsJsx.includes("resize({ width: 'auto', height: 'auto', animation: { duration: 0 } })"), 'ChartsSection must always use auto width/height in resize() so charts restore 100% full width after Print Preview');
 assert(chartsJsx.includes('restoreChartSize') && chartsJsx.includes('cancelAnimationFrame(restoreRaf)') && chartsJsx.includes('clearTimeout(restoreTimer)'), 'ChartsSection must restore chart dimensions via rAF + fallback timer on afterprint and clean up on unmount');
 
-const tableJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'table', 'DataTableSection.jsx'), 'utf8');
+const tableJsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx'), 'utf8');
 assert(tableJsx.includes('print-table-page'), 'DataTableSection must mark page 3 boundary with print-table-page');
 assert(tableJsx.includes('print-table-outer') && tableJsx.includes('print-table-scroll'), 'DataTableSection must separate print-table-outer and print-table-scroll wrappers');
 assert(tableJsx.includes('onExportExcel'), 'DataTableSection must accept onExportExcel prop');

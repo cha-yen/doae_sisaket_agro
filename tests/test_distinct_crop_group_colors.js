@@ -12,7 +12,7 @@ const __dirname = path.dirname(__filename);
 console.log('--- Testing Distinct Crop Group Colors ---');
 
 const { readChartsBundle } = await import('./_sourceLoader.js');
-const dataTablePath = path.join(__dirname, '..', 'src', 'components', 'table', 'DataTableSection.jsx');
+const dataTablePath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx');
 
 assert(fs.existsSync(dataTablePath), `File not found: ${dataTablePath}`);
 

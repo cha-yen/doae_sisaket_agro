@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../styles/SpeederLoader.css';
+import '../styles/SpeederLoader.css';
 
 export default function SpeederLoader({ color = '#34d399', className = '' }) {
   return (

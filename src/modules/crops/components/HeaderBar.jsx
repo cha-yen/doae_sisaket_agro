@@ -3,9 +3,9 @@ import {
   Calendar, MapPin, RefreshCw, Printer, ExternalLink, PhoneCall,
   Clock, Sprout, MoreVertical, FileSpreadsheet, Info, ChevronDown, BookOpen
 } from 'lucide-react';
-import Tooltip from '../common/Tooltip.jsx';
-import { getCurrentThaiMonthString } from '../modals/DistrictUpdateModal.jsx';
-import { DEFAULT_FORM_URL } from '../../utils/dataset.js';
+import Tooltip from '../../../shared/components/Tooltip.jsx';
+import { getCurrentThaiMonthString } from './DistrictUpdateModal.jsx';
+import { DEFAULT_FORM_URL } from '../utils/dataset.js';
 
 export default function HeaderBar({
   data,
