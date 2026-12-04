@@ -11,10 +11,8 @@ const __dirname = path.dirname(__filename);
 
 console.log('--- Testing Donut Chart Tooltip Icons in ChartsSection.jsx ---');
 
-const filePath = path.join(__dirname, '..', 'src', 'ChartsSection.jsx');
-assert(fs.existsSync(filePath), `File not found: ${filePath}`);
-
-const content = fs.readFileSync(filePath, 'utf-8');
+const { readChartsBundle } = await import('./_sourceLoader.js');
+const content = readChartsBundle();
 
 // 1. Check GROUP_ICONS mapping exists
 assert(

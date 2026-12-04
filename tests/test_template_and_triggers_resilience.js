@@ -9,7 +9,8 @@ const __dirname = path.dirname(__filename);
 
 console.log('--- Testing Template Support & Triggers Resilience (TDD) ---');
 
-const codeGs = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf-8');
+const { readGasBundle } = await import('./_sourceLoader.js');
+const codeGs = readGasBundle();
 
 assert(codeGs.includes('function getTemplateSheet_'), 'Code.gs must define getTemplateSheet_');
 assert(codeGs.includes("'Template'") && codeGs.includes("'Templates'"),
@@ -64,7 +65,7 @@ assert(ensureMatch, 'ensureMonthReady must exist in Code.gs');
 assert(ensureMatch[0].includes('clearOrphanMetadata_') || ensureMatch[0].includes('clearContent()'), 'ensureMonthReady must clear orphan AC-AF metadata on unreported rows');
 console.log('✓ ensureMonthReady cleans orphan AC-AF metadata on unreported rows');
 
-assert(codeGs.includes("SCRIPT_VERSION: 'v2.22.1'") && codeGs.includes('scriptVersion: CONFIG.SCRIPT_VERSION'), 'Code.gs must expose SCRIPT_VERSION v2.22.1 in getDashboardData to detect stale Web App deployments');
+assert(codeGs.includes("SCRIPT_VERSION: 'v2.23.0'") && codeGs.includes('scriptVersion: CONFIG.SCRIPT_VERSION'), 'Code.gs must expose SCRIPT_VERSION v2.23.0 in getDashboardData to detect stale Web App deployments');
 const handleUpdateMatch = codeGs.match(/function handleDistrictUpdate_\([\s\S]*?function getDistrictRows_/);
 assert(handleUpdateMatch, 'handleDistrictUpdate_ must exist in Code.gs');
 assert(handleUpdateMatch[0].includes('SpreadsheetApp.flush()'), 'handleDistrictUpdate_ must call SpreadsheetApp.flush() before reading remaining districts');

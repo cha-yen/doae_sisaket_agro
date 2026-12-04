@@ -103,7 +103,7 @@ assert.strictEqual(totalHH, 190, 'Total HH should accurately sum only cultivated
 console.log('✓ PASS: Total sums are exactly 1,520.75 rai and 190 households!');
 
 console.log('--- TEST 4: Blank Initial Inputs for Unreported Districts (v2.16.3) ---');
-const modalContent = fs.readFileSync(path.join(__dirname, '..', 'src', 'DistrictUpdateModal.jsx'), 'utf8');
+const modalContent = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'modals', 'DistrictUpdateModal.jsx'), 'utf8');
 assert(modalContent.includes('const isReported = Boolean(currentDistrictObj.reported);'), 'DistrictUpdateModal must check currentDistrictObj.reported before pre-filling crop inputs');
 assert(modalContent.includes("hh: (isReported && hasHH) ? String(existing.hh) : ''"), 'DistrictUpdateModal must keep hh blank ("") for unreported districts until user types or submits');
 assert(modalContent.includes("area: (isReported && hasArea) ? String(existing.area) : ''"), 'DistrictUpdateModal must keep area blank ("") for unreported districts until user types or submits');
