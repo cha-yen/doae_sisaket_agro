@@ -17,6 +17,7 @@
   "rewrites": [
     { "source": "/api/dashboard", "destination": "/api/dashboard" },
     { "source": "/api/update", "destination": "/api/update" },
+    { "source": "/api/agro", "destination": "/api/agro" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
