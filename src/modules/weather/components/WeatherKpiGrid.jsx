@@ -17,9 +17,7 @@ export default function WeatherKpiGrid({ activeDistrict, province }) {
             รู้สึกเหมือน {activeDistrict.feelsLike.toFixed(1)}°C · {activeDistrict.conditionTh}
           </div>
         </div>
-        <div className="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200/70 flex items-center justify-center shrink-0">
-          <WeatherConditionIcon category={activeDistrict.category} className="w-6 h-6" />
-        </div>
+        <WeatherConditionIcon category={activeDistrict.category} className="w-9 h-9 shrink-0" />
       </div>
 
       <div className="exec-card-light rounded-3xl p-5">
