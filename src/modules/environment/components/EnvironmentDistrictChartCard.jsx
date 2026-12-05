@@ -106,10 +106,8 @@ export default function EnvironmentDistrictChartCard({ districts, selectedDistri
   return (
     <section className="exec-card-light rounded-3xl p-6 sm:p-7 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-200/70 flex items-center justify-center shrink-0">
-            <BarChart3 className="w-5 h-5 text-sky-600" />
-          </div>
+        <div className="flex items-start gap-3">
+          <BarChart3 className="w-6 h-6 text-sky-600 shrink-0 mt-0.5" />
           <div>
             <h2 className="font-bold text-base sm:text-lg text-slate-800">
               เปรียบเทียบค่าฝุ่น PM2.5 ทั้ง 22 อำเภอ

@@ -109,10 +109,8 @@ export default function WeatherDistrictTableCard({
   return (
     <section className="exec-card-light rounded-3xl p-6 sm:p-7 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center shrink-0">
-            <BarChart3 className="w-5 h-5 text-emerald-600" />
-          </div>
+        <div className="flex items-start gap-3">
+          <BarChart3 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
           <div>
             <h2 className="font-bold text-base sm:text-lg text-slate-800">
               เปรียบเทียบและฐานข้อมูลสภาพอากาศครบทั้ง 22 อำเภอ

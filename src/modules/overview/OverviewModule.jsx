@@ -7,7 +7,6 @@ import OverviewHeader from './components/OverviewHeader';
 import CropsOverviewCard from './components/CropsOverviewCard';
 import WeatherOverviewCard from './components/WeatherOverviewCard';
 import EnvironmentOverviewCard from './components/EnvironmentOverviewCard';
-import ProvincialHighlightsBar from './components/ProvincialHighlightsBar';
 
 const WEATHER_CACHE_KEY = 'doae_sisaket_weather_v2';
 const ENV_CACHE_KEY = 'doae_sisaket_env_v1';
@@ -46,6 +45,7 @@ export default function OverviewModule({ onNavigate }) {
   const [envLoading, setEnvLoading] = useState(() => !readSessionCache(ENV_CACHE_KEY));
   const [envError, setEnvError] = useState(false);
 
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [openDropdown, setOpenDropdown] = useState(null);
   const [cooldown, setCooldown] = useState(0);
   const [toastMsg, setToastMsg] = useState('');
@@ -57,6 +57,11 @@ export default function OverviewModule({ onNavigate }) {
   const showToast = useCallback(msg => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3000);
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -190,9 +195,9 @@ export default function OverviewModule({ onNavigate }) {
       cropsData?.currentMonth || '',
       cropsData?.months || [],
       cropsData?.currentMonth || '',
-      Date.now()
+      nowMs
     );
-  }, [cropsData]);
+  }, [cropsData, nowMs]);
 
   const todayLabel = useMemo(() => {
     return formatThaiDateTimeNow(new Date()).split(' เวลา ')[0];
@@ -213,8 +218,8 @@ export default function OverviewModule({ onNavigate }) {
       />
 
       <main className="max-w-[1560px] w-full mx-auto px-4 lg:px-8 pt-2 space-y-6 flex-1 flex flex-col justify-between">
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-7 flex">
             <CropsOverviewCard
               cropsData={cropsData}
               cropsLoading={cropsLoading}
@@ -223,6 +228,9 @@ export default function OverviewModule({ onNavigate }) {
               onOpenCrops={() => onNavigate('/crops')}
               onRetryCrops={() => fetchCropsSummary(true)}
             />
+          </div>
+
+          <div className="lg:col-span-5 flex flex-col gap-6">
             <WeatherOverviewCard
               weatherData={weatherData}
               weatherLoading={weatherLoading}
@@ -238,18 +246,14 @@ export default function OverviewModule({ onNavigate }) {
               onRetryEnvironment={() => fetchEnvironment(true)}
             />
           </div>
-
-          <ProvincialHighlightsBar
-            cropsData={cropsData}
-            weatherData={weatherData}
-            envData={envData}
-            onNavigate={onNavigate}
-          />
         </div>
 
         <footer className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-400 font-medium">
           <span>กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</span>
-          <span>ฐานข้อมูล ทบก. กรมส่งเสริมการเกษตร · Open-Meteo Weather & Air Quality · © 2569 กรมส่งเสริมการเกษตร</span>
+          <span>
+            {weatherData?.fetchedAtThai ? `อัปเดตอากาศ/ฝุ่น ณ ${weatherData.fetchedAtThai} · ` : ''}
+            ฐานข้อมูล ทบก. · Open-Meteo · © 2569 กรมส่งเสริมการเกษตร
+          </span>
         </footer>
       </main>
 
