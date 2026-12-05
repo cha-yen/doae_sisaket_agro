@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { fetchSisaketWeather } from './api/agro.js';
 
 function devApiMiddleware(env) {
   return {
@@ -8,6 +9,27 @@ function devApiMiddleware(env) {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         if (!req.url) return next();
+
+        if (req.url.startsWith('/api/agro') && req.method === 'GET') {
+          try {
+            const reqUrl = new URL(req.url, 'http://localhost:5173');
+            const type = (reqUrl.searchParams.get('type') || 'weather').trim().toLowerCase();
+            if (type !== 'weather') {
+              res.statusCode = 400;
+              res.setHeader('Content-Type', 'application/json; charset=utf-8');
+              return res.end(JSON.stringify({ error: 'Unsupported agro data type' }));
+            }
+            const payload = await fetchSisaketWeather();
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
+            return res.end(JSON.stringify(payload));
+          } catch (err) {
+            res.statusCode = 502;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            return res.end(JSON.stringify({ error: err.message || 'Failed to fetch Sisaket weather data' }));
+          }
+        }
 
         if (req.url.startsWith('/api/dashboard') && req.method === 'GET') {
           const gasUrl = env.GAS_API_URL || '';

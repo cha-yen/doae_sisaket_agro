@@ -13,7 +13,7 @@ import SourceAttributionModal from './components/SourceAttributionModal';
 import DistrictUpdateModal, { getCurrentThaiMonthString } from './components/DistrictUpdateModal';
 import SystemInfoModals from '../../shared/components/SystemInfoModals';
 
-export default function CropsModule() {
+export default function CropsModule({ onBackHome = null }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [screenLoading, setScreenLoading] = useState(false);
@@ -413,6 +413,7 @@ export default function CropsModule() {
       />
       <div className={`transition-opacity duration-300 ${(loading || screenLoading) ? 'pointer-events-none select-none' : ''}`}>
         <HeaderBar
+          onBackHome={onBackHome}
           data={data}
           selectedMonth={selectedMonth}
           selectedDistrict={selectedDistrict}
