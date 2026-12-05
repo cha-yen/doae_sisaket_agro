@@ -2,10 +2,10 @@ import React, { useMemo } from 'react';
 import * as echarts from 'echarts/core';
 import { CloudRain } from 'lucide-react';
 import EChartBox from '../../../shared/components/EChartBox';
+import WeatherConditionIcon from '../../../shared/components/WeatherConditionIcon';
 import { WHITE_TOOLTIP_BASE } from '../../../shared/constants/crops';
-import { WeatherConditionIcon } from './ProvinceWeatherBentoCard';
 
-export default function WeatherForecastCard({ forecast7d, weatherLoading, isReady }) {
+export default function WeatherSevenDayCard({ districtName, forecast7d, isReady }) {
   const days = useMemo(() => (Array.isArray(forecast7d) ? forecast7d : []), [forecast7d]);
 
   const option = useMemo(() => {
@@ -21,7 +21,7 @@ export default function WeatherForecastCard({ forecast7d, weatherLoading, isRead
 
     return {
       animation: true,
-      animationDuration: 1000,
+      animationDuration: 800,
       animationEasing: 'cubicOut',
       grid: { left: 42, right: 44, top: 28, bottom: 28 },
       tooltip: {
@@ -98,7 +98,7 @@ export default function WeatherForecastCard({ forecast7d, weatherLoading, isRead
       ],
       series: [
         {
-          id: 'forecast-rain-bar',
+          id: 'w7d-rain-bar',
           name: 'ปริมาณฝน (มม.)',
           type: 'bar',
           yAxisIndex: 1,
@@ -108,12 +108,12 @@ export default function WeatherForecastCard({ forecast7d, weatherLoading, isRead
             borderRadius: [8, 8, 0, 0],
             color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
               { offset: 0, color: 'rgba(14, 165, 233, 0.72)' },
-              { offset: 1, color: 'rgba(186, 230, 253, 0.28)' }
+              { offset: 1, color: 'rgba(186, 230, 253, 0.25)' }
             ])
           }
         },
         {
-          id: 'forecast-temp-max',
+          id: 'w7d-temp-max',
           name: 'อุณหภูมิสูงสุด (°C)',
           type: 'line',
           yAxisIndex: 0,
@@ -125,7 +125,7 @@ export default function WeatherForecastCard({ forecast7d, weatherLoading, isRead
           lineStyle: { width: 3, color: '#f59e0b' }
         },
         {
-          id: 'forecast-temp-min',
+          id: 'w7d-temp-min',
           name: 'อุณหภูมิต่ำสุด (°C)',
           type: 'line',
           yAxisIndex: 0,
@@ -141,22 +141,21 @@ export default function WeatherForecastCard({ forecast7d, weatherLoading, isRead
   }, [days]);
 
   return (
-    <section className="exec-card-light rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-4">
+    <section className="exec-card-light rounded-3xl p-6 sm:p-7 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-200/70 flex items-center justify-center shrink-0">
             <CloudRain className="w-5 h-5 text-sky-600" />
           </div>
           <div>
-            <h2 className="font-bold text-base sm:text-lg text-slate-800 leading-snug">
-              พยากรณ์ฝนและอุณหภูมิ 7 วันล่วงหน้า
+            <h2 className="font-bold text-base sm:text-lg text-slate-800">
+              พยากรณ์ฝนและอุณหภูมิ 7 วันล่วงหน้า · อ.{districtName}
             </h2>
             <p className="text-xs text-slate-500">
-              แนวโน้มปริมาณฝนสะสมรายวันและช่วงอุณหภูมิจังหวัดศรีสะเกษ
+              แนวโน้มปริมาณฝนสะสมรายวันและอุณหภูมิสูงสุด–ต่ำสุด
             </p>
           </div>
         </div>
-
         <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
@@ -173,12 +172,10 @@ export default function WeatherForecastCard({ forecast7d, weatherLoading, isRead
         </div>
       </div>
 
-      {weatherLoading && days.length === 0 ? (
-        <div className="h-[260px] rounded-2xl bg-slate-100 animate-pulse" />
-      ) : days.length > 0 ? (
+      {days.length > 0 ? (
         <>
           <EChartBox option={option} height="250px" isReady={isReady} />
-          <div className="grid grid-cols-7 gap-1.5 pt-1">
+          <div className="grid grid-cols-7 gap-1.5">
             {days.map(d => (
               <div
                 key={d.date}
@@ -190,11 +187,7 @@ export default function WeatherForecastCard({ forecast7d, weatherLoading, isRead
                 <div className="text-[11.5px] font-bold text-slate-800 tabular-nums">
                   {Math.round(d.tempMax)}° <span className="font-normal text-slate-400">{Math.round(d.tempMin)}°</span>
                 </div>
-                <span
-                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums ${
-                    d.rainProb >= 50 ? 'bg-sky-100 text-sky-700' : 'text-slate-400'
-                  }`}
-                >
+                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums ${d.rainProb >= 50 ? 'bg-sky-100 text-sky-700' : 'text-slate-400'}`}>
                   {d.rainProb}%
                 </span>
               </div>
@@ -202,8 +195,8 @@ export default function WeatherForecastCard({ forecast7d, weatherLoading, isRead
           </div>
         </>
       ) : (
-        <div className="h-[250px] rounded-2xl bg-slate-50 border border-slate-200/60 flex items-center justify-center text-sm text-slate-400">
-          ยังไม่มีข้อมูลพยากรณ์อากาศ 7 วัน
+        <div className="h-[250px] rounded-2xl bg-slate-50 flex items-center justify-center text-sm text-slate-400">
+          ไม่มีข้อมูลพยากรณ์ 7 วัน
         </div>
       )}
     </section>

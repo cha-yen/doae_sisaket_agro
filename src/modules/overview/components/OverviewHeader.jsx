@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Calendar, MoreVertical, RefreshCw, Printer, Info, PhoneCall, Sprout
+  Calendar, CloudSun, Info, MoreVertical, PhoneCall, Printer, RefreshCw, Sprout, Wind
 } from 'lucide-react';
 import Tooltip from '../../../shared/components/Tooltip.jsx';
 
@@ -12,7 +12,7 @@ export default function OverviewHeader({
   cooldown,
   onRefresh,
   onPrintPDF,
-  onOpenCrops,
+  onNavigate,
   onOpenModal
 }) {
   return (
@@ -60,12 +60,29 @@ export default function OverviewHeader({
               <div className="absolute right-0 mt-2.5 w-76 rounded-2xl bg-white shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border border-slate-100 p-2 z-50 space-y-0.5 text-sm font-semibold text-slate-700 whitespace-nowrap">
                 <button
                   type="button"
-                  onClick={() => { setOpenDropdown(null); onOpenCrops(); }}
+                  onClick={() => { setOpenDropdown(null); onNavigate('/crops'); }}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
                 >
                   <Sprout className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>ระบบพืชเศรษฐกิจ 12 ชนิด</span>
+                  <span>พืชเศรษฐกิจ 12 ชนิด</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => { setOpenDropdown(null); onNavigate('/weather'); }}
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
+                >
+                  <CloudSun className="w-4 h-4 text-sky-600 shrink-0" />
+                  <span>สภาพอากาศ 22 อำเภอ</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setOpenDropdown(null); onNavigate('/environment'); }}
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
+                >
+                  <Wind className="w-4 h-4 text-teal-600 shrink-0" />
+                  <span>คุณภาพอากาศและฝุ่น PM2.5</span>
+                </button>
+                <div className="my-1 border-t border-slate-100" />
                 <button
                   type="button"
                   onClick={onRefresh}

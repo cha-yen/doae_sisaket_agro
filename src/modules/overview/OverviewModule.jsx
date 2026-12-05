@@ -4,13 +4,14 @@ import { normalizeDataset, computeCycleInfo } from '../crops/utils/dataset';
 import { formatThaiDateTimeNow } from '../../shared/utils/weatherFormat';
 import SystemInfoModals from '../../shared/components/SystemInfoModals';
 import OverviewHeader from './components/OverviewHeader';
-import CropsSummaryBentoCard from './components/CropsSummaryBentoCard';
-import ProvinceWeatherBentoCard from './components/ProvinceWeatherBentoCard';
-import WeatherForecastCard from './components/WeatherForecastCard';
-import DistrictWeatherRankCard from './components/DistrictWeatherRankCard';
+import CropsOverviewCard from './components/CropsOverviewCard';
+import WeatherOverviewCard from './components/WeatherOverviewCard';
+import EnvironmentOverviewCard from './components/EnvironmentOverviewCard';
+import ProvincialHighlightsBar from './components/ProvincialHighlightsBar';
 
-const WEATHER_CACHE_KEY = 'doae_sisaket_weather_v1';
-const WEATHER_CACHE_TTL_MS = 15 * 60 * 1000;
+const WEATHER_CACHE_KEY = 'doae_sisaket_weather_v2';
+const ENV_CACHE_KEY = 'doae_sisaket_env_v1';
+const AGRO_CACHE_TTL_MS = 15 * 60 * 1000;
 
 function readCachedCrops() {
   try {
@@ -20,26 +21,30 @@ function readCachedCrops() {
   return null;
 }
 
-function readCachedWeather() {
+function readSessionCache(key) {
   try {
-    const raw = sessionStorage.getItem(WEATHER_CACHE_KEY);
+    const raw = sessionStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (parsed && parsed.ts && Date.now() - parsed.ts < WEATHER_CACHE_TTL_MS && parsed.data) {
+    if (parsed && parsed.ts && Date.now() - parsed.ts < AGRO_CACHE_TTL_MS && parsed.data) {
       return parsed.data;
     }
   } catch {}
   return null;
 }
 
-export default function OverviewModule({ onOpenCrops }) {
+export default function OverviewModule({ onNavigate }) {
   const [cropsData, setCropsData] = useState(() => readCachedCrops());
   const [cropsLoading, setCropsLoading] = useState(() => !readCachedCrops());
   const [cropsError, setCropsError] = useState(false);
 
-  const [weatherData, setWeatherData] = useState(() => readCachedWeather());
-  const [weatherLoading, setWeatherLoading] = useState(() => !readCachedWeather());
+  const [weatherData, setWeatherData] = useState(() => readSessionCache(WEATHER_CACHE_KEY));
+  const [weatherLoading, setWeatherLoading] = useState(() => !readSessionCache(WEATHER_CACHE_KEY));
   const [weatherError, setWeatherError] = useState(false);
+
+  const [envData, setEnvData] = useState(() => readSessionCache(ENV_CACHE_KEY));
+  const [envLoading, setEnvLoading] = useState(() => !readSessionCache(ENV_CACHE_KEY));
+  const [envError, setEnvError] = useState(false);
 
   const [openDropdown, setOpenDropdown] = useState(null);
   const [cooldown, setCooldown] = useState(0);
@@ -107,7 +112,7 @@ export default function OverviewModule({ onOpenCrops }) {
 
   const fetchWeather = useCallback(async (force = false) => {
     if (!force) {
-      const cached = readCachedWeather();
+      const cached = readSessionCache(WEATHER_CACHE_KEY);
       if (cached) {
         setWeatherData(cached);
         setWeatherLoading(false);
@@ -132,10 +137,38 @@ export default function OverviewModule({ onOpenCrops }) {
     }
   }, []);
 
+  const fetchEnvironment = useCallback(async (force = false) => {
+    if (!force) {
+      const cached = readSessionCache(ENV_CACHE_KEY);
+      if (cached) {
+        setEnvData(cached);
+        setEnvLoading(false);
+        return;
+      }
+    }
+    setEnvLoading(true);
+    setEnvError(false);
+    try {
+      const res = await fetch('/api/agro?type=environment', { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json?.error) throw new Error(json.error);
+      setEnvData(json);
+      try {
+        sessionStorage.setItem(ENV_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: json }));
+      } catch {}
+    } catch {
+      setEnvError(true);
+    } finally {
+      setEnvLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     fetchCropsSummary(false);
     fetchWeather(false);
-  }, [fetchCropsSummary, fetchWeather]);
+    fetchEnvironment(false);
+  }, [fetchCropsSummary, fetchWeather, fetchEnvironment]);
 
   const handleRefresh = useCallback(() => {
     if (cooldown > 0) return;
@@ -143,8 +176,9 @@ export default function OverviewModule({ onOpenCrops }) {
     setCooldown(15);
     fetchCropsSummary(true);
     fetchWeather(true);
-    showToast('กำลังอัปเดตข้อมูลล่าสุดจากระบบ');
-  }, [cooldown, fetchCropsSummary, fetchWeather, showToast]);
+    fetchEnvironment(true);
+    showToast('กำลังอัปเดตข้อมูลภาพรวมล่าสุดทั้ง 3 ด้าน');
+  }, [cooldown, fetchCropsSummary, fetchWeather, fetchEnvironment, showToast]);
 
   const handlePrintPDF = useCallback(() => {
     setOpenDropdown(null);
@@ -165,7 +199,7 @@ export default function OverviewModule({ onOpenCrops }) {
   }, []);
 
   return (
-    <div className="print-root min-h-screen pb-14 bg-[#F4F6FA] text-slate-800">
+    <div className="print-root min-h-screen pb-10 bg-[#F4F6FA] text-slate-800 flex flex-col">
       <OverviewHeader
         todayLabel={todayLabel}
         openDropdown={openDropdown}
@@ -174,60 +208,48 @@ export default function OverviewModule({ onOpenCrops }) {
         cooldown={cooldown}
         onRefresh={handleRefresh}
         onPrintPDF={handlePrintPDF}
-        onOpenCrops={onOpenCrops}
+        onNavigate={onNavigate}
         onOpenModal={setModalType}
       />
 
-      <main className="max-w-[1560px] mx-auto px-4 lg:px-8 pt-2 space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-7 flex">
-            <div className="w-full flex flex-col [&>section]:flex-1">
-              <CropsSummaryBentoCard
-                cropsData={cropsData}
-                cropsLoading={cropsLoading}
-                cropsError={cropsError}
-                cycleInfo={cycleInfo}
-                onOpenCrops={onOpenCrops}
-                onRetryCrops={() => fetchCropsSummary(true)}
-              />
-            </div>
+      <main className="max-w-[1560px] w-full mx-auto px-4 lg:px-8 pt-2 space-y-6 flex-1 flex flex-col justify-between">
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+            <CropsOverviewCard
+              cropsData={cropsData}
+              cropsLoading={cropsLoading}
+              cropsError={cropsError}
+              cycleInfo={cycleInfo}
+              onOpenCrops={() => onNavigate('/crops')}
+              onRetryCrops={() => fetchCropsSummary(true)}
+            />
+            <WeatherOverviewCard
+              weatherData={weatherData}
+              weatherLoading={weatherLoading}
+              weatherError={weatherError}
+              onOpenWeather={() => onNavigate('/weather')}
+              onRetryWeather={() => fetchWeather(true)}
+            />
+            <EnvironmentOverviewCard
+              envData={envData}
+              envLoading={envLoading}
+              envError={envError}
+              onOpenEnvironment={() => onNavigate('/environment')}
+              onRetryEnvironment={() => fetchEnvironment(true)}
+            />
           </div>
-          <div className="lg:col-span-5 flex">
-            <div className="w-full flex flex-col [&>section]:flex-1">
-              <ProvinceWeatherBentoCard
-                weatherData={weatherData}
-                weatherLoading={weatherLoading}
-                weatherError={weatherError}
-                onRetryWeather={() => fetchWeather(true)}
-              />
-            </div>
-          </div>
+
+          <ProvincialHighlightsBar
+            cropsData={cropsData}
+            weatherData={weatherData}
+            envData={envData}
+            onNavigate={onNavigate}
+          />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-7 flex">
-            <div className="w-full flex flex-col [&>section]:flex-1">
-              <WeatherForecastCard
-                forecast7d={weatherData?.forecast7d}
-                weatherLoading={weatherLoading}
-                isReady={!weatherLoading && Boolean(weatherData)}
-              />
-            </div>
-          </div>
-          <div className="lg:col-span-5 flex">
-            <div className="w-full flex flex-col [&>section]:flex-1">
-              <DistrictWeatherRankCard
-                districts={weatherData?.districts}
-                rainAlertCount={weatherData?.province?.rainAlertCount}
-                weatherLoading={weatherLoading}
-              />
-            </div>
-          </div>
-        </div>
-
-        <footer className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-400 font-medium">
+        <footer className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-400 font-medium">
           <span>กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</span>
-          <span>ฐานข้อมูล ทบก. กรมส่งเสริมการเกษตร · Open-Meteo Weather API · © 2569 กรมส่งเสริมการเกษตร</span>
+          <span>ฐานข้อมูล ทบก. กรมส่งเสริมการเกษตร · Open-Meteo Weather & Air Quality · © 2569 กรมส่งเสริมการเกษตร</span>
         </footer>
       </main>
 

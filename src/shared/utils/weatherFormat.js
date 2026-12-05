@@ -61,8 +61,66 @@ function round1(val) {
   return Number.isFinite(n) ? Math.round(n * 10) / 10 : 0;
 }
 
+function getBangkokHourPrefix(nowDate) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bangkok',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    hour12: false
+  }).formatToParts(nowDate);
+  const get = type => parts.find(p => p.type === type)?.value || '00';
+  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:00`;
+}
+
+function mapDaily7(daily) {
+  const dailyTimes = Array.isArray(daily?.time) ? daily.time : [];
+  return dailyTimes.slice(0, 7).map((dateStr, i) => {
+    const code = Number(daily.weather_code?.[i] ?? 0);
+    const meta = getWmoWeatherMeta(code);
+    return {
+      date: dateStr,
+      label: formatThaiShortDate(dateStr),
+      weekday: formatThaiWeekdayShort(dateStr),
+      tempMax: round1(daily.temperature_2m_max?.[i]),
+      tempMin: round1(daily.temperature_2m_min?.[i]),
+      rainMm: round1(daily.precipitation_sum?.[i]),
+      rainProb: Math.round(Number(daily.precipitation_probability_max?.[i]) || 0),
+      weatherCode: code,
+      conditionTh: meta.label,
+      category: meta.category
+    };
+  });
+}
+
+function mapHourly24(hourly, nowIsoPrefix) {
+  const times = Array.isArray(hourly?.time) ? hourly.time : [];
+  if (times.length === 0) return [];
+  let startIdx = times.findIndex(t => t >= nowIsoPrefix);
+  if (startIdx === -1) startIdx = Math.max(0, times.length - 24);
+  const slice = times.slice(startIdx, startIdx + 24);
+  return slice.map((t, offset) => {
+    const idx = startIdx + offset;
+    const code = Number(hourly.weather_code?.[idx] ?? 0);
+    const meta = getWmoWeatherMeta(code);
+    return {
+      time: t,
+      hourLabel: t.slice(11, 16) || '00:00',
+      temp: round1(hourly.temperature_2m?.[idx]),
+      rainProb: Math.round(Number(hourly.precipitation_probability?.[idx]) || 0),
+      rainMm: round1(hourly.precipitation?.[idx]),
+      weatherCode: code,
+      conditionTh: meta.label,
+      category: meta.category
+    };
+  });
+}
+
 export function buildWeatherPayload(rawBatch, districts22, nowDate = new Date()) {
   const batch = Array.isArray(rawBatch) ? rawBatch : (rawBatch ? [rawBatch] : []);
+  const nowIsoPrefix = getBangkokHourPrefix(nowDate);
+
   const districts = districts22.map((dist, idx) => {
     const item = batch[idx] || batch[0] || {};
     const cur = item.current || {};
@@ -85,32 +143,16 @@ export function buildWeatherPayload(rawBatch, districts22, nowDate = new Date())
       windKmh: round1(cur.wind_speed_10m),
       weatherCode,
       conditionTh: meta.label,
-      category: meta.category
+      category: meta.category,
+      hourly24: mapHourly24(item.hourly, nowIsoPrefix),
+      forecast7d: mapDaily7(daily)
     };
   });
 
   const centerIdx = Math.max(0, districts22.findIndex(d => d.name === 'เมืองศรีสะเกษ'));
   const centerDistrict = districts[centerIdx] || districts[0];
-  const centerRaw = batch[centerIdx] || batch[0] || {};
-  const centerDaily = centerRaw.daily || {};
-  const dailyTimes = Array.isArray(centerDaily.time) ? centerDaily.time : [];
-
-  const forecast7d = dailyTimes.slice(0, 7).map((dateStr, i) => {
-    const code = Number(centerDaily.weather_code?.[i] ?? 0);
-    const meta = getWmoWeatherMeta(code);
-    return {
-      date: dateStr,
-      label: formatThaiShortDate(dateStr),
-      weekday: formatThaiWeekdayShort(dateStr),
-      tempMax: round1(centerDaily.temperature_2m_max?.[i]),
-      tempMin: round1(centerDaily.temperature_2m_min?.[i]),
-      rainMm: round1(centerDaily.precipitation_sum?.[i]),
-      rainProb: Math.round(Number(centerDaily.precipitation_probability_max?.[i]) || 0),
-      weatherCode: code,
-      conditionTh: meta.label,
-      category: meta.category
-    };
-  });
+  const forecast7d = centerDistrict?.forecast7d || [];
+  const hourly24 = centerDistrict?.hourly24 || [];
 
   const hottestDistrict = [...districts].sort((a, b) => (b.tempMax - a.tempMax) || (b.temp - a.temp))[0] || centerDistrict;
   const rainiestDistrict = [...districts].sort((a, b) => (b.rainProb - a.rainProb) || (b.rainMm - a.rainMm))[0] || centerDistrict;
@@ -142,6 +184,7 @@ export function buildWeatherPayload(rawBatch, districts22, nowDate = new Date())
       hottestDistrict: hottestDistrict ? { name: hottestDistrict.name, tempMax: hottestDistrict.tempMax, temp: hottestDistrict.temp } : null,
       rainiestDistrict: rainiestDistrict ? { name: rainiestDistrict.name, rainProb: rainiestDistrict.rainProb, rainMm: rainiestDistrict.rainMm } : null
     },
+    hourly24,
     forecast7d,
     districts
   };

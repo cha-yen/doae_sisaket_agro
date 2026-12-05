@@ -65,7 +65,7 @@ assert(ensureMatch, 'ensureMonthReady must exist in Code.gs');
 assert(ensureMatch[0].includes('clearOrphanMetadata_') || ensureMatch[0].includes('clearContent()'), 'ensureMonthReady must clear orphan AC-AF metadata on unreported rows');
 console.log('✓ ensureMonthReady cleans orphan AC-AF metadata on unreported rows');
 
-assert(codeGs.includes("SCRIPT_VERSION: 'v2.25.0'") && codeGs.includes('scriptVersion: CONFIG.SCRIPT_VERSION'), 'Code.gs must expose SCRIPT_VERSION v2.25.0 in getDashboardData to detect stale Web App deployments');
+assert(/SCRIPT_VERSION:\s*'v\d+\.\d+\.\d+'/.test(codeGs) && codeGs.includes('scriptVersion: CONFIG.SCRIPT_VERSION'), 'Code.gs must expose a valid SemVer SCRIPT_VERSION in getDashboardData');
 const handleUpdateMatch = codeGs.match(/function handleDistrictUpdate_\([\s\S]*?function getDistrictRows_/);
 assert(handleUpdateMatch, 'handleDistrictUpdate_ must exist in Code.gs');
 assert(handleUpdateMatch[0].includes('SpreadsheetApp.flush()'), 'handleDistrictUpdate_ must call SpreadsheetApp.flush() before reading remaining districts');

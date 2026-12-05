@@ -97,10 +97,10 @@ console.log('✓ Root History Router (src/App.jsx) and compact /crops back butto
 const overviewFiles = [
   'src/modules/overview/OverviewModule.jsx',
   'src/modules/overview/components/OverviewHeader.jsx',
-  'src/modules/overview/components/CropsSummaryBentoCard.jsx',
-  'src/modules/overview/components/ProvinceWeatherBentoCard.jsx',
-  'src/modules/overview/components/WeatherForecastCard.jsx',
-  'src/modules/overview/components/DistrictWeatherRankCard.jsx'
+  'src/modules/overview/components/CropsOverviewCard.jsx',
+  'src/modules/overview/components/WeatherOverviewCard.jsx',
+  'src/modules/overview/components/EnvironmentOverviewCard.jsx',
+  'src/modules/overview/components/ProvincialHighlightsBar.jsx'
 ];
 
 let overviewBundle = '';
@@ -115,6 +115,7 @@ for (const rel of overviewFiles) {
 
 assert(overviewBundle.includes('/api/dashboard'), 'OverviewModule must fetch real crops summary from /api/dashboard');
 assert(overviewBundle.includes('/api/agro?type=weather'), 'OverviewModule must fetch real Sisaket weather from /api/agro?type=weather');
+assert(overviewBundle.includes('/api/agro?type=environment'), 'OverviewModule must fetch real Sisaket PM2.5 from /api/agro?type=environment');
 assert(!/Coming Soon|เร็วๆ นี้|กำลังพัฒนา/i.test(overviewBundle), 'Overview Hub must NOT contain Coming Soon placeholder cards');
 assert(!/<EChartBox[^>]*onClick=/.test(overviewBundle), 'Overview charts must NOT attach onClick handlers to EChartBox');
 assert(!overviewBundle.includes('shadowBlur'), 'Overview forecast wave lines must NOT use shadowBlur');

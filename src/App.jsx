@@ -3,10 +3,29 @@ import OverviewModule from './modules/overview/OverviewModule';
 import ScreenLoaderOverlay from './shared/components/ScreenLoaderOverlay';
 
 const CropsModule = lazy(() => import('./modules/crops/CropsModule'));
+const WeatherModule = lazy(() => import('./modules/weather/WeatherModule'));
+const EnvironmentModule = lazy(() => import('./modules/environment/EnvironmentModule'));
+
+const VALID_ROUTES = new Set(['/', '/crops', '/weather', '/environment']);
+
+const ROUTE_TITLES = {
+  '/': 'ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ | สำนักงานเกษตรจังหวัดศรีสะเกษ',
+  '/crops': 'ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด | ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ',
+  '/weather': 'สภาพอากาศและพยากรณ์ 22 อำเภอ | ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ',
+  '/environment': 'คุณภาพอากาศและฝุ่น PM2.5 | ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ'
+};
 
 function resolveRoutePath(pathname) {
   const clean = (pathname || '/').replace(/\/+$/, '') || '/';
-  return clean === '/crops' ? '/crops' : '/';
+  return VALID_ROUTES.has(clean) ? clean : '/';
+}
+
+function LazyFallback({ message }) {
+  return (
+    <div className="min-h-screen bg-[#F4F6FA]">
+      <ScreenLoaderOverlay show={true} type="main" message={message} />
+    </div>
+  );
 }
 
 export default function App() {
@@ -34,24 +53,32 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = route === '/crops'
-      ? 'ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด | ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ'
-      : 'ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ | สำนักงานเกษตรจังหวัดศรีสะเกษ';
+    document.title = ROUTE_TITLES[route] || ROUTE_TITLES['/'];
   }, [route]);
 
   if (route === '/crops') {
     return (
-      <Suspense
-        fallback={
-          <div className="min-h-screen bg-[#F4F6FA]">
-            <ScreenLoaderOverlay show={true} type="main" message="กำลังเปิดระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด..." />
-          </div>
-        }
-      >
+      <Suspense fallback={<LazyFallback message="กำลังเปิดระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด..." />}>
         <CropsModule onBackHome={() => navigate('/')} />
       </Suspense>
     );
   }
 
-  return <OverviewModule onOpenCrops={() => navigate('/crops')} />;
+  if (route === '/weather') {
+    return (
+      <Suspense fallback={<LazyFallback message="กำลังเปิดข้อมูลสภาพอากาศ 22 อำเภอจังหวัดศรีสะเกษ..." />}>
+        <WeatherModule onBackHome={() => navigate('/')} />
+      </Suspense>
+    );
+  }
+
+  if (route === '/environment') {
+    return (
+      <Suspense fallback={<LazyFallback message="กำลังเปิดข้อมูลคุณภาพอากาศและฝุ่น PM2.5..." />}>
+        <EnvironmentModule onBackHome={() => navigate('/')} />
+      </Suspense>
+    );
+  }
+
+  return <OverviewModule onNavigate={navigate} />;
 }
