@@ -127,10 +127,8 @@ export default function WeatherHourlyCard({ districtName, hourly24, isReady }) {
   return (
     <section className="exec-card-light rounded-3xl p-6 sm:p-7 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-center shrink-0">
-            <Clock className="w-5 h-5 text-amber-600" />
-          </div>
+        <div className="flex items-start gap-3">
+          <Clock className="w-6 h-6 text-amber-600 shrink-0 mt-0.5" />
           <div>
             <h2 className="font-bold text-base sm:text-lg text-slate-800">
               พยากรณ์รายชั่วโมง 24 ชั่วโมงข้างหน้า · อ.{districtName}

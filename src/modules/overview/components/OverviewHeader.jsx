@@ -15,6 +15,8 @@ export default function OverviewHeader({
   onNavigate,
   onOpenModal
 }) {
+  const pillCls = 'bg-white text-slate-700 border border-slate-200/80 shadow-[0_8px_25px_-6px_rgba(15,23,42,0.06)]';
+
   return (
     <header className="sticky top-0 z-30 backdrop-blur-md bg-[#F4F6FA]/85 no-print">
       <div className="max-w-[1560px] mx-auto px-4 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
@@ -34,9 +36,36 @@ export default function OverviewHeader({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5" ref={navActionsRef}>
-          <div className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200/80 shadow-[0_8px_25px_-6px_rgba(15,23,42,0.06)]">
-            <Calendar className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+        <div className="flex items-center gap-2" ref={navActionsRef}>
+          <nav aria-label="ระบบย่อยศูนย์ข้อมูลการเกษตร" className="hidden lg:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onNavigate('/crops')}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition hover:bg-emerald-50/70 hover:text-emerald-700 hover:border-emerald-500/35 active:scale-95 cursor-pointer ${pillCls}`}
+            >
+              <Sprout className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>พืชเศรษฐกิจ 12 ชนิด</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/weather')}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition hover:bg-sky-50/70 hover:text-sky-700 hover:border-sky-500/35 active:scale-95 cursor-pointer ${pillCls}`}
+            >
+              <CloudSun className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+              <span>สภาพอากาศ</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/environment')}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition hover:bg-teal-50/70 hover:text-teal-700 hover:border-teal-500/35 active:scale-95 cursor-pointer ${pillCls}`}
+            >
+              <Wind className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+              <span>ฝุ่น PM2.5</span>
+            </button>
+          </nav>
+
+          <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold bg-white/80 text-slate-500 border border-slate-200/70">
+            <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <span>{todayLabel}</span>
           </div>
 
@@ -46,10 +75,10 @@ export default function OverviewHeader({
                 type="button"
                 onClick={() => setOpenDropdown(openDropdown === 'more' ? null : 'more')}
                 aria-label="เมนูตัวเลือกหลัก"
-                className={`w-10 h-10 rounded-full flex items-center justify-center border outline-none focus:outline-none transition cursor-pointer bg-white text-slate-700 shadow-[0_8px_25px_-6px_rgba(15,23,42,0.06)] ${
+                className={`w-10 h-10 rounded-full flex items-center justify-center outline-none focus:outline-none transition cursor-pointer ${pillCls} ${
                   openDropdown === 'more'
                     ? 'border-emerald-500/40 text-emerald-600'
-                    : 'border-slate-200/80 hover:bg-emerald-50 hover:text-emerald-600'
+                    : 'hover:bg-emerald-50 hover:text-emerald-600'
                 }`}
               >
                 <MoreVertical className="w-4 h-4" />
@@ -58,31 +87,33 @@ export default function OverviewHeader({
 
             {openDropdown === 'more' && (
               <div className="absolute right-0 mt-2.5 w-76 rounded-2xl bg-white shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border border-slate-100 p-2 z-50 space-y-0.5 text-sm font-semibold text-slate-700 whitespace-nowrap">
-                <button
-                  type="button"
-                  onClick={() => { setOpenDropdown(null); onNavigate('/crops'); }}
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
-                >
-                  <Sprout className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>พืชเศรษฐกิจ 12 ชนิด</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setOpenDropdown(null); onNavigate('/weather'); }}
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
-                >
-                  <CloudSun className="w-4 h-4 text-sky-600 shrink-0" />
-                  <span>สภาพอากาศ 22 อำเภอ</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setOpenDropdown(null); onNavigate('/environment'); }}
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
-                >
-                  <Wind className="w-4 h-4 text-teal-600 shrink-0" />
-                  <span>คุณภาพอากาศและฝุ่น PM2.5</span>
-                </button>
-                <div className="my-1 border-t border-slate-100" />
+                <div className="lg:hidden space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => { setOpenDropdown(null); onNavigate('/crops'); }}
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
+                  >
+                    <Sprout className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>พืชเศรษฐกิจ 12 ชนิด</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setOpenDropdown(null); onNavigate('/weather'); }}
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-sky-50 hover:text-sky-700 transition cursor-pointer"
+                  >
+                    <CloudSun className="w-4 h-4 text-sky-600 shrink-0" />
+                    <span>สภาพอากาศ</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setOpenDropdown(null); onNavigate('/environment'); }}
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-teal-50 hover:text-teal-700 transition cursor-pointer"
+                  >
+                    <Wind className="w-4 h-4 text-teal-600 shrink-0" />
+                    <span>ฝุ่น PM2.5</span>
+                  </button>
+                  <div className="my-1 border-t border-slate-100" />
+                </div>
                 <button
                   type="button"
                   onClick={onRefresh}

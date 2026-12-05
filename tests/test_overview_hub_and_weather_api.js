@@ -99,9 +99,10 @@ const overviewFiles = [
   'src/modules/overview/components/OverviewHeader.jsx',
   'src/modules/overview/components/CropsOverviewCard.jsx',
   'src/modules/overview/components/WeatherOverviewCard.jsx',
-  'src/modules/overview/components/EnvironmentOverviewCard.jsx',
-  'src/modules/overview/components/ProvincialHighlightsBar.jsx'
+  'src/modules/overview/components/EnvironmentOverviewCard.jsx'
 ];
+
+assert(!fs.existsSync(path.join(ROOT, 'src', 'modules', 'overview', 'components', 'ProvincialHighlightsBar.jsx')), 'ProvincialHighlightsBar.jsx must be deleted');
 
 let overviewBundle = '';
 for (const rel of overviewFiles) {
@@ -110,8 +111,26 @@ for (const rel of overviewFiles) {
   const src = fs.readFileSync(full, 'utf-8');
   assert(!/^\s*\/\/|^\s*\/\*|\*\//m.test(src), `Zero comments rule violated in ${rel}`);
   assert(src.split(/\r?\n/).length <= 1000, `Hard 1,000-line ceiling violated in ${rel}`);
+  assert(!/w-(?:9|10|11|12|13) h-(?:9|10|11|12|13) rounded-(?:xl|2xl) bg-/.test(src), `Frameless icon rule violated in ${rel}`);
   overviewBundle += '\n' + src;
 }
+
+const overviewModuleSrc = fs.readFileSync(path.join(ROOT, 'src', 'modules', 'overview', 'OverviewModule.jsx'), 'utf-8');
+assert(overviewModuleSrc.includes('lg:col-span-7') && overviewModuleSrc.includes('lg:col-span-5'), 'OverviewModule must use Asymmetric 7:5 Bento grid');
+assert(overviewModuleSrc.includes('setInterval'), 'OverviewModule must tick live countdown every second');
+
+const overviewHeaderSrc = fs.readFileSync(path.join(ROOT, 'src', 'modules', 'overview', 'components', 'OverviewHeader.jsx'), 'utf-8');
+assert(overviewHeaderSrc.includes('พืชเศรษฐกิจ 12 ชนิด') && overviewHeaderSrc.includes('สภาพอากาศ') && overviewHeaderSrc.includes('ฝุ่น PM2.5'), 'OverviewHeader must provide direct Top Navbar links to all 3 sub-pages');
+
+for (const cardFile of ['CropsOverviewCard.jsx', 'WeatherOverviewCard.jsx', 'EnvironmentOverviewCard.jsx']) {
+  const cardSrc = fs.readFileSync(path.join(ROOT, 'src', 'modules', 'overview', 'components', cardFile), 'utf-8');
+  assert(cardSrc.includes('ArrowUpRight') && cardSrc.includes('เพิ่มเติม'), `${cardFile} must place frameless "เพิ่มเติม ↗" button at top-right`);
+  assert(!cardSrc.includes('w-full inline-flex items-center justify-center'), `${cardFile} must NOT render heavy full-width bottom CTA button`);
+}
+
+const cropsCardSrc = fs.readFileSync(path.join(ROOT, 'src', 'modules', 'overview', 'components', 'CropsOverviewCard.jsx'), 'utf-8');
+assert(cropsCardSrc.includes('cycleInfo?.mainNumber') || cropsCardSrc.includes('cycleInfo.mainNumber'), 'CropsOverviewCard must display live reporting-cycle countdown');
+assert(cropsCardSrc.includes('cropTotals'), 'CropsOverviewCard must render Top 3 crops from cropTotals');
 
 assert(overviewBundle.includes('/api/dashboard'), 'OverviewModule must fetch real crops summary from /api/dashboard');
 assert(overviewBundle.includes('/api/agro?type=weather'), 'OverviewModule must fetch real Sisaket weather from /api/agro?type=weather');
@@ -119,8 +138,7 @@ assert(overviewBundle.includes('/api/agro?type=environment'), 'OverviewModule mu
 assert(!/Coming Soon|เร็วๆ นี้|กำลังพัฒนา/i.test(overviewBundle), 'Overview Hub must NOT contain Coming Soon placeholder cards');
 assert(!/<EChartBox[^>]*onClick=/.test(overviewBundle), 'Overview charts must NOT attach onClick handlers to EChartBox');
 assert(!overviewBundle.includes('shadowBlur'), 'Overview forecast wave lines must NOT use shadowBlur');
-assert(overviewBundle.includes('GROUP_COLORS[name]?.main'), 'CropsSummaryBentoCard must read hex color from GROUP_COLORS[name].main');
 assert(!/bg-violet-|text-violet-|border-violet-|from-violet-|to-violet-/.test(overviewBundle), 'Overview Hub must avoid violet/lavender slop');
-console.log('✓ Executive Bento Hub components verified (real APIs, zero placeholders, /taste polish, zero comments)');
+console.log('✓ Executive Asymmetric 7:5 Bento Hub verified (real APIs, Top Navbar links, เพิ่มเติม ↗, frameless icons, live countdown, zero comments)');
 
 console.log('\n--- ALL v2.25.0 OVERVIEW HUB & WEATHER API TESTS PASSED ---');

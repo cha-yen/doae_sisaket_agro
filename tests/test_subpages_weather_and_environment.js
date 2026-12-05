@@ -108,8 +108,7 @@ const compactLandingFiles = [
   'src/modules/overview/components/OverviewHeader.jsx',
   'src/modules/overview/components/CropsOverviewCard.jsx',
   'src/modules/overview/components/WeatherOverviewCard.jsx',
-  'src/modules/overview/components/EnvironmentOverviewCard.jsx',
-  'src/modules/overview/components/ProvincialHighlightsBar.jsx'
+  'src/modules/overview/components/EnvironmentOverviewCard.jsx'
 ];
 let landingBundle = '';
 for (const rel of compactLandingFiles) {
@@ -122,7 +121,8 @@ for (const rel of compactLandingFiles) {
 assert(!landingBundle.includes('<EChartBox'), 'Compact Landing (/) must NOT embed deep ECharts — keep deep charts inside sub-pages');
 assert(!fs.existsSync(path.join(ROOT, 'src', 'modules', 'overview', 'components', 'WeatherForecastCard.jsx')), 'Old deep WeatherForecastCard must be moved out of overview');
 assert(!fs.existsSync(path.join(ROOT, 'src', 'modules', 'overview', 'components', 'DistrictWeatherRankCard.jsx')), 'Old deep DistrictWeatherRankCard must be moved out of overview');
-console.log('✓ Compact Landing (/) verified: 3 balanced summary cards + ProvincialHighlightsBar, zero deep charts');
+assert(!fs.existsSync(path.join(ROOT, 'src', 'modules', 'overview', 'components', 'ProvincialHighlightsBar.jsx')), 'ProvincialHighlightsBar.jsx must be deleted');
+console.log('✓ Compact Asymmetric 7:5 Landing (/) verified: 3 cards, zero deep charts, zero highlights bar');
 
 const weatherFiles = [
   'src/modules/weather/WeatherModule.jsx',
@@ -142,6 +142,7 @@ for (const rel of weatherFiles) {
   weatherBundle += '\n' + src;
 }
 assert(weatherBundle.includes('ศูนย์ข้อมูลฯ') && weatherBundle.includes('onBackHome'), '/weather must include back button to Landing');
+assert(!/w-(?:9|10|11|12|13) h-(?:9|10|11|12|13) rounded-(?:xl|2xl) bg-/.test(weatherBundle), '/weather icons must be frameless');
 assert(!/<EChartBox[^>]*onClick=/.test(weatherBundle), '/weather charts must not attach onClick handlers');
 assert(!weatherBundle.includes('shadowBlur'), '/weather chart lines must not use shadowBlur');
 
@@ -163,6 +164,7 @@ for (const rel of envFiles) {
   envBundle += '\n' + src;
 }
 assert(envBundle.includes('ศูนย์ข้อมูลฯ') && envBundle.includes('onBackHome'), '/environment must include back button to Landing');
+assert(!/w-(?:9|10|11|12|13) h-(?:9|10|11|12|13) rounded-(?:xl|2xl) bg-/.test(envBundle), '/environment icons must be frameless');
 assert(envBundle.includes('37.5'), '/environment must display Thai PCD 37.5 ug/m3 standard threshold');
 assert(!/<EChartBox[^>]*onClick=/.test(envBundle), '/environment charts must not attach onClick handlers');
 assert(!envBundle.includes('shadowBlur'), '/environment chart lines must not use shadowBlur');

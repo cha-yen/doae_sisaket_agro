@@ -113,10 +113,8 @@ export default function EnvironmentTrendCard({ districtName, hourly48, isReady }
   return (
     <section className="exec-card-light rounded-3xl p-6 sm:p-7 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-teal-50 border border-teal-200/70 flex items-center justify-center shrink-0">
-            <Activity className="w-5 h-5 text-teal-600" />
-          </div>
+        <div className="flex items-start gap-3">
+          <Activity className="w-6 h-6 text-teal-600 shrink-0 mt-0.5" />
           <div>
             <h2 className="font-bold text-base sm:text-lg text-slate-800">
               แนวโน้มค่าฝุ่น PM2.5 รอบ 48 ชั่วโมง · อ.{districtName}
