@@ -1,16 +1,16 @@
 export const CROP_META = [
-  { name: 'ข้าวขาวดอกมะลิ 105', short: 'ข้าวหอมมะลิ', group: 'สินค้าข้าว', icon: './icon_plant/ข้าวหอมมะลิ.png', image: './crops/jasmine-rice.jpg' },
-  { name: 'หอมแดง', short: 'หอมแดง', group: 'พืชผัก', icon: './icon_plant/หอมแดง.png', image: './crops/shallot.jpg' },
-  { name: 'กระเทียม', short: 'กระเทียม', group: 'พืชผัก', icon: './icon_plant/กระเทียม.png', image: './crops/garlic.jpg' },
-  { name: 'พริก', short: 'พริก', group: 'พืชผัก', icon: './icon_plant/พริก.png', image: './crops/chili.jpg' },
-  { name: 'ข้าวโพดเลี้ยงสัตว์', short: 'ข้าวโพด', group: 'พืชไร่', icon: './icon_plant/ข้าวโพด.png', image: './crops/maize.jpg' },
-  { name: 'มันสำปะหลังโรงงาน', short: 'มันสำปะหลัง', group: 'พืชไร่', icon: './icon_plant/มันสำปะหลัง.png', image: './crops/cassava.jpg' },
-  { name: 'อ้อยโรงงาน', short: 'อ้อยโรงงาน', group: 'พืชไร่', icon: './icon_plant/อ้อยโรงงาน.png', image: './crops/sugarcane.jpg' },
-  { name: 'ทุเรียน', short: 'ทุเรียน', group: 'ไม้ผล', icon: './icon_plant/ทุเรียน.png', image: './crops/durian.jpg' },
-  { name: 'ส้มโอ', short: 'ส้มโอ', group: 'ไม้ผล', icon: './icon_plant/ส้มโอ.png', image: './crops/pomelo.jpg' },
-  { name: 'มะพร้าว', short: 'มะพร้าว', group: 'ไม้ยืนต้น', icon: './icon_plant/มะพร้าว.png', image: './crops/coconut.jpg' },
-  { name: 'ยางพารา', short: 'ยางพารา', group: 'ไม้ยืนต้น', icon: './icon_plant/ยางพารา.png', image: './crops/rubber.jpg' },
-  { name: 'ปาล์มน้ำมัน', short: 'ปาล์มน้ำมัน', group: 'ไม้ยืนต้น', icon: './icon_plant/ปาล์มน้ำมัน.png', image: './crops/oil-palm.jpg' }
+  { name: 'ข้าวขาวดอกมะลิ 105', short: 'ข้าวหอมมะลิ', group: 'สินค้าข้าว', icon: './icon_plant/ข้าวหอมมะลิ.png', iconSm: '/icon_plant/sm/ข้าวหอมมะลิ.webp', image: './crops/jasmine-rice.jpg' },
+  { name: 'หอมแดง', short: 'หอมแดง', group: 'พืชผัก', icon: './icon_plant/หอมแดง.png', iconSm: '/icon_plant/sm/หอมแดง.webp', image: './crops/shallot.jpg' },
+  { name: 'กระเทียม', short: 'กระเทียม', group: 'พืชผัก', icon: './icon_plant/กระเทียม.png', iconSm: '/icon_plant/sm/กระเทียม.webp', image: './crops/garlic.jpg' },
+  { name: 'พริก', short: 'พริก', group: 'พืชผัก', icon: './icon_plant/พริก.png', iconSm: '/icon_plant/sm/พริก.webp', image: './crops/chili.jpg' },
+  { name: 'ข้าวโพดเลี้ยงสัตว์', short: 'ข้าวโพด', group: 'พืชไร่', icon: './icon_plant/ข้าวโพด.png', iconSm: '/icon_plant/sm/ข้าวโพด.webp', image: './crops/maize.jpg' },
+  { name: 'มันสำปะหลังโรงงาน', short: 'มันสำปะหลัง', group: 'พืชไร่', icon: './icon_plant/มันสำปะหลัง.png', iconSm: '/icon_plant/sm/มันสำปะหลัง.webp', image: './crops/cassava.jpg' },
+  { name: 'อ้อยโรงงาน', short: 'อ้อยโรงงาน', group: 'พืชไร่', icon: './icon_plant/อ้อยโรงงาน.png', iconSm: '/icon_plant/sm/อ้อยโรงงาน.webp', image: './crops/sugarcane.jpg' },
+  { name: 'ทุเรียน', short: 'ทุเรียน', group: 'ไม้ผล', icon: './icon_plant/ทุเรียน.png', iconSm: '/icon_plant/sm/ทุเรียน.webp', image: './crops/durian.jpg' },
+  { name: 'ส้มโอ', short: 'ส้มโอ', group: 'ไม้ผล', icon: './icon_plant/ส้มโอ.png', iconSm: '/icon_plant/sm/ส้มโอ.webp', image: './crops/pomelo.jpg' },
+  { name: 'มะพร้าว', short: 'มะพร้าว', group: 'ไม้ยืนต้น', icon: './icon_plant/มะพร้าว.png', iconSm: '/icon_plant/sm/มะพร้าว.webp', image: './crops/coconut.jpg' },
+  { name: 'ยางพารา', short: 'ยางพารา', group: 'ไม้ยืนต้น', icon: './icon_plant/ยางพารา.png', iconSm: '/icon_plant/sm/ยางพารา.webp', image: './crops/rubber.jpg' },
+  { name: 'ปาล์มน้ำมัน', short: 'ปาล์มน้ำมัน', group: 'ไม้ยืนต้น', icon: './icon_plant/ปาล์มน้ำมัน.png', iconSm: '/icon_plant/sm/ปาล์มน้ำมัน.webp', image: './crops/oil-palm.jpg' }
 ];
 
 export const GROUP_COLORS = {
