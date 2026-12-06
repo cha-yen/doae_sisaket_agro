@@ -230,7 +230,7 @@ export default function OverviewModule({ onNavigate }) {
             />
           </div>
 
-          <div className="lg:col-span-5 flex flex-col gap-6">
+          <div className="lg:col-span-5 flex flex-col gap-6 [&>article]:flex-1">
             <WeatherOverviewCard
               weatherData={weatherData}
               weatherLoading={weatherLoading}

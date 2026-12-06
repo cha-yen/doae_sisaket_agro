@@ -130,7 +130,23 @@ for (const cardFile of ['CropsOverviewCard.jsx', 'WeatherOverviewCard.jsx', 'Env
 
 const cropsCardSrc = fs.readFileSync(path.join(ROOT, 'src', 'modules', 'overview', 'components', 'CropsOverviewCard.jsx'), 'utf-8');
 assert(cropsCardSrc.includes('cycleInfo?.mainNumber') || cropsCardSrc.includes('cycleInfo.mainNumber'), 'CropsOverviewCard must display live reporting-cycle countdown');
-assert(cropsCardSrc.includes('cropTotals'), 'CropsOverviewCard must render Top 3 crops from cropTotals');
+assert(cropsCardSrc.includes('CROP_META'), 'CropsOverviewCard must render all 12 crops from CROP_META');
+assert(cropsCardSrc.includes('iconSm') && cropsCardSrc.includes('w-8 h-8'), 'CropsOverviewCard must render 32x32 frameless Retina WebP plant icons via iconSm');
+assert(!cropsCardSrc.includes('พืชเศรษฐกิจเด่น 3 อันดับแรก'), 'CropsOverviewCard must replace Top 3 heading with all 12 crops');
+assert(!cropsCardSrc.includes('เรียงตามพื้นที่เพาะปลูก'), 'CropsOverviewCard must NOT show removed sort subtitle');
+assert(!cropsCardSrc.includes('{idx + 1}.'), 'CropsOverviewCard must NOT display numeric rank indices');
+
+const { CROP_META } = await import('../src/shared/constants/crops.js');
+assert.strictEqual(CROP_META.length, 12, 'CROP_META must contain 12 crops');
+let totalWebpBytes = 0;
+for (const crop of CROP_META) {
+  assert(crop.iconSm && crop.iconSm.startsWith('/icon_plant/sm/') && crop.iconSm.endsWith('.webp'), `Missing iconSm WebP path for ${crop.name}`);
+  const iconFull = path.join(ROOT, 'public', crop.iconSm.replace(/^\//, ''));
+  assert(fs.existsSync(iconFull), `Optimized WebP icon file missing: ${crop.iconSm}`);
+  totalWebpBytes += fs.statSync(iconFull).size;
+}
+assert(totalWebpBytes < 80 * 1024, `All 12 optimized WebP icons must total < 80 KB (got ${(totalWebpBytes / 1024).toFixed(1)} KB)`);
+console.log(`✓ All 12 Retina WebP plant icons verified (${(totalWebpBytes / 1024).toFixed(1)} KB total < 80 KB)`);
 
 assert(overviewBundle.includes('/api/dashboard'), 'OverviewModule must fetch real crops summary from /api/dashboard');
 assert(overviewBundle.includes('/api/agro?type=weather'), 'OverviewModule must fetch real Sisaket weather from /api/agro?type=weather');
