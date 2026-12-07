@@ -32,6 +32,8 @@ export default function App() {
   const [route, setRoute] = useState(() =>
     typeof window !== 'undefined' ? resolveRoutePath(window.location.pathname) : '/'
   );
+  const [displayedRoute, setDisplayedRoute] = useState(route);
+  const [isLeaving, setIsLeaving] = useState(false);
 
   const navigate = useCallback(targetPath => {
     const nextRoute = resolveRoutePath(targetPath);
@@ -39,46 +41,49 @@ export default function App() {
       window.history.pushState({}, '', nextRoute);
     }
     setRoute(nextRoute);
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
   }, []);
 
   useEffect(() => {
-    const handlePopState = () => {
-      setRoute(resolveRoutePath(window.location.pathname));
-    };
+    const handlePopState = () => setRoute(resolveRoutePath(window.location.pathname));
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   useEffect(() => {
+    if (route === displayedRoute) return undefined;
+    setIsLeaving(true);
+    const timer = setTimeout(() => {
+      setDisplayedRoute(route);
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'instant' });
+      setIsLeaving(false);
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [route, displayedRoute]);
+
+  useEffect(() => {
     document.title = ROUTE_TITLES[route] || ROUTE_TITLES['/'];
   }, [route]);
 
-  if (route === '/crops') {
-    return (
+  const pageNode =
+    displayedRoute === '/crops' ? (
       <Suspense fallback={<LazyFallback message="กำลังเปิดระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด..." />}>
         <CropsModule onBackHome={() => navigate('/')} />
       </Suspense>
-    );
-  }
-
-  if (route === '/weather') {
-    return (
+    ) : displayedRoute === '/weather' ? (
       <Suspense fallback={<LazyFallback message="กำลังเปิดข้อมูลสภาพอากาศ 22 อำเภอจังหวัดศรีสะเกษ..." />}>
         <WeatherModule onBackHome={() => navigate('/')} />
       </Suspense>
-    );
-  }
-
-  if (route === '/environment') {
-    return (
+    ) : displayedRoute === '/environment' ? (
       <Suspense fallback={<LazyFallback message="กำลังเปิดข้อมูลคุณภาพอากาศและฝุ่น PM2.5..." />}>
         <EnvironmentModule onBackHome={() => navigate('/')} />
       </Suspense>
+    ) : (
+      <OverviewModule onNavigate={navigate} />
     );
-  }
 
-  return <OverviewModule onNavigate={navigate} />;
+  return (
+    <div key={displayedRoute} className={`page-enter transition-opacity duration-150 ease-out ${isLeaving ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+      {pageNode}
+    </div>
+  );
 }

@@ -10,7 +10,7 @@ export default function ScreenLoaderOverlay({
 }) {
   const [dots, setDots] = useState(1);
   const [mounted, setMounted] = useState(show);
-  const [visible, setVisible] = useState(show);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     if (show) {
@@ -53,7 +53,7 @@ export default function ScreenLoaderOverlay({
     <div
       role="status"
       aria-live="polite"
-      className={`no-print fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-900/45 backdrop-blur-2xl select-none p-4 transition-all duration-400 ease-out ${
+      className={`no-print fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white/55 backdrop-blur-md select-none p-4 transition-all duration-400 ease-out ${
         visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
     >
@@ -65,26 +65,26 @@ export default function ScreenLoaderOverlay({
             children
           ) : type === 'excel' ? (
             <div className="relative flex items-center justify-center w-24 h-24">
-              <div className="absolute inset-0 rounded-2xl border-2 border-emerald-500/30 animate-ping [animation-duration:2s]" />
-              <div className="w-16 h-16 rounded-2xl bg-emerald-950/80 border border-emerald-500/40 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.35)]">
-                <FileSpreadsheet className="w-8 h-8 text-emerald-400 animate-pulse" />
+              <div className="absolute inset-0 rounded-2xl border-2 border-emerald-500/25 animate-ping [animation-duration:2s]" />
+              <div className="w-16 h-16 rounded-2xl bg-emerald-50/95 border border-emerald-200/80 flex items-center justify-center shadow-[0_10px_28px_rgba(5,150,105,0.18)]">
+                <FileSpreadsheet className="w-8 h-8 text-emerald-600 animate-pulse" />
               </div>
             </div>
           ) : type === 'pdf' ? (
             <div className="relative flex items-center justify-center w-24 h-24">
-              <div className="absolute inset-0 rounded-2xl border-2 border-rose-500/30 animate-ping [animation-duration:2s]" />
-              <div className="w-16 h-16 rounded-2xl bg-rose-950/80 border border-rose-500/40 flex items-center justify-center shadow-[0_0_20px_rgba(244,63,94,0.35)]">
-                <Printer className="w-8 h-8 text-rose-400 animate-pulse" />
+              <div className="absolute inset-0 rounded-2xl border-2 border-rose-500/25 animate-ping [animation-duration:2s]" />
+              <div className="w-16 h-16 rounded-2xl bg-rose-50/95 border border-rose-200/80 flex items-center justify-center shadow-[0_10px_28px_rgba(225,29,72,0.18)]">
+                <Printer className="w-8 h-8 text-rose-600 animate-pulse" />
               </div>
             </div>
           ) : (
-            <SpeederLoader color="#34d399" />
+            <SpeederLoader color="#059669" />
           )}
         </div>
 
-        <h3 className="text-base sm:text-lg font-bold text-white tracking-tight drop-shadow-sm flex items-center justify-center">
+        <h3 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight flex items-center justify-center">
           <span>{cleanMessage}</span>
-          <span className="inline-block w-8 text-left font-mono text-emerald-400 font-extrabold text-lg sm:text-xl ml-1">
+          <span className="inline-block w-8 text-left font-mono text-emerald-600 font-extrabold text-lg sm:text-xl ml-1">
             {'.'.repeat(dots)}
           </span>
         </h3>

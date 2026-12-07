@@ -106,24 +106,26 @@ assert(!manualModalMatch[0].includes('text-[11px]'), 'Manual modal must not cont
 assert(manualModalMatch[0].includes('sm:text-[14px]') || manualModalMatch[0].includes('sm:text-[14.5px]'), 'Modal must have comfortable 14px text scale');
 console.log('✅ Test 5 Passed: Single Noto Sans Thai font system, trimmed note, enlarged modal width, and comfortable typography scale verified');
 
-// Test 6: Translucent Dark Glass Loader Overlay with Optical Vertical Centering (v2.10.1)
+// Test 6: Light Frosted Glass Loader Overlay with Optical Vertical Centering (v2.31.0)
 const overlayPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'ScreenLoaderOverlay.jsx');
 assert(fs.existsSync(overlayPath), 'ScreenLoaderOverlay.jsx must exist');
 const overlayContent = fs.readFileSync(overlayPath, 'utf8');
-assert(overlayContent.includes('backdrop-blur-2xl') || overlayContent.includes('backdrop-blur-xl'), 'ScreenLoaderOverlay must use heavy blur to diffuse background');
-assert(overlayContent.includes('bg-slate-900/45') || overlayContent.includes('bg-slate-900/40'), 'ScreenLoaderOverlay must use translucent dark glass');
+assert(overlayContent.includes('backdrop-blur-md'), 'ScreenLoaderOverlay must use airy backdrop-blur-md frosted glass');
+assert(overlayContent.includes('bg-white/55'), 'ScreenLoaderOverlay must use light frosted glass bg-white/55');
+assert(!overlayContent.includes('bg-slate-900/45') && !overlayContent.includes('backdrop-blur-2xl'), 'ScreenLoaderOverlay must NOT use heavy opaque dark backdrop');
+assert(overlayContent.includes('text-slate-800') && overlayContent.includes('#059669'), 'ScreenLoaderOverlay must use dark slate text and crisp emerald #059669 speeder on light glass');
 assert(overlayContent.includes('document.body.style.overflow'), 'ScreenLoaderOverlay must lock body scroll during loading');
 assert(overlayContent.includes('-translate-y-6') && overlayContent.includes('sm:-translate-y-8'), 'ScreenLoaderOverlay content container must use optical vertical centering (-translate-y-6 sm:-translate-y-8)');
 
 const currentAppJsx = appJsxContent;
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
-console.log('✅ Test 6 Passed: Translucent dark glass loader overlay with optical vertical centering verified');
+console.log('✅ Test 6 Passed: Light Frosted Glass loader overlay with optical vertical centering verified');
 
-// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.30.0)
+// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.31.0)
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
 assert(aboutModalMatch, 'About modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(aboutContent.includes('v2.30.0'), 'About modal must display version badge v2.30.0');
+assert(aboutContent.includes('v2.31.0'), 'About modal must display version badge v2.31.0');
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
 assert(aboutContent.includes('ข้อมูลระบบและวัตถุประสงค์'), 'Card 1 header must state ข้อมูลระบบและวัตถุประสงค์');
@@ -132,7 +134,7 @@ assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain clut
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.30.0) verified');
+console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.31.0) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx');
@@ -215,5 +217,19 @@ console.log('✅ Test 12 Passed: DataTableSection uniform 0 vs dash statistical 
 // Test 13: Independent History Rai/HH Inversion Normalization (v2.14.3)
 assert(currentApp.includes('isHistInverted'), 'App.jsx normalizeDataset must independently check each history item for Rai/HH inversion even when current month total is 0');
 console.log('✅ Test 13 Passed: Independent history Rai/HH normalization verified');
+
+// Test 14: 700ms Loader Minimum Duration & Smooth Two-Way Route Transitions (v2.31.0)
+const cropsModSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'crops', 'CropsModule.jsx'), 'utf8');
+assert(cropsModSrc.includes('MIN_LOADER_DURATION_MS = 700'), 'CropsModule must define MIN_LOADER_DURATION_MS = 700 (0.7s)');
+assert(!cropsModSrc.includes('minInitialWait = 3000') && !cropsModSrc.includes('minDuration = 3000'), 'CropsModule must NOT enforce legacy 3000ms loader waits');
+assert(!cropsModSrc.includes('minDuration = 1200'), 'CropsModule Excel export must use unified 700ms minimum duration');
+
+const rootAppSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'App.jsx'), 'utf8');
+assert(rootAppSrc.includes('displayedRoute') && rootAppSrc.includes('transition-opacity duration-150'), 'src/App.jsx must perform smooth fade-out route transitions on navigate/back/popstate');
+assert(rootAppSrc.includes('page-enter'), 'src/App.jsx must apply .page-enter smooth entrance animation on route swap');
+
+assert(indexCssContent.includes('@keyframes pageEnter') && indexCssContent.includes('.page-enter'), 'index.css must define @keyframes pageEnter and .page-enter');
+assert(indexCssContent.includes('prefers-reduced-motion: reduce'), 'index.css must respect prefers-reduced-motion: reduce');
+console.log('✅ Test 14 Passed: 700ms loader minimum and smooth two-way route transitions verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
