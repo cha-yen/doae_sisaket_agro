@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { normalizeDataset, computeCycleInfo } from '../crops/utils/dataset';
+import { readCropsCache, writeCropsCache } from '../../shared/utils/cropsCache';
 import { formatThaiDateTimeNow } from '../../shared/utils/weatherFormat';
 import SystemInfoModals from '../../shared/components/SystemInfoModals';
 import OverviewHeader from './components/OverviewHeader';
@@ -13,11 +14,7 @@ const ENV_CACHE_KEY = 'doae_sisaket_env_v1';
 const AGRO_CACHE_TTL_MS = 15 * 60 * 1000;
 
 function readCachedCrops() {
-  try {
-    const raw = localStorage.getItem('doae_sisaket_cache_v7_latest');
-    if (raw) return normalizeDataset(JSON.parse(raw));
-  } catch {}
-  return null;
+  return readCropsCache('', Date.now(), null, normalizeDataset).data;
 }
 
 function readSessionCache(key) {
@@ -92,7 +89,15 @@ export default function OverviewModule({ onNavigate }) {
   }, [cooldown]);
 
   const fetchCropsSummary = useCallback(async (force = false) => {
-    setCropsLoading(true);
+    const cached = !force ? readCropsCache('', Date.now(), null, normalizeDataset) : null;
+    if (cached?.data && cached.isFresh) {
+      setCropsData(cached.data);
+      setCropsLoading(false);
+      return;
+    }
+    if (!cached?.data) {
+      setCropsLoading(true);
+    }
     setCropsError(false);
     try {
       const url = force ? '/api/dashboard?force=true' : '/api/dashboard';
@@ -102,12 +107,7 @@ export default function OverviewModule({ onNavigate }) {
       if (json?.error) throw new Error(json.error);
       const clean = normalizeDataset(json);
       setCropsData(clean);
-      try {
-        localStorage.setItem('doae_sisaket_cache_v7_latest', JSON.stringify(clean));
-        if (clean.currentMonth) {
-          localStorage.setItem('doae_sisaket_cache_v7_' + clean.currentMonth, JSON.stringify(clean));
-        }
-      } catch {}
+      writeCropsCache('', clean);
     } catch {
       setCropsError(true);
     } finally {
