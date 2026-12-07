@@ -1,0 +1,89 @@
+.diamond-loader-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.diamond-loader-figure {
+  --size: clamp(72px, 9.5vmin, 96px);
+  --duration: 2.8s;
+  --direction: 1;
+  --pull: -1.25;
+  margin: 0;
+  perspective: 30rem;
+  display: grid;
+  grid-template-areas: "figure";
+  place-items: center;
+  inline-size: var(--size);
+  aspect-ratio: 1;
+  animation: diamond-spin var(--duration) ease-in-out infinite;
+  filter: drop-shadow(0 6px 14px rgba(5, 150, 105, 0.22));
+}
+
+.diamond-loader-figure > div {
+  --radius: calc(var(--size) / 2);
+  --deg: calc(var(--i) * (360deg / 12));
+  --hs: 160 84%;
+  --l: 39%;
+  --transform-start: translate3d(
+      calc(cos(var(--deg)) * var(--radius)),
+      calc(sin(var(--deg)) * var(--radius)),
+      0
+    )
+    rotate(calc(var(--deg)));
+  grid-area: figure;
+  background-color: hsl(var(--hs) var(--l));
+  inline-size: calc(var(--size) / 4);
+  aspect-ratio: 1;
+  clip-path: polygon(25% 25%, 100% 50%, 25% 75%, 0% 50%);
+  transform: var(--transform-start);
+  transform-style: preserve-3d;
+  animation: diamond-bloom var(--duration) cubic-bezier(0.87, 0, 0.13, 1) infinite;
+}
+
+.diamond-loader-figure > div:nth-child(even) {
+  --hs: 170 76%;
+  --l: 45%;
+}
+
+.diamond-loader-figure > div:nth-child(3n) {
+  --hs: 196 82%;
+  --l: 46%;
+}
+
+@keyframes diamond-spin {
+  0%,
+  25% {
+    transform: scaleX(var(--direction)) rotate(0);
+  }
+
+  75%,
+  100% {
+    transform: scaleX(var(--direction)) rotate(1turn);
+  }
+}
+
+@keyframes diamond-bloom {
+  0%,
+  20% {
+    transform: var(--transform-start);
+  }
+
+  50% {
+    clip-path: polygon(75% 25%, 100% 50%, 75% 75%, 0% 50%);
+    transform: translate3d(
+        calc(cos(var(--deg)) * var(--radius) * var(--pull)),
+        calc(sin(var(--deg)) * var(--radius) * var(--pull)),
+        5rem
+      )
+      rotate(calc(var(--deg) + 90deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diamond-loader-figure,
+  .diamond-loader-figure > div {
+    animation: none !important;
+  }
+}
