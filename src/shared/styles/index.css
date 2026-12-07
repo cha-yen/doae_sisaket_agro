@@ -101,6 +101,18 @@
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
+@keyframes welcomeLogoIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes welcomeFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes welcomeBarFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 .animate-fadeIn {
   animation: fadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -110,11 +122,32 @@
 .page-enter {
   animation: pageEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
+.welcome-logo {
+  animation: welcomeLogoIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.welcome-title {
+  animation: welcomeFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+.welcome-subtitle {
+  animation: welcomeFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+.welcome-unit {
+  animation: welcomeFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+.welcome-bar {
+  animation: welcomeBarFill 1.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 @media (prefers-reduced-motion: reduce) {
   .page-enter,
   .animate-fadeIn,
-  .animate-slideUp {
+  .animate-slideUp,
+  .welcome-logo,
+  .welcome-title,
+  .welcome-subtitle,
+  .welcome-unit,
+  .welcome-bar {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transform: none !important;
   }
 }

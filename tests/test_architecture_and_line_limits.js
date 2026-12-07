@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.join(__dirname, '..');
 
-console.log('--- Testing Feature-Sliced Architecture, <= 1,000 Line Hard Limit, Zero Comments, Domain URLs & IP Guard (v2.33.0) ---');
+console.log('--- Testing Feature-Sliced Architecture, <= 1,000 Line Hard Limit, Zero Comments, Domain URLs & IP Guard (v2.34.0) ---');
 
 function walkFiles(dir, exts) {
   if (!fs.existsSync(dir)) return [];
@@ -70,6 +70,7 @@ const requiredFeatureSlicedPaths = [
   'src/shared/components/Tooltip.jsx',
   'src/shared/components/SpeederLoader.jsx',
   'src/shared/components/ScreenLoaderOverlay.jsx',
+  'src/shared/components/WelcomeSplashScreen.jsx',
   'src/shared/components/SystemInfoModals.jsx',
   'src/shared/constants/districts22.js',
   'src/shared/constants/crops.js',
@@ -79,6 +80,7 @@ const requiredFeatureSlicedPaths = [
   'src/shared/utils/weatherFormat.js',
   'src/shared/utils/airQualityFormat.js',
   'src/shared/utils/cropsCache.js',
+  'src/shared/utils/welcomeSplash.js',
   'src/shared/styles/index.css',
   'src/shared/styles/SpeederLoader.css',
   'src/modules/overview/OverviewModule.jsx',
@@ -138,4 +140,4 @@ const trackedGemini = execSync('git ls-files GEMINI.md .GEMINI.md AGENTS.md dist
 assert.strictEqual(trackedGemini, '', `Private rulebook or dist-gas must NEVER be tracked by Git (found: ${trackedGemini})`);
 console.log('✓ IP Protection verified: GEMINI.md and dist-gas/ are gitignored and untracked');
 
-console.log('\n--- ALL v2.33.0 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');
+console.log('\n--- ALL v2.34.0 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');
