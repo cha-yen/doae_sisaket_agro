@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export const MIN_CURTAIN_MS = 700;
+export const MIN_CURTAIN_MS = 1000;
 export const CURTAIN_COVER_MS = 220;
 export const BACK_FADE_MS = 150;
 
