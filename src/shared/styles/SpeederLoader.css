@@ -11,7 +11,7 @@ MIT License, Copyright (c) anand_4957 (Anand Kotadiya)
   display: flex;
   align-items: center;
   justify-content: center;
-  --speeder-color: #34d399;
+  --speeder-color: #059669;
 }
 
 .speeder-loader {
@@ -20,7 +20,7 @@ MIT License, Copyright (c) anand_4957 (Anand Kotadiya)
   margin-left: -50px;
   left: 50%;
   animation: speeder-anim 0.4s linear infinite;
-  filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.45));
+  filter: drop-shadow(0 0 8px rgba(5, 150, 105, 0.25));
 }
 
 .speeder-loader > span {
