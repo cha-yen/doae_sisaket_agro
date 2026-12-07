@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { ArrowUpRight, CheckCircle2, Clock, Sprout, Users } from 'lucide-react';
 import { CROP_META } from '../../../shared/constants/crops';
+import KpiStatCard from '../../../shared/components/KpiStatCard.jsx';
 import Tooltip from '../../../shared/components/Tooltip.jsx';
 import { useAnimatedCounter } from '../../../shared/hooks/useAnimatedCounter';
 
@@ -16,9 +17,9 @@ export default function CropsOverviewCard({
   const totalHH = Number(cropsData?.totalHH) || 0;
   const totalDist = Number(cropsData?.totalDistricts) || 22;
   const reportedDist = Number(cropsData?.reportedDistricts) || 0;
-  const progressPct = totalDist > 0 ? Math.min(100, Math.round((reportedDist / totalDist) * 100)) : 0;
 
   const isReady = !cropsLoading && Boolean(cropsData);
+  const animatedReported = useAnimatedCounter(reportedDist, 800, 0, isReady);
   const animatedArea = useAnimatedCounter(totalArea, 800, 2, isReady);
   const animatedHH = useAnimatedCounter(totalHH, 800, 0, isReady);
 
@@ -57,7 +58,7 @@ export default function CropsOverviewCard({
             <button
               type="button"
               onClick={onOpenCrops}
-              className="group inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-600 transition cursor-pointer shrink-0 pt-0.5 no-print"
+              className="group inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-600 transition cursor-pointer shrink-0 pt-0.5 whitespace-nowrap no-print"
             >
               <span>เพิ่มเติม</span>
               <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -79,75 +80,84 @@ export default function CropsOverviewCard({
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-gradient-to-br from-emerald-50/80 to-slate-50/60 border border-emerald-100/80 px-4 py-3.5">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
-                  <Sprout className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>พื้นที่เพาะปลูกรวม</span>
-                </div>
-                <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="text-2xl sm:text-3xl font-bold text-slate-800 tabular-nums tracking-tight">
+              <KpiStatCard title="พื้นที่เพาะปลูกรวม" tone="emerald" size="compact" icon={Sprout}>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-extrabold text-2xl sm:text-[26px] text-slate-900 tabular-nums tracking-tight whitespace-nowrap">
                     {cropsLoading && !cropsData
                       ? '...'
                       : animatedArea.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
-                  <span className="text-xs font-semibold text-slate-500">ไร่</span>
+                  <span className="text-xs font-semibold text-slate-400">ไร่</span>
                 </div>
-              </div>
+              </KpiStatCard>
 
-              <div className="rounded-2xl bg-slate-50/90 border border-slate-200/60 px-4 py-3.5">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                  <Users className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                  <span>จำนวนเกษตรกร</span>
-                </div>
-                <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="text-2xl sm:text-3xl font-bold text-slate-800 tabular-nums tracking-tight">
+              <KpiStatCard title="เกษตรกรผู้ปลูก" tone="amber" size="compact" icon={Users}>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-extrabold text-2xl sm:text-[26px] text-slate-900 tabular-nums tracking-tight whitespace-nowrap">
                     {cropsLoading && !cropsData ? '...' : Math.round(animatedHH).toLocaleString('th-TH')}
                   </span>
-                  <span className="text-xs font-semibold text-slate-500">ครัวเรือน</span>
+                  <span className="text-xs font-semibold text-slate-400">ครัวเรือน</span>
                 </div>
-              </div>
+              </KpiStatCard>
 
-              <div className="rounded-2xl bg-slate-50/90 border border-slate-200/60 px-4 py-3.5 flex flex-col justify-between">
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span>รายงานแล้ว</span>
+              <KpiStatCard title="ความคืบหน้าการส่งข้อมูล" tone="sky" size="compact" icon={CheckCircle2}>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-extrabold text-2xl sm:text-[26px] text-slate-900 tabular-nums tracking-tight whitespace-nowrap">
+                    {cropsLoading && !cropsData ? '...' : `${Math.round(animatedReported)}/${totalDist}`}
                   </span>
-                  <span className="font-bold text-emerald-700 tabular-nums">{progressPct}%</span>
+                  <span className="text-xs font-semibold text-slate-400">อำเภอ</span>
                 </div>
-                <div className="text-xl sm:text-2xl font-bold text-slate-800 tabular-nums mt-1">
-                  {cropsLoading && !cropsData ? '...' : `${reportedDist}/${totalDist} อำเภอ`}
-                </div>
-                <div className="mt-2 h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-emerald-500 transition-all duration-700"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-              </div>
+              </KpiStatCard>
 
-              <div
-                className={`rounded-2xl px-4 py-3.5 border flex flex-col justify-between ${
-                  cycleInfo?.isOpen
-                    ? 'bg-emerald-50/55 border-emerald-200/70'
-                    : 'bg-amber-50/60 border-amber-200/70'
-                }`}
+              <Tooltip
+                content={cycleInfo?.scheduleTip || 'เปิดรับข้อมูลวันที่ 1–25 ของทุกเดือน'}
+                position="bottom"
+                className="w-full h-full block"
               >
-                <div className={`flex items-center gap-1.5 text-xs font-bold ${cycleInfo?.isOpen ? 'text-emerald-800' : 'text-amber-800'}`}>
-                  <Clock className={`w-3.5 h-3.5 shrink-0 ${cycleInfo?.isOpen ? 'text-emerald-600' : 'text-amber-600'}`} />
-                  <span>{cycleInfo?.title || 'สถานะรอบรับข้อมูล'}</span>
-                </div>
-                <div
-                  className={`text-xl sm:text-2xl font-bold tabular-nums tracking-tight mt-1 ${
-                    cycleInfo?.isOpen ? 'text-emerald-700' : 'text-amber-700'
-                  }`}
+                <KpiStatCard
+                  title={cycleInfo?.title || 'สถานะรอบรับข้อมูล'}
+                  tone="violet"
+                  size="compact"
+                  icon={Clock}
+                  className="h-full"
                 >
-                  {cycleInfo?.mainNumber || '-'}
-                </div>
-                <div className="text-[11px] text-slate-500 mt-1 truncate">
-                  {cycleInfo?.subText || 'เปิดรับข้อมูลวันที่ 1–25 ของทุกเดือน'}
-                </div>
-              </div>
+                  <div className="flex flex-col justify-end">
+                    <div className="flex items-baseline gap-1.5">
+                      {cycleInfo?.isOpen ? (
+                        <>
+                          <span className="text-xs sm:text-sm font-bold text-slate-500 shrink-0">
+                            เหลืออีก
+                          </span>
+                          <span className="font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight tabular-nums whitespace-nowrap">
+                            {cycleInfo.mainNumber}
+                          </span>
+                          {cycleInfo.unit && (
+                            <span className="text-xs sm:text-sm font-bold text-slate-500 shrink-0">
+                              {cycleInfo.unit}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <span className="font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight whitespace-nowrap">
+                            {cycleInfo?.mainNumber || '-'}
+                          </span>
+                          {cycleInfo?.unit && (
+                            <span className="text-xs font-semibold text-slate-400 truncate">
+                              {cycleInfo.unit}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </div>
+                    {cycleInfo?.subText && (
+                      <div className="text-[11px] font-medium text-slate-400 mt-1 truncate tabular-nums">
+                        {cycleInfo.subText}
+                      </div>
+                    )}
+                  </div>
+                </KpiStatCard>
+              </Tooltip>
             </div>
 
             <div className="space-y-2.5 pt-0.5">

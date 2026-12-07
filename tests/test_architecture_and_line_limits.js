@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.join(__dirname, '..');
 
-console.log('--- Testing Feature-Sliced Architecture, <= 1,000 Line Hard Limit, Zero Comments, Domain URLs & IP Guard (v2.29.0) ---');
+console.log('--- Testing Feature-Sliced Architecture, <= 1,000 Line Hard Limit, Zero Comments, Domain URLs & IP Guard (v2.30.0) ---');
 
 function walkFiles(dir, exts) {
   if (!fs.existsSync(dir)) return [];
@@ -66,6 +66,7 @@ console.log(`✓ Audited ${checkedFiles.length} source files (max: ${maxFile.rel
 const requiredFeatureSlicedPaths = [
   'src/App.jsx',
   'src/shared/components/EChartBox.jsx',
+  'src/shared/components/KpiStatCard.jsx',
   'src/shared/components/Tooltip.jsx',
   'src/shared/components/SpeederLoader.jsx',
   'src/shared/components/ScreenLoaderOverlay.jsx',
@@ -135,4 +136,4 @@ const trackedGemini = execSync('git ls-files GEMINI.md .GEMINI.md AGENTS.md dist
 assert.strictEqual(trackedGemini, '', `Private rulebook or dist-gas must NEVER be tracked by Git (found: ${trackedGemini})`);
 console.log('✓ IP Protection verified: GEMINI.md and dist-gas/ are gitignored and untracked');
 
-console.log('\n--- ALL v2.29.0 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');
+console.log('\n--- ALL v2.30.0 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');
