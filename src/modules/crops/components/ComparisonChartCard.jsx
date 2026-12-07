@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts/core';
-import { ChevronDown, Layers, Scale } from 'lucide-react';
+import { ChevronDown, Scale } from 'lucide-react';
 import EChartBox from '../../../shared/components/EChartBox';
 import { buildDistrictComparison, buildCropOverviewComparison } from '../utils/plantingSurvey';
 import {
@@ -330,9 +330,9 @@ export default function ComparisonChartCard({ data, selectedDistrict, isAll, imp
             >
               <span className="flex items-center gap-2 min-w-0">
                 {activeCmpScope === 'ALL' ? (
-                  <Layers className="w-4 h-4 text-blue-600 shrink-0" />
+                  <img src="/icon_plant/sm/กลุ่มพืชทุกชนิด.webp" alt="" className="w-5 h-5 object-contain shrink-0" />
                 ) : (
-                  <img src={activeCmpCropMeta.icon} alt="" className="w-4.5 h-4.5 object-contain shrink-0" />
+                  <img src={activeCmpCropMeta.icon} alt="" className="w-5 h-5 object-contain shrink-0" />
                 )}
                 <span className="truncate">
                   {activeCmpScope === 'ALL' ? 'ภาพรวมทุกพืช' : activeCmpCropMeta.name}
@@ -363,7 +363,7 @@ export default function ComparisonChartCard({ data, selectedDistrict, isAll, imp
                         : 'text-slate-700 font-semibold hover:bg-blue-50 hover:text-blue-600'
                     }`}
                   >
-                    <Layers className={`w-4.5 h-4.5 shrink-0 ${activeCmpScope === 'ALL' ? 'text-white' : 'text-blue-600'}`} />
+                    <img src="/icon_plant/sm/กลุ่มพืชทุกชนิด.webp" alt="" className="w-5 h-5 object-contain shrink-0" />
                     <span className="truncate">ภาพรวมทุกพืช</span>
                   </button>
                   <div className={`my-1 border-t ${darkMode ? 'border-slate-800' : 'border-slate-100'}`} />
