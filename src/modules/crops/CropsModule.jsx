@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { CheckCircle2 } from 'lucide-react';
 import { CROP_META } from '../../shared/constants/crops';
 import { buildInitialCleanData, normalizeDataset, computeCycleInfo } from './utils/dataset';
+import { readCropsCache, writeCropsCache } from '../../shared/utils/cropsCache';
 import { exportAllMonthsToExcel } from './utils/exportExcel';
 import { useAnimatedCounter } from '../../shared/hooks/useAnimatedCounter';
 import ScreenLoaderOverlay from '../../shared/components/ScreenLoaderOverlay';
@@ -69,18 +70,12 @@ export default function CropsModule({
   }, []);
 
   const fetchData = useCallback(async (monthName = '', force = false) => {
-    const cacheKey = 'doae_sisaket_cache_v7_' + (monthName || 'latest');
     if (!force) {
-      try {
-        const cached = localStorage.getItem(cacheKey);
-        if (cached) {
-          const parsed = normalizeDataset(JSON.parse(cached));
-          if (parsed && Array.isArray(parsed.districts)) {
-            setData(parsed);
-            setSelectedMonth(parsed.currentMonth);
-          }
-        }
-      } catch {}
+      const cached = readCropsCache(monthName, Date.now(), null, normalizeDataset);
+      if (cached.data) {
+        setData(cached.data);
+        setSelectedMonth(cached.data.currentMonth);
+      }
     }
     try {
       if (typeof window !== 'undefined' && window.google?.script?.run) {
@@ -91,7 +86,7 @@ export default function CropsModule({
                 const cleanData = normalizeDataset(res);
                 setData(cleanData);
                 setSelectedMonth(cleanData.currentMonth);
-                try { localStorage.setItem(cacheKey, JSON.stringify(cleanData)); } catch {}
+                writeCropsCache(monthName, cleanData);
               }
               resolve();
             })
@@ -115,7 +110,7 @@ export default function CropsModule({
         const cleanData = normalizeDataset(json);
         setData(cleanData);
         setSelectedMonth(cleanData.currentMonth);
-        try { localStorage.setItem(cacheKey, JSON.stringify(cleanData)); } catch {}
+        writeCropsCache(monthName, cleanData);
       } else throw new Error('Invalid API payload');
     } catch {
       setData(prev => prev || buildInitialCleanData(monthName));
@@ -127,6 +122,21 @@ export default function CropsModule({
     const initDist = params.get('district');
     const initMonth = params.get('month') || '';
     if (initDist) setSelectedDistrict(initDist);
+    const cached = readCropsCache(initMonth, Date.now(), null, normalizeDataset);
+    if (cached.data) {
+      setData(cached.data);
+      setSelectedMonth(cached.data.currentMonth);
+      if (curtainManaged) {
+        setLoading(false);
+        onInitialReady?.();
+      } else {
+        setTimeout(() => setLoading(false), MIN_LOADER_DURATION_MS);
+      }
+      if (!cached.isFresh) {
+        fetchData(initMonth, false);
+      }
+      return;
+    }
     const startMs = Date.now();
     fetchData(initMonth, false).finally(() => {
       if (curtainManaged) {
@@ -196,7 +206,13 @@ export default function CropsModule({
     setSelectedMonth(m);
     const startMs = Date.now();
     try {
-      await fetchData(m, false);
+      const cached = readCropsCache(m, Date.now(), null, normalizeDataset);
+      if (cached.data && cached.isFresh) {
+        setData(cached.data);
+        setSelectedMonth(cached.data.currentMonth);
+      } else {
+        await fetchData(m, false);
+      }
     } finally {
       const elapsed = Date.now() - startMs;
       const remaining = Math.max(0, MIN_LOADER_DURATION_MS - elapsed);
@@ -207,16 +223,8 @@ export default function CropsModule({
   };
 
   const fetchMonthDatasetForExport = useCallback(async (monthName) => {
-    const cacheKey = 'doae_sisaket_cache_v7_' + (monthName || 'latest');
-    try {
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        const parsed = normalizeDataset(JSON.parse(cached));
-        if (parsed && Array.isArray(parsed.districts)) {
-          return parsed;
-        }
-      }
-    } catch {}
+    const cached = readCropsCache(monthName, Date.now(), null, normalizeDataset);
+    if (cached.data) return cached.data;
 
     try {
       if (typeof window !== 'undefined' && window.google?.script?.run) {
@@ -225,7 +233,7 @@ export default function CropsModule({
             .withSuccessHandler(res => {
               if (res && Array.isArray(res.districts)) {
                 const clean = normalizeDataset(res);
-                try { localStorage.setItem(cacheKey, JSON.stringify(clean)); } catch {}
+                writeCropsCache(monthName, clean);
                 resolve(clean);
               } else {
                 resolve(null);
@@ -245,7 +253,7 @@ export default function CropsModule({
       const json = await resp.json();
       if (json && Array.isArray(json.districts)) {
         const clean = normalizeDataset(json);
-        try { localStorage.setItem(cacheKey, JSON.stringify(clean)); } catch {}
+        writeCropsCache(monthName, clean);
         return clean;
       }
     } catch {}
@@ -381,10 +389,10 @@ export default function CropsModule({
         reportedDistricts: updatedDistricts.filter(d => d.reported && !d.partialInfo).length
       };
 
-      try {
-        const cacheKey = 'doae_sisaket_cache_v7_' + (prev.currentMonth || 'latest');
-        localStorage.setItem(cacheKey, JSON.stringify(updatedData));
-      } catch {}
+      writeCropsCache(prev.currentMonth || '', updatedData);
+      if (!prev.currentMonth || prev.currentMonth === prev.months?.[0]) {
+        writeCropsCache('', updatedData);
+      }
 
       return updatedData;
     });

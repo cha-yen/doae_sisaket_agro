@@ -122,11 +122,11 @@ const currentAppJsx = appJsxContent;
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Cool Mist dimmed frosted glass loader overlay with optical vertical centering verified');
 
-// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.32.0)
+// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.33.0)
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
 assert(aboutModalMatch, 'About modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(aboutContent.includes('v2.32.0'), 'About modal must display version badge v2.32.0');
+assert(aboutContent.includes('v2.33.0'), 'About modal must display version badge v2.33.0');
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
 assert(aboutContent.includes('ข้อมูลระบบและวัตถุประสงค์'), 'Card 1 header must state ข้อมูลระบบและวัตถุประสงค์');
@@ -135,7 +135,7 @@ assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain clut
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.32.0) verified');
+console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.33.0) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx');
@@ -243,5 +243,36 @@ assert(rootAppSrc.includes('transition-opacity duration-150') && rootAppSrc.incl
 assert(indexCssContent.includes('@keyframes pageEnter') && indexCssContent.includes('.page-enter'), 'index.css must define @keyframes pageEnter and .page-enter');
 assert(indexCssContent.includes('prefers-reduced-motion: reduce'), 'index.css must respect prefers-reduced-motion: reduce');
 console.log('✅ Test 14 Passed: 700ms Root-Level Seamless Curtain and smooth two-way route transitions verified');
+
+// Test 15: 60s Hybrid Smart SWR Crops Cache Shared Across Landing & /crops (v2.33.0)
+const cropsCachePath = path.join(__dirname, '..', 'src', 'shared', 'utils', 'cropsCache.js');
+assert(fs.existsSync(cropsCachePath), 'src/shared/utils/cropsCache.js must exist');
+const { CROPS_FRESH_MS, readCropsCache, writeCropsCache } = await import('../src/shared/utils/cropsCache.js');
+assert.strictEqual(CROPS_FRESH_MS, 60 * 1000, 'CROPS_FRESH_MS must be 60,000ms (60s)');
+
+const memStore = new Map();
+const mockStorage = {
+  getItem: k => (memStore.has(k) ? memStore.get(k) : null),
+  setItem: (k, v) => memStore.set(k, String(v))
+};
+const coldRes = readCropsCache('', 100000, mockStorage);
+assert.strictEqual(coldRes.data, null, 'Cold cache must return null data');
+assert.strictEqual(coldRes.isFresh, false, 'Cold cache must not be fresh');
+
+writeCropsCache('', { currentMonth: 'ธันวาคม 2569', districts: [{ name: 'เมืองศรีสะเกษ' }] }, 100000, mockStorage);
+const freshRes = readCropsCache('', 130000, mockStorage);
+assert(freshRes.data && freshRes.data.currentMonth === 'ธันวาคม 2569', 'Fresh cache must return saved dataset');
+assert.strictEqual(freshRes.isFresh, true, 'Cache aged 30s (< 60s) must be fresh');
+const freshMonthRes = readCropsCache('ธันวาคม 2569', 130000, mockStorage);
+assert.strictEqual(freshMonthRes.isFresh, true, 'Mirrored currentMonth cache must also be fresh');
+
+const staleRes = readCropsCache('', 165000, mockStorage);
+assert(staleRes.data !== null, 'Stale cache must still return data for instant SWR display');
+assert.strictEqual(staleRes.isFresh, false, 'Cache aged 65s (> 60s) must be stale to trigger background sync');
+
+const overviewModSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'overview', 'OverviewModule.jsx'), 'utf8');
+assert(overviewModSrc.includes('readCropsCache') && overviewModSrc.includes('writeCropsCache'), 'OverviewModule must use shared readCropsCache/writeCropsCache');
+assert(cropsModSrc.includes('readCropsCache') && cropsModSrc.includes('writeCropsCache'), 'CropsModule must use shared readCropsCache/writeCropsCache');
+console.log('✅ Test 15 Passed: 60s Hybrid Smart SWR crops cache verified (Cold, Fresh <=60s, Stale >60s)');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
