@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import DiamondLoader from './DiamondLoader';
-import WelcomeBirdsCanvas from './WelcomeBirdsCanvas';
+import WelcomeCloudsCanvas from './WelcomeCloudsCanvas';
 import {
   WELCOME_DISPLAY_MS,
   WELCOME_FADE_MS,
@@ -59,13 +59,13 @@ export default function WelcomeSplashScreen({ initialRoute = '/' }) {
         isLeaving ? 'opacity-0 scale-[1.02] pointer-events-none' : 'opacity-100 scale-100 pointer-events-auto'
       }`}
     >
-      <WelcomeBirdsCanvas />
+      <WelcomeCloudsCanvas />
 
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.72) 0%, rgba(248, 252, 250, 0.42) 34%, transparent 66%)'
+            'radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.34) 0%, rgba(248, 252, 255, 0.14) 26%, transparent 52%)'
         }}
       />
 

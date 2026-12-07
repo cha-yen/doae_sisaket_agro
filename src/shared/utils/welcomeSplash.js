@@ -1,5 +1,5 @@
 export const WELCOME_SPLASH_KEY = 'doae_sisaket_welcome_seen_v1';
-export const WELCOME_DISPLAY_MS = 3000;
+export const WELCOME_DISPLAY_MS = 5000;
 export const WELCOME_FADE_MS = 500;
 
 function resolveSessionStorage(storage) {

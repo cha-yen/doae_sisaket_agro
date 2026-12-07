@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import SpeederLoader from './SpeederLoader';
+import DiamondLoader from './DiamondLoader';
 import { FileSpreadsheet, Printer } from 'lucide-react';
 
 export default function ScreenLoaderOverlay({
@@ -83,7 +83,7 @@ export default function ScreenLoaderOverlay({
               </div>
             </div>
           ) : (
-            <SpeederLoader color="#059669" />
+            <DiamondLoader />
           )}
         </div>
 
