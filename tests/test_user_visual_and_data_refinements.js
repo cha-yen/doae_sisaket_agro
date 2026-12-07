@@ -106,21 +106,23 @@ assert(!manualModalMatch[0].includes('text-[11px]'), 'Manual modal must not cont
 assert(manualModalMatch[0].includes('sm:text-[14px]') || manualModalMatch[0].includes('sm:text-[14.5px]'), 'Modal must have comfortable 14px text scale');
 console.log('✅ Test 5 Passed: Single Noto Sans Thai font system, trimmed note, enlarged modal width, and comfortable typography scale verified');
 
-// Test 6: Cool Mist Dimmed Frosted Glass Loader Overlay with Optical Vertical Centering (v2.32.0)
+// Test 6: Cool Mist Dimmed Frosted Glass Loader Overlay with Unified DiamondLoader (v2.35.0)
 const overlayPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'ScreenLoaderOverlay.jsx');
 assert(fs.existsSync(overlayPath), 'ScreenLoaderOverlay.jsx must exist');
+assert(!fs.existsSync(path.join(__dirname, '..', 'src', 'shared', 'components', 'SpeederLoader.jsx')), 'Obsolete SpeederLoader.jsx must be deleted');
+assert(!fs.existsSync(path.join(__dirname, '..', 'src', 'shared', 'styles', 'SpeederLoader.css')), 'Obsolete SpeederLoader.css must be deleted');
 const overlayContent = fs.readFileSync(overlayPath, 'utf8');
 assert(overlayContent.includes('backdrop-blur-md'), 'ScreenLoaderOverlay must use airy backdrop-blur-md frosted glass');
 assert(overlayContent.includes('bg-slate-900/20'), 'ScreenLoaderOverlay must use calm anti-glare Cool Mist bg-slate-900/20');
 assert(!overlayContent.includes('bg-slate-900/45') && !overlayContent.includes('backdrop-blur-2xl') && !overlayContent.includes('bg-white/55'), 'ScreenLoaderOverlay must NOT use heavy dark wall or glaring white veil');
-assert(overlayContent.includes('text-slate-900') && overlayContent.includes('#059669'), 'ScreenLoaderOverlay must use crisp dark slate text and emerald #059669 speeder on Cool Mist glass');
+assert(overlayContent.includes('text-slate-900') && overlayContent.includes('<DiamondLoader') && !overlayContent.includes('SpeederLoader'), 'ScreenLoaderOverlay must use crisp dark slate text and unified DiamondLoader on Cool Mist glass');
 assert(overlayContent.includes('immediate = false'), 'ScreenLoaderOverlay must support immediate prop for zero-flash cold start');
 assert(overlayContent.includes('document.body.style.overflow'), 'ScreenLoaderOverlay must lock body scroll during loading');
 assert(overlayContent.includes('-translate-y-6') && overlayContent.includes('sm:-translate-y-8'), 'ScreenLoaderOverlay content container must use optical vertical centering (-translate-y-6 sm:-translate-y-8)');
 
 const currentAppJsx = appJsxContent;
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
-console.log('✅ Test 6 Passed: Cool Mist dimmed frosted glass loader overlay with optical vertical centering verified');
+console.log('✅ Test 6 Passed: Cool Mist dimmed frosted glass loader overlay with unified DiamondLoader verified');
 
 // Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.35.0)
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
@@ -275,17 +277,19 @@ assert(overviewModSrc.includes('readCropsCache') && overviewModSrc.includes('wri
 assert(cropsModSrc.includes('readCropsCache') && cropsModSrc.includes('writeCropsCache'), 'CropsModule must use shared readCropsCache/writeCropsCache');
 console.log('✅ Test 15 Passed: 60s Hybrid Smart SWR crops cache verified (Cold, Fresh <=60s, Stale >60s)');
 
-// Test 16: Agency-Identity Welcome Splash Screen (3.0s + CLOUDS2 & Interactive BIRDS + Emerald 12-Diamond Loader) (v2.35.0)
+// Test 16: Agency-Identity Welcome Splash Screen (5.0s + WebGL Volumetric CLOUDS2 + Clockwise Emerald 12-Diamond Loader) (v2.35.0)
 const welcomeUtilPath = path.join(__dirname, '..', 'src', 'shared', 'utils', 'welcomeSplash.js');
 const welcomeCompPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'WelcomeSplashScreen.jsx');
 const diamondCompPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'DiamondLoader.jsx');
 const diamondCssPath = path.join(__dirname, '..', 'src', 'shared', 'styles', 'DiamondLoader.css');
-const birdsCompPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'WelcomeBirdsCanvas.jsx');
+const cloudsCompPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'WelcomeCloudsCanvas.jsx');
+const legacyBirdsPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'WelcomeBirdsCanvas.jsx');
 assert(fs.existsSync(welcomeUtilPath), 'src/shared/utils/welcomeSplash.js must exist');
 assert(fs.existsSync(welcomeCompPath), 'src/shared/components/WelcomeSplashScreen.jsx must exist');
 assert(fs.existsSync(diamondCompPath), 'src/shared/components/DiamondLoader.jsx must exist');
 assert(fs.existsSync(diamondCssPath), 'src/shared/styles/DiamondLoader.css must exist');
-assert(fs.existsSync(birdsCompPath), 'src/shared/components/WelcomeBirdsCanvas.jsx must exist');
+assert(fs.existsSync(cloudsCompPath), 'src/shared/components/WelcomeCloudsCanvas.jsx must exist');
+assert(!fs.existsSync(legacyBirdsPath), 'Legacy WelcomeBirdsCanvas.jsx must be deleted');
 
 const {
   WELCOME_SPLASH_KEY,
@@ -294,7 +298,7 @@ const {
   shouldShowWelcomeSplash,
   markWelcomeSplashSeen
 } = await import('../src/shared/utils/welcomeSplash.js');
-assert.strictEqual(WELCOME_DISPLAY_MS, 3000, 'WELCOME_DISPLAY_MS must be 3000ms (3.0s)');
+assert.strictEqual(WELCOME_DISPLAY_MS, 5000, 'WELCOME_DISPLAY_MS must be 5000ms (5.0s)');
 assert.strictEqual(WELCOME_FADE_MS, 500, 'WELCOME_FADE_MS must be 500ms Soft Dissolve');
 
 const sessMap = new Map();
@@ -315,7 +319,7 @@ assert(welcomeSrc.includes('lg:text-[44px]'), 'WelcomeSplashScreen must use comm
 assert(welcomeSrc.includes('ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ'), 'WelcomeSplashScreen must display system name');
 assert(welcomeSrc.includes('สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร'), 'WelcomeSplashScreen must display agency name');
 assert(welcomeSrc.includes('กลุ่มยุทธศาสตร์และสารสนเทศ'), 'WelcomeSplashScreen must display unit name');
-assert(welcomeSrc.includes('<WelcomeBirdsCanvas') && welcomeSrc.includes('<DiamondLoader'), 'WelcomeSplashScreen must compose WelcomeBirdsCanvas and DiamondLoader');
+assert(welcomeSrc.includes('<WelcomeCloudsCanvas') && welcomeSrc.includes('<DiamondLoader'), 'WelcomeSplashScreen must compose WelcomeCloudsCanvas and DiamondLoader');
 assert(welcomeSrc.includes('duration-500') && welcomeSrc.includes('scale-[1.02]'), 'WelcomeSplashScreen must exit with 500ms Soft Dissolve');
 assert(!welcomeSrc.includes('พืชเศรษฐกิจ 12 ชนิด') && !welcomeSrc.includes('ฝุ่น PM2.5'), 'WelcomeSplashScreen must remain pure agency identity with zero hardcoded module lists');
 
@@ -323,12 +327,13 @@ const diamondSrc = fs.readFileSync(diamondCompPath, 'utf8');
 const diamondCss = fs.readFileSync(diamondCssPath, 'utf8');
 assert(!diamondSrc.includes('styled-components'), 'DiamondLoader must use pure CSS without styled-components bloat');
 assert(diamondSrc.includes("'--i'"), 'DiamondLoader must pass valid CSS custom property --i for 12 petals');
-assert(diamondCss.includes('--hs: 160') && diamondCss.includes('clip-path: polygon'), 'DiamondLoader.css must use emerald system palette (--hs: 160) and 3D diamond clip-path');
+assert(diamondCss.includes('--hs: 160') && diamondCss.includes('clip-path: polygon') && diamondCss.includes('+ 360deg'), 'DiamondLoader.css must use emerald system palette (--hs: 160), 3D diamond clip-path, and continuous clockwise rotation');
 
-const birdsSrc = fs.readFileSync(birdsCompPath, 'utf8');
-assert(!birdsSrc.includes('three') && !birdsSrc.includes('vanta'), 'WelcomeBirdsCanvas must be lightweight native Canvas 2D without three.js/vanta bloat');
-assert(birdsSrc.includes('mousemove') && birdsSrc.includes('cancelAnimationFrame'), 'WelcomeBirdsCanvas must support interactive mouse scatter and clean RAF teardown');
+const cloudsSrc = fs.readFileSync(cloudsCompPath, 'utf8');
+assert(!cloudsSrc.includes('three') && !cloudsSrc.includes('vanta'), 'WelcomeCloudsCanvas must be lightweight native WebGL GLSL without three.js/vanta bloat');
+assert(cloudsSrc.includes('gl_FragColor') && cloudsSrc.includes('texture2D(iTex') && cloudsSrc.includes('MAX_ITER = 100.0'), 'WelcomeCloudsCanvas must run authentic Vanta CLOUDS2 100-step raymarching shader with iTex noise texture');
+assert(cloudsSrc.includes('mousemove') && cloudsSrc.includes('cancelAnimationFrame'), 'WelcomeCloudsCanvas must support smooth mouse parallax and clean RAF teardown');
 assert(rootAppSrc.includes('<WelcomeSplashScreen'), 'src/App.jsx must mount WelcomeSplashScreen at root');
-console.log('✅ Test 16 Passed: 3.0s Enlarged Welcome Splash with CLOUDS2 + Interactive Boids BIRDS + Emerald 12-Diamond Loader verified');
+console.log('✅ Test 16 Passed: 5.0s Enlarged Welcome Splash with Native WebGL Volumetric CLOUDS2 + Clockwise Emerald 12-Diamond Loader verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
