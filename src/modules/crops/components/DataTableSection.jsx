@@ -12,12 +12,12 @@ const GROUP_STYLES = {
 };
 
 const GROUP_OPTIONS = [
-  { value: 'ALL', label: 'แสดงครบทั้ง 5 กลุ่ม (12 พืช)', shortLabel: 'ครบ 5 กลุ่ม (12 พืช)', icon: './icon_plant/กลุ่มพืชทุกชนิด.png' },
-  { value: 'สินค้าข้าว', label: 'กลุ่มสินค้าข้าว', shortLabel: 'สินค้าข้าว', icon: './icon_plant/กลุ่มสินค้าข้าว.png' },
-  { value: 'พืชผัก', label: 'กลุ่มพืชผัก', shortLabel: 'พืชผัก', icon: './icon_plant/กลุ่มพืชผัก.png' },
-  { value: 'พืชไร่', label: 'กลุ่มพืชไร่', shortLabel: 'พืชไร่', icon: './icon_plant/กลุ่มพืชไร่.png' },
-  { value: 'ไม้ผล', label: 'กลุ่มไม้ผล', shortLabel: 'ไม้ผล', icon: './icon_plant/กลุ่มไม้ผล.png' },
-  { value: 'ไม้ยืนต้น', label: 'กลุ่มไม้ยืนต้น', shortLabel: 'ไม้ยืนต้น', icon: './icon_plant/กลุ่มไม้ยืนต้น.png' }
+  { value: 'ALL', label: 'แสดงครบทั้ง 5 กลุ่ม (12 พืช)', shortLabel: 'ครบ 5 กลุ่ม (12 พืช)', icon: '/icon_plant/sm/กลุ่มพืชทุกชนิด.webp' },
+  { value: 'สินค้าข้าว', label: 'กลุ่มสินค้าข้าว', shortLabel: 'สินค้าข้าว', icon: '/icon_plant/sm/กลุ่มสินค้าข้าว.webp' },
+  { value: 'พืชผัก', label: 'กลุ่มพืชผัก', shortLabel: 'พืชผัก', icon: '/icon_plant/sm/กลุ่มพืชผัก.webp' },
+  { value: 'พืชไร่', label: 'กลุ่มพืชไร่', shortLabel: 'พืชไร่', icon: '/icon_plant/sm/กลุ่มพืชไร่.webp' },
+  { value: 'ไม้ผล', label: 'กลุ่มไม้ผล', shortLabel: 'ไม้ผล', icon: '/icon_plant/sm/กลุ่มไม้ผล.webp' },
+  { value: 'ไม้ยืนต้น', label: 'กลุ่มไม้ยืนต้น', shortLabel: 'ไม้ยืนต้น', icon: '/icon_plant/sm/กลุ่มไม้ยืนต้น.webp' }
 ];
 
 const SORT_OPTIONS = [

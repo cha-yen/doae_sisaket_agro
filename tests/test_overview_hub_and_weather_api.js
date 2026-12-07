@@ -136,17 +136,32 @@ assert(!cropsCardSrc.includes('พืชเศรษฐกิจเด่น 3 �
 assert(!cropsCardSrc.includes('เรียงตามพื้นที่เพาะปลูก'), 'CropsOverviewCard must NOT show removed sort subtitle');
 assert(!cropsCardSrc.includes('{idx + 1}.'), 'CropsOverviewCard must NOT display numeric rank indices');
 
-const { CROP_META } = await import('../src/shared/constants/crops.js');
+const { CROP_META, GROUP_ICONS } = await import('../src/shared/constants/crops.js');
 assert.strictEqual(CROP_META.length, 12, 'CROP_META must contain 12 crops');
 let totalWebpBytes = 0;
 for (const crop of CROP_META) {
+  assert(crop.icon && crop.icon.startsWith('/icon_plant/sm/') && crop.icon.endsWith('.webp'), `CROP_META icon must use WebP for ${crop.name}`);
   assert(crop.iconSm && crop.iconSm.startsWith('/icon_plant/sm/') && crop.iconSm.endsWith('.webp'), `Missing iconSm WebP path for ${crop.name}`);
+  assert(crop.image && crop.image.startsWith('/crops/sm/') && crop.image.endsWith('.webp'), `CROP_META image must use optimized WebP for ${crop.name}`);
   const iconFull = path.join(ROOT, 'public', crop.iconSm.replace(/^\//, ''));
   assert(fs.existsSync(iconFull), `Optimized WebP icon file missing: ${crop.iconSm}`);
   totalWebpBytes += fs.statSync(iconFull).size;
+  const imgFull = path.join(ROOT, 'public', crop.image.replace(/^\//, ''));
+  assert(fs.existsSync(imgFull), `Optimized WebP crop photo missing: ${crop.image}`);
 }
-assert(totalWebpBytes < 80 * 1024, `All 12 optimized WebP icons must total < 80 KB (got ${(totalWebpBytes / 1024).toFixed(1)} KB)`);
-console.log(`✓ All 12 Retina WebP plant icons verified (${(totalWebpBytes / 1024).toFixed(1)} KB total < 80 KB)`);
+for (const [grpName, grpIcon] of Object.entries(GROUP_ICONS)) {
+  assert(grpIcon.startsWith('/icon_plant/sm/') && grpIcon.endsWith('.webp'), `GROUP_ICONS[${grpName}] must use optimized WebP`);
+  const gFull = path.join(ROOT, 'public', grpIcon.replace(/^\//, ''));
+  assert(fs.existsSync(gFull), `Optimized group WebP icon missing: ${grpIcon}`);
+  totalWebpBytes += fs.statSync(gFull).size;
+}
+const allGroupWebp = path.join(ROOT, 'public', 'icon_plant', 'sm', 'กลุ่มพืชทุกชนิด.webp');
+assert(fs.existsSync(allGroupWebp), 'Optimized กลุ่มพืชทุกชนิด.webp must exist');
+totalWebpBytes += fs.statSync(allGroupWebp).size;
+assert(totalWebpBytes < 160 * 1024, `All 18 optimized WebP icons must total < 160 KB (got ${(totalWebpBytes / 1024).toFixed(1)} KB)`);
+const dataTableSrc = fs.readFileSync(path.join(ROOT, 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx'), 'utf-8');
+assert(dataTableSrc.includes('/icon_plant/sm/กลุ่มพืชทุกชนิด.webp'), 'DataTableSection must use optimized WebP group icons');
+console.log(`✓ All 18 Retina WebP plant & group icons + 12 WebP crop photos verified (${(totalWebpBytes / 1024).toFixed(1)} KB total icons < 160 KB)`);
 
 assert(overviewBundle.includes('/api/dashboard'), 'OverviewModule must fetch real crops summary from /api/dashboard');
 assert(overviewBundle.includes('/api/agro?type=weather'), 'OverviewModule must fetch real Sisaket weather from /api/agro?type=weather');
