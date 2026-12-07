@@ -30,6 +30,7 @@ export function readAppBundle() {
     path.join(ROOT, 'src', 'App.jsx'),
     path.join(ROOT, 'src', 'modules', 'crops', 'CropsModule.jsx'),
     path.join(ROOT, 'src', 'modules', 'crops', 'utils', 'dataset.js'),
+    path.join(ROOT, 'src', 'shared', 'utils', 'cropsCache.js'),
     path.join(ROOT, 'src', 'modules', 'crops', 'components', 'HeaderBar.jsx'),
     path.join(ROOT, 'src', 'modules', 'crops', 'components', 'KpiAndTimelineSection.jsx'),
     path.join(ROOT, 'src', 'shared', 'components', 'SystemInfoModals.jsx')
