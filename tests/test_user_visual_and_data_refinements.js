@@ -221,12 +221,12 @@ console.log('✅ Test 12 Passed: DataTableSection uniform 0 vs dash statistical 
 assert(currentApp.includes('isHistInverted'), 'App.jsx normalizeDataset must independently check each history item for Rai/HH inversion even when current month total is 0');
 console.log('✅ Test 13 Passed: Independent history Rai/HH normalization verified');
 
-// Test 14: 700ms Root-Level Seamless Curtain & Two-Way Route Transitions (v2.32.0)
+// Test 14: 1000ms Root-Level Seamless Curtain & Two-Way Route Transitions (v2.35.0)
 const cropsModSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'crops', 'CropsModule.jsx'), 'utf8');
-assert(cropsModSrc.includes('MIN_LOADER_DURATION_MS = 700'), 'CropsModule must define MIN_LOADER_DURATION_MS = 700 (0.7s)');
+assert(cropsModSrc.includes('MIN_LOADER_DURATION_MS = 1000'), 'CropsModule must define MIN_LOADER_DURATION_MS = 1000 (1.0s)');
 assert(cropsModSrc.includes('onInitialReady') && cropsModSrc.includes('curtainActive'), 'CropsModule must coordinate initial readiness and animation pause with Root Curtain');
 assert(!cropsModSrc.includes('minInitialWait = 3000') && !cropsModSrc.includes('minDuration = 3000'), 'CropsModule must NOT enforce legacy 3000ms loader waits');
-assert(!cropsModSrc.includes('minDuration = 1200'), 'CropsModule Excel export must use unified 700ms minimum duration');
+assert(!cropsModSrc.includes('minDuration = 1200'), 'CropsModule Excel export must use unified 1000ms minimum duration');
 
 const weatherModSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'weather', 'WeatherModule.jsx'), 'utf8');
 assert(weatherModSrc.includes('onInitialReady') && weatherModSrc.includes('curtainActive'), 'WeatherModule must coordinate readiness with Root Curtain');
@@ -236,7 +236,7 @@ assert(envModSrc.includes('onInitialReady') && envModSrc.includes('curtainActive
 const transitionHookPath = path.join(__dirname, '..', 'src', 'shared', 'hooks', 'useRouteTransition.js');
 assert(fs.existsSync(transitionHookPath), 'src/shared/hooks/useRouteTransition.js must exist');
 const transitionHookSrc = fs.readFileSync(transitionHookPath, 'utf8');
-assert(transitionHookSrc.includes('MIN_CURTAIN_MS = 700') && transitionHookSrc.includes('CURTAIN_COVER_MS = 220'), 'useRouteTransition must cover screen (220ms) before swapping route and enforce 700ms minimum curtain');
+assert(transitionHookSrc.includes('MIN_CURTAIN_MS = 1000') && transitionHookSrc.includes('CURTAIN_COVER_MS = 220'), 'useRouteTransition must cover screen (220ms) before swapping route and enforce 1000ms minimum curtain');
 
 const rootAppSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'App.jsx'), 'utf8');
 assert(rootAppSrc.includes('useRouteTransition') && rootAppSrc.includes('<ScreenLoaderOverlay'), 'src/App.jsx must host Root-Level Seamless Curtain via useRouteTransition');
@@ -244,7 +244,7 @@ assert(rootAppSrc.includes('transition-opacity duration-150') && rootAppSrc.incl
 
 assert(indexCssContent.includes('@keyframes pageEnter') && indexCssContent.includes('.page-enter'), 'index.css must define @keyframes pageEnter and .page-enter');
 assert(indexCssContent.includes('prefers-reduced-motion: reduce'), 'index.css must respect prefers-reduced-motion: reduce');
-console.log('✅ Test 14 Passed: 700ms Root-Level Seamless Curtain and smooth two-way route transitions verified');
+console.log('✅ Test 14 Passed: 1000ms Root-Level Seamless Curtain and smooth two-way route transitions verified');
 
 // Test 15: 60s Hybrid Smart SWR Crops Cache Shared Across Landing & /crops (v2.33.0)
 const cropsCachePath = path.join(__dirname, '..', 'src', 'shared', 'utils', 'cropsCache.js');

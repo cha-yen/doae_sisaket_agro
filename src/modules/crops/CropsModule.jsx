@@ -14,7 +14,7 @@ import SourceAttributionModal from './components/SourceAttributionModal';
 import DistrictUpdateModal, { getCurrentThaiMonthString } from './components/DistrictUpdateModal';
 import SystemInfoModals from '../../shared/components/SystemInfoModals';
 
-const MIN_LOADER_DURATION_MS = 700;
+const MIN_LOADER_DURATION_MS = 1000;
 
 export default function CropsModule({
   onBackHome = null,
