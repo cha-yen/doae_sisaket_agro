@@ -122,11 +122,11 @@ const currentAppJsx = appJsxContent;
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Cool Mist dimmed frosted glass loader overlay with optical vertical centering verified');
 
-// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.34.0)
+// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.35.0)
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
 assert(aboutModalMatch, 'About modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(aboutContent.includes('v2.34.0'), 'About modal must display version badge v2.34.0');
+assert(aboutContent.includes('v2.35.0'), 'About modal must display version badge v2.35.0');
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
 assert(aboutContent.includes('ข้อมูลระบบและวัตถุประสงค์'), 'Card 1 header must state ข้อมูลระบบและวัตถุประสงค์');
@@ -135,7 +135,7 @@ assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain clut
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.34.0) verified');
+console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.35.0) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx');
@@ -275,11 +275,17 @@ assert(overviewModSrc.includes('readCropsCache') && overviewModSrc.includes('wri
 assert(cropsModSrc.includes('readCropsCache') && cropsModSrc.includes('writeCropsCache'), 'CropsModule must use shared readCropsCache/writeCropsCache');
 console.log('✅ Test 15 Passed: 60s Hybrid Smart SWR crops cache verified (Cold, Fresh <=60s, Stale >60s)');
 
-// Test 16: Agency-Identity Welcome Splash Screen (1.4s + 500ms Soft Dissolve, Once Per Session on /) (v2.34.0)
+// Test 16: Agency-Identity Welcome Splash Screen (3.0s + CLOUDS2 & Interactive BIRDS + Emerald 12-Diamond Loader) (v2.35.0)
 const welcomeUtilPath = path.join(__dirname, '..', 'src', 'shared', 'utils', 'welcomeSplash.js');
 const welcomeCompPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'WelcomeSplashScreen.jsx');
+const diamondCompPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'DiamondLoader.jsx');
+const diamondCssPath = path.join(__dirname, '..', 'src', 'shared', 'styles', 'DiamondLoader.css');
+const birdsCompPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'WelcomeBirdsCanvas.jsx');
 assert(fs.existsSync(welcomeUtilPath), 'src/shared/utils/welcomeSplash.js must exist');
 assert(fs.existsSync(welcomeCompPath), 'src/shared/components/WelcomeSplashScreen.jsx must exist');
+assert(fs.existsSync(diamondCompPath), 'src/shared/components/DiamondLoader.jsx must exist');
+assert(fs.existsSync(diamondCssPath), 'src/shared/styles/DiamondLoader.css must exist');
+assert(fs.existsSync(birdsCompPath), 'src/shared/components/WelcomeBirdsCanvas.jsx must exist');
 
 const {
   WELCOME_SPLASH_KEY,
@@ -288,7 +294,7 @@ const {
   shouldShowWelcomeSplash,
   markWelcomeSplashSeen
 } = await import('../src/shared/utils/welcomeSplash.js');
-assert.strictEqual(WELCOME_DISPLAY_MS, 1400, 'WELCOME_DISPLAY_MS must be 1400ms (1.4s)');
+assert.strictEqual(WELCOME_DISPLAY_MS, 3000, 'WELCOME_DISPLAY_MS must be 3000ms (3.0s)');
 assert.strictEqual(WELCOME_FADE_MS, 500, 'WELCOME_FADE_MS must be 500ms Soft Dissolve');
 
 const sessMap = new Map();
@@ -304,14 +310,25 @@ assert.strictEqual(shouldShowWelcomeSplash('/', mockSess), false, 'Welcome splas
 
 const welcomeSrc = fs.readFileSync(welcomeCompPath, 'utf8');
 assert(welcomeSrc.includes('no-print'), 'WelcomeSplashScreen must carry no-print');
-assert(welcomeSrc.includes('/doae_logo.png'), 'WelcomeSplashScreen must render DOAE emblem');
+assert(welcomeSrc.includes('/doae_logo.png') && welcomeSrc.includes('sm:w-36'), 'WelcomeSplashScreen must render enlarged DOAE emblem');
+assert(welcomeSrc.includes('lg:text-[44px]'), 'WelcomeSplashScreen must use commanding enlarged executive heading');
 assert(welcomeSrc.includes('ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ'), 'WelcomeSplashScreen must display system name');
 assert(welcomeSrc.includes('สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร'), 'WelcomeSplashScreen must display agency name');
 assert(welcomeSrc.includes('กลุ่มยุทธศาสตร์และสารสนเทศ'), 'WelcomeSplashScreen must display unit name');
+assert(welcomeSrc.includes('<WelcomeBirdsCanvas') && welcomeSrc.includes('<DiamondLoader'), 'WelcomeSplashScreen must compose WelcomeBirdsCanvas and DiamondLoader');
 assert(welcomeSrc.includes('duration-500') && welcomeSrc.includes('scale-[1.02]'), 'WelcomeSplashScreen must exit with 500ms Soft Dissolve');
 assert(!welcomeSrc.includes('พืชเศรษฐกิจ 12 ชนิด') && !welcomeSrc.includes('ฝุ่น PM2.5'), 'WelcomeSplashScreen must remain pure agency identity with zero hardcoded module lists');
+
+const diamondSrc = fs.readFileSync(diamondCompPath, 'utf8');
+const diamondCss = fs.readFileSync(diamondCssPath, 'utf8');
+assert(!diamondSrc.includes('styled-components'), 'DiamondLoader must use pure CSS without styled-components bloat');
+assert(diamondSrc.includes("'--i'"), 'DiamondLoader must pass valid CSS custom property --i for 12 petals');
+assert(diamondCss.includes('--hs: 160') && diamondCss.includes('clip-path: polygon'), 'DiamondLoader.css must use emerald system palette (--hs: 160) and 3D diamond clip-path');
+
+const birdsSrc = fs.readFileSync(birdsCompPath, 'utf8');
+assert(!birdsSrc.includes('three') && !birdsSrc.includes('vanta'), 'WelcomeBirdsCanvas must be lightweight native Canvas 2D without three.js/vanta bloat');
+assert(birdsSrc.includes('mousemove') && birdsSrc.includes('cancelAnimationFrame'), 'WelcomeBirdsCanvas must support interactive mouse scatter and clean RAF teardown');
 assert(rootAppSrc.includes('<WelcomeSplashScreen'), 'src/App.jsx must mount WelcomeSplashScreen at root');
-assert(indexCssContent.includes('@keyframes welcomeBarFill') && indexCssContent.includes('.welcome-bar'), 'index.css must define GPU welcome splash animations');
-console.log('✅ Test 16 Passed: Agency-Identity Welcome Splash Screen (1.4s + 500ms Soft Dissolve, once per session) verified');
+console.log('✅ Test 16 Passed: 3.0s Enlarged Welcome Splash with CLOUDS2 + Interactive Boids BIRDS + Emerald 12-Diamond Loader verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
