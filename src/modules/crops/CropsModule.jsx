@@ -15,7 +15,12 @@ import SystemInfoModals from '../../shared/components/SystemInfoModals';
 
 const MIN_LOADER_DURATION_MS = 700;
 
-export default function CropsModule({ onBackHome = null }) {
+export default function CropsModule({
+  onBackHome = null,
+  curtainManaged = false,
+  curtainActive = false,
+  onInitialReady = null
+}) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [screenLoading, setScreenLoading] = useState(false);
@@ -124,13 +129,18 @@ export default function CropsModule({ onBackHome = null }) {
     if (initDist) setSelectedDistrict(initDist);
     const startMs = Date.now();
     fetchData(initMonth, false).finally(() => {
+      if (curtainManaged) {
+        setLoading(false);
+        onInitialReady?.();
+        return;
+      }
       const elapsed = Date.now() - startMs;
       const remaining = Math.max(0, MIN_LOADER_DURATION_MS - elapsed);
       setTimeout(() => {
         setLoading(false);
       }, remaining);
     });
-  }, [fetchData]);
+  }, [fetchData, curtainManaged, onInitialReady]);
 
   useEffect(() => {
     const onKeyDown = e => {
@@ -397,7 +407,7 @@ export default function CropsModule({ onBackHome = null }) {
 
   const cardCls = 'exec-card-light';
   const pillCls = 'bg-white text-slate-700 shadow-[0_8px_25px_-6px_rgba(15,23,42,0.06)]';
-  const isAnimationReady = !loading && !screenLoading;
+  const isAnimationReady = !loading && !screenLoading && !curtainActive;
   const animatedReported = useAnimatedCounter(kpi.reported, 900, 0, isAnimationReady);
   const animatedArea = useAnimatedCounter(kpi.area, 900, 2, isAnimationReady);
   const animatedHH = useAnimatedCounter(kpi.hh, 900, 0, isAnimationReady);
@@ -405,7 +415,7 @@ export default function CropsModule({ onBackHome = null }) {
   return (
     <div className="print-root min-h-screen pb-16 bg-[#F4F6FA] text-slate-800">
       <ScreenLoaderOverlay
-        show={loading || screenLoading}
+        show={(!curtainManaged && loading) || screenLoading}
         type={screenLoadingType}
         message={screenLoadingMsg}
       />

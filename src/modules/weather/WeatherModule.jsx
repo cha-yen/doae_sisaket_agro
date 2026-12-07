@@ -23,7 +23,12 @@ function readCachedWeather() {
   return null;
 }
 
-export default function WeatherModule({ onBackHome = null }) {
+export default function WeatherModule({
+  onBackHome = null,
+  curtainManaged = false,
+  curtainActive = false,
+  onInitialReady = null
+}) {
   const [weatherData, setWeatherData] = useState(() => readCachedWeather());
   const [loading, setLoading] = useState(() => !readCachedWeather());
   const [error, setError] = useState(false);
@@ -36,6 +41,7 @@ export default function WeatherModule({ onBackHome = null }) {
   const [activeModal, setActiveModal] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const navActionsRef = useRef(null);
+  const initialReadySentRef = useRef(false);
 
   const showToast = useCallback(msg => {
     setToastMsg(msg);
@@ -97,8 +103,13 @@ export default function WeatherModule({ onBackHome = null }) {
   }, []);
 
   useEffect(() => {
-    fetchWeather(false);
-  }, [fetchWeather]);
+    fetchWeather(false).finally(() => {
+      if (!initialReadySentRef.current) {
+        initialReadySentRef.current = true;
+        onInitialReady?.();
+      }
+    });
+  }, [fetchWeather, onInitialReady]);
 
   const handleRefresh = useCallback(() => {
     if (cooldown > 0) return;
@@ -118,12 +129,12 @@ export default function WeatherModule({ onBackHome = null }) {
     return districts.find(d => d.name === selectedDistrict) || districts[0] || null;
   }, [districts, selectedDistrict]);
 
-  const isReady = !loading && Boolean(weatherData);
+  const isReady = !loading && Boolean(weatherData) && !curtainActive;
 
   return (
     <div className="print-root min-h-screen pb-14 bg-[#F4F6FA] text-slate-800">
       <ScreenLoaderOverlay
-        show={loading && !weatherData}
+        show={!curtainManaged && loading && !weatherData}
         type="main"
         message="กำลังโหลดข้อมูลสภาพอากาศ 22 อำเภอจังหวัดศรีสะเกษ..."
       />
