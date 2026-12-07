@@ -23,7 +23,12 @@ function readCachedEnv() {
   return null;
 }
 
-export default function EnvironmentModule({ onBackHome = null }) {
+export default function EnvironmentModule({
+  onBackHome = null,
+  curtainManaged = false,
+  curtainActive = false,
+  onInitialReady = null
+}) {
   const [envData, setEnvData] = useState(() => readCachedEnv());
   const [loading, setLoading] = useState(() => !readCachedEnv());
   const [error, setError] = useState(false);
@@ -36,6 +41,7 @@ export default function EnvironmentModule({ onBackHome = null }) {
   const [activeModal, setActiveModal] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const navActionsRef = useRef(null);
+  const initialReadySentRef = useRef(false);
 
   const showToast = useCallback(msg => {
     setToastMsg(msg);
@@ -97,8 +103,13 @@ export default function EnvironmentModule({ onBackHome = null }) {
   }, []);
 
   useEffect(() => {
-    fetchEnvironment(false);
-  }, [fetchEnvironment]);
+    fetchEnvironment(false).finally(() => {
+      if (!initialReadySentRef.current) {
+        initialReadySentRef.current = true;
+        onInitialReady?.();
+      }
+    });
+  }, [fetchEnvironment, onInitialReady]);
 
   const handleRefresh = useCallback(() => {
     if (cooldown > 0) return;
@@ -118,12 +129,12 @@ export default function EnvironmentModule({ onBackHome = null }) {
     return districts.find(d => d.name === selectedDistrict) || districts[0] || null;
   }, [districts, selectedDistrict]);
 
-  const isReady = !loading && Boolean(envData);
+  const isReady = !loading && Boolean(envData) && !curtainActive;
 
   return (
     <div className="print-root min-h-screen pb-14 bg-[#F4F6FA] text-slate-800">
       <ScreenLoaderOverlay
-        show={loading && !envData}
+        show={!curtainManaged && loading && !envData}
         type="main"
         message="กำลังโหลดข้อมูลคุณภาพอากาศและฝุ่น PM2.5 ทั้ง 22 อำเภอ..."
       />
