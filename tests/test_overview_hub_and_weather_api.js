@@ -128,8 +128,23 @@ for (const cardFile of ['CropsOverviewCard.jsx', 'WeatherOverviewCard.jsx', 'Env
   assert(!cardSrc.includes('w-full inline-flex items-center justify-center'), `${cardFile} must NOT render heavy full-width bottom CTA button`);
 }
 
+const kpiStatCardPath = path.join(ROOT, 'src', 'shared', 'components', 'KpiStatCard.jsx');
+assert(fs.existsSync(kpiStatCardPath), 'src/shared/components/KpiStatCard.jsx must exist');
+const kpiStatCardSrc = fs.readFileSync(kpiStatCardPath, 'utf-8');
+assert(kpiStatCardSrc.includes('radial-gradient(circle at top right'), 'KpiStatCard must implement canonical top-right radial glow');
+assert(!/^\s*\/\/|^\s*\/\*|\*\//m.test(kpiStatCardSrc), 'KpiStatCard must obey Zero Comments rule');
+
 const cropsCardSrc = fs.readFileSync(path.join(ROOT, 'src', 'modules', 'overview', 'components', 'CropsOverviewCard.jsx'), 'utf-8');
+assert(cropsCardSrc.includes('<KpiStatCard'), 'CropsOverviewCard must use canonical KpiStatCard for all 4 KPI cards');
+assert(!cropsCardSrc.includes('{progressPct}%'), 'CropsOverviewCard must NOT render percentage badge on reported districts KPI');
+assert(!cropsCardSrc.includes('bg-emerald-500 transition-all'), 'CropsOverviewCard must NOT render progress bar under reported districts KPI');
+assert(cropsCardSrc.includes('เหลืออีก') && cropsCardSrc.includes('scheduleTip'), 'CropsOverviewCard countdown KPI must match /crops with เหลืออีก and scheduleTip Tooltip');
 assert(cropsCardSrc.includes('cycleInfo?.mainNumber') || cropsCardSrc.includes('cycleInfo.mainNumber'), 'CropsOverviewCard must display live reporting-cycle countdown');
+
+const weatherCardSrc = fs.readFileSync(path.join(ROOT, 'src', 'modules', 'overview', 'components', 'WeatherOverviewCard.jsx'), 'utf-8');
+assert(weatherCardSrc.includes('<KpiStatCard'), 'WeatherOverviewCard must use KpiStatCard for its mini stat tiles');
+const envCardSrc = fs.readFileSync(path.join(ROOT, 'src', 'modules', 'overview', 'components', 'EnvironmentOverviewCard.jsx'), 'utf-8');
+assert(envCardSrc.includes('<KpiStatCard'), 'EnvironmentOverviewCard must use KpiStatCard for its mini stat tiles');
 assert(cropsCardSrc.includes('CROP_META'), 'CropsOverviewCard must render all 12 crops from CROP_META');
 assert(cropsCardSrc.includes('iconSm') && cropsCardSrc.includes('w-8 h-8'), 'CropsOverviewCard must render 32x32 frameless Retina WebP plant icons via iconSm');
 assert(!cropsCardSrc.includes('พืชเศรษฐกิจเด่น 3 อันดับแรก'), 'CropsOverviewCard must replace Top 3 heading with all 12 crops');

@@ -1,69 +1,71 @@
 import React from 'react';
 import { AlertTriangle, CheckCircle2, Flame, Wind } from 'lucide-react';
+import KpiStatCard from '../../../shared/components/KpiStatCard.jsx';
 
 export default function EnvironmentKpiGrid({ province }) {
   if (!province) return null;
 
   return (
-    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div className="exec-card-light rounded-3xl p-5 space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-            <Wind className="w-4 h-4 text-teal-600 shrink-0" />
-            <span>PM2.5 เฉลี่ยทั้งจังหวัด</span>
+    <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+      <KpiStatCard title="PM2.5 เฉลี่ยทั้งจังหวัด" tone="teal" size="default" icon={Wind}>
+        <div className="flex items-baseline gap-2">
+          <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900 tabular-nums tracking-tight whitespace-nowrap">
+            {province.avgPm25.toFixed(1)}
           </span>
+          <span className="text-sm font-semibold text-slate-400">µg/m³</span>
           {province.level && (
-            <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${province.level.bgCls}`}>
-              {province.level.label}
+            <span
+              className="inline-flex items-center gap-1 text-xs font-bold shrink-0"
+              style={{ color: province.level.color || '#0d9488' }}
+            >
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ backgroundColor: province.level.color || '#0d9488' }}
+              />
+              <span>{province.level.label}</span>
             </span>
           )}
         </div>
-        <div className="text-3xl font-bold text-slate-800 tabular-nums">
-          {province.avgPm25.toFixed(1)} <span className="text-sm font-semibold text-slate-500">µg/m³</span>
-        </div>
-        <div className="text-xs text-slate-500 tabular-nums">
+        <div className="text-[11.5px] font-medium text-slate-400 mt-1 truncate tabular-nums">
           PM10 เฉลี่ย {province.avgPm10.toFixed(1)} µg/m³ · US AQI {province.avgUsAqi}
         </div>
-      </div>
+      </KpiStatCard>
 
-      <div className="exec-card-light rounded-3xl p-5 space-y-1.5">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-          <Flame className="w-4 h-4 text-orange-500 shrink-0" />
-          <span>พื้นที่ค่าฝุ่น PM2.5 สูงสุด</span>
+      <KpiStatCard title="พื้นที่ค่าฝุ่น PM2.5 สูงสุด" tone="orange" size="default" icon={Flame}>
+        <div className="flex items-baseline gap-2">
+          <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900 tabular-nums tracking-tight whitespace-nowrap">
+            {province.highestDistrict?.pm25?.toFixed(1) ?? '-'}
+          </span>
+          <span className="text-sm font-semibold text-slate-400">µg/m³</span>
         </div>
-        <div className="text-3xl font-bold text-slate-800 tabular-nums">
-          {province.highestDistrict?.pm25?.toFixed(1) ?? '-'} <span className="text-sm font-semibold text-slate-500">µg/m³</span>
-        </div>
-        <div className="text-xs text-slate-600 font-semibold">
+        <div className="text-[11.5px] font-medium text-slate-400 mt-1 truncate">
           อ.{province.highestDistrict?.name || '-'} · {province.highestDistrict?.level?.label || ''}
         </div>
-      </div>
+      </KpiStatCard>
 
-      <div className="exec-card-light rounded-3xl p-5 space-y-1.5">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>พื้นที่อากาศดีที่สุด</span>
+      <KpiStatCard title="พื้นที่อากาศดีที่สุด" tone="emerald" size="default" icon={CheckCircle2}>
+        <div className="flex items-baseline gap-2">
+          <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900 tabular-nums tracking-tight whitespace-nowrap">
+            {province.lowestDistrict?.pm25?.toFixed(1) ?? '-'}
+          </span>
+          <span className="text-sm font-semibold text-slate-400">µg/m³</span>
         </div>
-        <div className="text-3xl font-bold text-slate-800 tabular-nums">
-          {province.lowestDistrict?.pm25?.toFixed(1) ?? '-'} <span className="text-sm font-semibold text-slate-500">µg/m³</span>
-        </div>
-        <div className="text-xs text-slate-600 font-semibold">
+        <div className="text-[11.5px] font-medium text-slate-400 mt-1 truncate">
           อ.{province.lowestDistrict?.name || '-'} · {province.lowestDistrict?.level?.label || ''}
         </div>
-      </div>
+      </KpiStatCard>
 
-      <div className="exec-card-light rounded-3xl p-5 space-y-1.5">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-          <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-          <span>เกินเกณฑ์มาตรฐาน (37.5 µg/m³)</span>
+      <KpiStatCard title="เกินเกณฑ์มาตรฐาน (37.5 µg/m³)" tone="amber" size="default" icon={AlertTriangle}>
+        <div className="flex items-baseline gap-2">
+          <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900 tabular-nums tracking-tight whitespace-nowrap">
+            {province.exceedCount}/22
+          </span>
+          <span className="text-sm font-semibold text-slate-400">อำเภอ</span>
         </div>
-        <div className="text-3xl font-bold text-slate-800 tabular-nums">
-          {province.exceedCount} <span className="text-base font-semibold text-slate-400">/ 22 อำเภอ</span>
-        </div>
-        <div className="text-xs text-slate-500">
+        <div className="text-[11.5px] font-medium text-slate-400 mt-1 truncate">
           {province.exceedCount > 0 ? 'แนะนำสวมหน้ากากและงดเผาในพื้นที่เสี่ยง' : 'ทุกอำเภออยู่ในเกณฑ์ปลอดภัย'}
         </div>
-      </div>
+      </KpiStatCard>
     </section>
   );
 }
