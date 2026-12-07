@@ -13,6 +13,8 @@ import SourceAttributionModal from './components/SourceAttributionModal';
 import DistrictUpdateModal, { getCurrentThaiMonthString } from './components/DistrictUpdateModal';
 import SystemInfoModals from '../../shared/components/SystemInfoModals';
 
+const MIN_LOADER_DURATION_MS = 700;
+
 export default function CropsModule({ onBackHome = null }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -123,8 +125,7 @@ export default function CropsModule({ onBackHome = null }) {
     const startMs = Date.now();
     fetchData(initMonth, false).finally(() => {
       const elapsed = Date.now() - startMs;
-      const minInitialWait = 3000;
-      const remaining = Math.max(0, minInitialWait - elapsed);
+      const remaining = Math.max(0, MIN_LOADER_DURATION_MS - elapsed);
       setTimeout(() => {
         setLoading(false);
       }, remaining);
@@ -168,8 +169,7 @@ export default function CropsModule({ onBackHome = null }) {
       await fetchData(selectedMonth, true);
     } finally {
       const elapsed = Date.now() - startMs;
-      const minDuration = 3000;
-      const remaining = Math.max(0, minDuration - elapsed);
+      const remaining = Math.max(0, MIN_LOADER_DURATION_MS - elapsed);
       setTimeout(() => {
         setScreenLoading(false);
         showToast('ซิงก์ข้อมูลล่าสุดจาก Google Sheets เรียบร้อย');
@@ -189,8 +189,7 @@ export default function CropsModule({ onBackHome = null }) {
       await fetchData(m, false);
     } finally {
       const elapsed = Date.now() - startMs;
-      const minDuration = 3000;
-      const remaining = Math.max(0, minDuration - elapsed);
+      const remaining = Math.max(0, MIN_LOADER_DURATION_MS - elapsed);
       setTimeout(() => {
         setScreenLoading(false);
       }, remaining);
@@ -268,8 +267,7 @@ export default function CropsModule({ onBackHome = null }) {
       showToast('เกิดข้อผิดพลาดในการส่งออกไฟล์ Excel');
     } finally {
       const elapsed = Date.now() - startMs;
-      const minDuration = 1200;
-      const remaining = Math.max(0, minDuration - elapsed);
+      const remaining = Math.max(0, MIN_LOADER_DURATION_MS - elapsed);
       setTimeout(() => {
         setScreenLoading(false);
         setScreenLoadingType('main');
