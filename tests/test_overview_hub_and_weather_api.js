@@ -161,6 +161,8 @@ totalWebpBytes += fs.statSync(allGroupWebp).size;
 assert(totalWebpBytes < 160 * 1024, `All 18 optimized WebP icons must total < 160 KB (got ${(totalWebpBytes / 1024).toFixed(1)} KB)`);
 const dataTableSrc = fs.readFileSync(path.join(ROOT, 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx'), 'utf-8');
 assert(dataTableSrc.includes('/icon_plant/sm/กลุ่มพืชทุกชนิด.webp'), 'DataTableSection must use optimized WebP group icons');
+const cmpCardSrc = fs.readFileSync(path.join(ROOT, 'src', 'modules', 'crops', 'components', 'ComparisonChartCard.jsx'), 'utf-8');
+assert(cmpCardSrc.includes('/icon_plant/sm/กลุ่มพืชทุกชนิด.webp'), 'ComparisonChartCard ภาพรวมทุกพืช button must use optimized WebP group icon');
 console.log(`✓ All 18 Retina WebP plant & group icons + 12 WebP crop photos verified (${(totalWebpBytes / 1024).toFixed(1)} KB total icons < 160 KB)`);
 
 assert(overviewBundle.includes('/api/dashboard'), 'OverviewModule must fetch real crops summary from /api/dashboard');
