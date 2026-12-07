@@ -1,64 +1,72 @@
 import React from 'react';
 import { Droplets, Thermometer, Umbrella, Wind } from 'lucide-react';
+import KpiStatCard from '../../../shared/components/KpiStatCard.jsx';
 import WeatherConditionIcon from '../../../shared/components/WeatherConditionIcon';
 
 export default function WeatherKpiGrid({ activeDistrict, province }) {
   if (!activeDistrict) return null;
 
   return (
-    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div className="exec-card-light rounded-3xl p-5 flex items-center justify-between gap-3">
-        <div>
-          <div className="text-xs font-semibold text-slate-500">อุณหภูมิปัจจุบัน · อ.{activeDistrict.name}</div>
-          <div className="text-3xl font-bold text-slate-800 tabular-nums mt-1">
+    <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+      <KpiStatCard
+        title={`อุณหภูมิปัจจุบัน · อ.${activeDistrict.name}`}
+        tone="sky"
+        size="default"
+        iconNode={<WeatherConditionIcon category={activeDistrict.category} className="w-7 h-7 shrink-0" />}
+      >
+        <div className="flex items-baseline gap-2">
+          <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900 tabular-nums tracking-tight whitespace-nowrap">
             {activeDistrict.temp.toFixed(1)}°C
-          </div>
-          <div className="text-xs text-slate-500 mt-1">
-            รู้สึกเหมือน {activeDistrict.feelsLike.toFixed(1)}°C · {activeDistrict.conditionTh}
-          </div>
+          </span>
+          <span className="text-sm font-semibold text-sky-600 truncate">
+            {activeDistrict.conditionTh}
+          </span>
         </div>
-        <WeatherConditionIcon category={activeDistrict.category} className="w-9 h-9 shrink-0" />
-      </div>
+        <div className="text-[11.5px] font-medium text-slate-400 mt-1 truncate tabular-nums">
+          รู้สึกเหมือน {activeDistrict.feelsLike.toFixed(1)}°C
+        </div>
+      </KpiStatCard>
 
-      <div className="exec-card-light rounded-3xl p-5">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-          <Thermometer className="w-4 h-4 text-amber-500 shrink-0" />
-          <span>ช่วงอุณหภูมิวันนี้</span>
+      <KpiStatCard title="ช่วงอุณหภูมิวันนี้" tone="amber" size="default" icon={Thermometer}>
+        <div className="flex items-baseline gap-2">
+          <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900 tabular-nums tracking-tight whitespace-nowrap">
+            {activeDistrict.tempMax.toFixed(1)}°
+          </span>
+          <span className="text-sm font-semibold text-slate-400 tabular-nums whitespace-nowrap">
+            / {activeDistrict.tempMin.toFixed(1)}°C
+          </span>
         </div>
-        <div className="text-3xl font-bold text-slate-800 tabular-nums mt-1">
-          {activeDistrict.tempMax.toFixed(1)}° <span className="text-lg font-semibold text-slate-400">/ {activeDistrict.tempMin.toFixed(1)}°</span>
-        </div>
-        <div className="text-xs text-slate-500 mt-1">
+        <div className="text-[11.5px] font-medium text-slate-400 mt-1 truncate tabular-nums">
           ร้อนสุดจังหวัด: อ.{province?.hottestDistrict?.name || '-'} ({province?.hottestDistrict?.tempMax?.toFixed(1)}°C)
         </div>
-      </div>
+      </KpiStatCard>
 
-      <div className="exec-card-light rounded-3xl p-5">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-          <Droplets className="w-4 h-4 text-sky-500 shrink-0" />
-          <span>ความชื้นและแรงลม</span>
+      <KpiStatCard title="ความชื้นและแรงลม" tone="teal" size="default" icon={Droplets}>
+        <div className="flex items-baseline gap-2">
+          <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900 tabular-nums tracking-tight whitespace-nowrap">
+            {activeDistrict.humidity}%
+          </span>
+          <span className="text-sm font-semibold text-slate-400">ความชื้น</span>
         </div>
-        <div className="text-3xl font-bold text-slate-800 tabular-nums mt-1">
-          {activeDistrict.humidity}%
-        </div>
-        <div className="text-xs text-slate-500 mt-1 flex items-center gap-1">
-          <Wind className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+        <div className="text-[11.5px] font-medium text-slate-400 mt-1 flex items-center gap-1 truncate tabular-nums">
+          <Wind className="w-3.5 h-3.5 text-teal-500 shrink-0" />
           <span>ความเร็วลม {activeDistrict.windKmh.toFixed(1)} กม./ชม.</span>
         </div>
-      </div>
+      </KpiStatCard>
 
-      <div className="exec-card-light rounded-3xl p-5">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-          <Umbrella className="w-4 h-4 text-sky-600 shrink-0" />
-          <span>โอกาสและปริมาณฝนวันนี้</span>
+      <KpiStatCard title="โอกาสและปริมาณฝนวันนี้" tone="sky" size="default" icon={Umbrella}>
+        <div className="flex items-baseline gap-2">
+          <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900 tabular-nums tracking-tight whitespace-nowrap">
+            {activeDistrict.rainProb}%
+          </span>
+          <span className="text-sm font-semibold text-slate-400 tabular-nums whitespace-nowrap">
+            ({activeDistrict.rainMm.toFixed(1)} มม.)
+          </span>
         </div>
-        <div className="text-3xl font-bold text-slate-800 tabular-nums mt-1">
-          {activeDistrict.rainProb}% <span className="text-base font-semibold text-sky-700">({activeDistrict.rainMm.toFixed(1)} มม.)</span>
+        <div className="text-[11.5px] font-medium text-slate-400 mt-1 truncate tabular-nums">
+          ฝน ≥ 50% ทั้งจังหวัด: <strong className="text-sky-600">{province?.rainAlertCount ?? 0} อำเภอ</strong>
         </div>
-        <div className="text-xs text-slate-500 mt-1">
-          อำเภอโอกาสฝน ≥ 50% ทั้งจังหวัด: <strong className="text-sky-700">{province?.rainAlertCount ?? 0} อำเภอ</strong>
-        </div>
-      </div>
+      </KpiStatCard>
     </section>
   );
 }

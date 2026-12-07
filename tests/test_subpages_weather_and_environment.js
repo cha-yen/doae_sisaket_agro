@@ -142,6 +142,7 @@ for (const rel of weatherFiles) {
   weatherBundle += '\n' + src;
 }
 assert(weatherBundle.includes('ศูนย์ข้อมูลฯ') && weatherBundle.includes('onBackHome'), '/weather must include back button to Landing');
+assert(weatherBundle.includes('<KpiStatCard'), '/weather WeatherKpiGrid must use canonical KpiStatCard');
 assert(!/w-(?:9|10|11|12|13) h-(?:9|10|11|12|13) rounded-(?:xl|2xl) bg-/.test(weatherBundle), '/weather icons must be frameless');
 assert(!/<EChartBox[^>]*onClick=/.test(weatherBundle), '/weather charts must not attach onClick handlers');
 assert(!weatherBundle.includes('shadowBlur'), '/weather chart lines must not use shadowBlur');
@@ -164,6 +165,7 @@ for (const rel of envFiles) {
   envBundle += '\n' + src;
 }
 assert(envBundle.includes('ศูนย์ข้อมูลฯ') && envBundle.includes('onBackHome'), '/environment must include back button to Landing');
+assert(envBundle.includes('<KpiStatCard'), '/environment EnvironmentKpiGrid must use canonical KpiStatCard');
 assert(!/w-(?:9|10|11|12|13) h-(?:9|10|11|12|13) rounded-(?:xl|2xl) bg-/.test(envBundle), '/environment icons must be frameless');
 assert(envBundle.includes('37.5'), '/environment must display Thai PCD 37.5 ug/m3 standard threshold');
 assert(!/<EChartBox[^>]*onClick=/.test(envBundle), '/environment charts must not attach onClick handlers');
