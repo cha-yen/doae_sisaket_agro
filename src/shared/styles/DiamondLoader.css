@@ -7,8 +7,7 @@
 
 .diamond-loader-figure {
   --size: clamp(72px, 9.5vmin, 96px);
-  --duration: 2.8s;
-  --direction: 1;
+  --duration: 3.4s;
   --pull: -1.25;
   margin: 0;
   perspective: 30rem;
@@ -17,7 +16,7 @@
   place-items: center;
   inline-size: var(--size);
   aspect-ratio: 1;
-  animation: diamond-spin var(--duration) ease-in-out infinite;
+  animation: diamond-spin var(--duration) linear infinite;
   filter: drop-shadow(0 6px 14px rgba(5, 150, 105, 0.22));
 }
 
@@ -53,20 +52,19 @@
 }
 
 @keyframes diamond-spin {
-  0%,
-  25% {
-    transform: scaleX(var(--direction)) rotate(0);
+  0% {
+    transform: rotate(0turn);
   }
 
-  75%,
   100% {
-    transform: scaleX(var(--direction)) rotate(1turn);
+    transform: rotate(1turn);
   }
 }
 
 @keyframes diamond-bloom {
   0%,
-  20% {
+  15% {
+    clip-path: polygon(25% 25%, 100% 50%, 25% 75%, 0% 50%);
     transform: var(--transform-start);
   }
 
@@ -77,7 +75,18 @@
         calc(sin(var(--deg)) * var(--radius) * var(--pull)),
         5rem
       )
-      rotate(calc(var(--deg) + 90deg));
+      rotate(calc(var(--deg) + 180deg));
+  }
+
+  85%,
+  100% {
+    clip-path: polygon(25% 25%, 100% 50%, 25% 75%, 0% 50%);
+    transform: translate3d(
+        calc(cos(var(--deg)) * var(--radius)),
+        calc(sin(var(--deg)) * var(--radius)),
+        0
+      )
+      rotate(calc(var(--deg) + 360deg));
   }
 }
 
