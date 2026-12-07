@@ -122,11 +122,11 @@ const currentAppJsx = appJsxContent;
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Cool Mist dimmed frosted glass loader overlay with optical vertical centering verified');
 
-// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.33.0)
+// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.34.0)
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
 assert(aboutModalMatch, 'About modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(aboutContent.includes('v2.33.0'), 'About modal must display version badge v2.33.0');
+assert(aboutContent.includes('v2.34.0'), 'About modal must display version badge v2.34.0');
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
 assert(aboutContent.includes('ข้อมูลระบบและวัตถุประสงค์'), 'Card 1 header must state ข้อมูลระบบและวัตถุประสงค์');
@@ -135,7 +135,7 @@ assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain clut
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.33.0) verified');
+console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.34.0) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx');
@@ -274,5 +274,44 @@ const overviewModSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'module
 assert(overviewModSrc.includes('readCropsCache') && overviewModSrc.includes('writeCropsCache'), 'OverviewModule must use shared readCropsCache/writeCropsCache');
 assert(cropsModSrc.includes('readCropsCache') && cropsModSrc.includes('writeCropsCache'), 'CropsModule must use shared readCropsCache/writeCropsCache');
 console.log('✅ Test 15 Passed: 60s Hybrid Smart SWR crops cache verified (Cold, Fresh <=60s, Stale >60s)');
+
+// Test 16: Agency-Identity Welcome Splash Screen (1.4s + 500ms Soft Dissolve, Once Per Session on /) (v2.34.0)
+const welcomeUtilPath = path.join(__dirname, '..', 'src', 'shared', 'utils', 'welcomeSplash.js');
+const welcomeCompPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'WelcomeSplashScreen.jsx');
+assert(fs.existsSync(welcomeUtilPath), 'src/shared/utils/welcomeSplash.js must exist');
+assert(fs.existsSync(welcomeCompPath), 'src/shared/components/WelcomeSplashScreen.jsx must exist');
+
+const {
+  WELCOME_SPLASH_KEY,
+  WELCOME_DISPLAY_MS,
+  WELCOME_FADE_MS,
+  shouldShowWelcomeSplash,
+  markWelcomeSplashSeen
+} = await import('../src/shared/utils/welcomeSplash.js');
+assert.strictEqual(WELCOME_DISPLAY_MS, 1400, 'WELCOME_DISPLAY_MS must be 1400ms (1.4s)');
+assert.strictEqual(WELCOME_FADE_MS, 500, 'WELCOME_FADE_MS must be 500ms Soft Dissolve');
+
+const sessMap = new Map();
+const mockSess = {
+  getItem: k => (sessMap.has(k) ? sessMap.get(k) : null),
+  setItem: (k, v) => sessMap.set(k, String(v))
+};
+assert.strictEqual(shouldShowWelcomeSplash('/', mockSess), true, 'Welcome splash must show on fresh first entry to /');
+assert.strictEqual(shouldShowWelcomeSplash('/crops', mockSess), false, 'Welcome splash must NOT interrupt direct sub-page routes');
+markWelcomeSplashSeen(mockSess);
+assert.strictEqual(mockSess.getItem(WELCOME_SPLASH_KEY), '1', 'markWelcomeSplashSeen must persist flag in sessionStorage');
+assert.strictEqual(shouldShowWelcomeSplash('/', mockSess), false, 'Welcome splash must NOT repeat within the same tab session');
+
+const welcomeSrc = fs.readFileSync(welcomeCompPath, 'utf8');
+assert(welcomeSrc.includes('no-print'), 'WelcomeSplashScreen must carry no-print');
+assert(welcomeSrc.includes('/doae_logo.png'), 'WelcomeSplashScreen must render DOAE emblem');
+assert(welcomeSrc.includes('ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ'), 'WelcomeSplashScreen must display system name');
+assert(welcomeSrc.includes('สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร'), 'WelcomeSplashScreen must display agency name');
+assert(welcomeSrc.includes('กลุ่มยุทธศาสตร์และสารสนเทศ'), 'WelcomeSplashScreen must display unit name');
+assert(welcomeSrc.includes('duration-500') && welcomeSrc.includes('scale-[1.02]'), 'WelcomeSplashScreen must exit with 500ms Soft Dissolve');
+assert(!welcomeSrc.includes('พืชเศรษฐกิจ 12 ชนิด') && !welcomeSrc.includes('ฝุ่น PM2.5'), 'WelcomeSplashScreen must remain pure agency identity with zero hardcoded module lists');
+assert(rootAppSrc.includes('<WelcomeSplashScreen'), 'src/App.jsx must mount WelcomeSplashScreen at root');
+assert(indexCssContent.includes('@keyframes welcomeBarFill') && indexCssContent.includes('.welcome-bar'), 'index.css must define GPU welcome splash animations');
+console.log('✅ Test 16 Passed: Agency-Identity Welcome Splash Screen (1.4s + 500ms Soft Dissolve, once per session) verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');
