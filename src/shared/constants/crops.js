@@ -1,16 +1,16 @@
 export const CROP_META = [
-  { name: 'ข้าวขาวดอกมะลิ 105', short: 'ข้าวหอมมะลิ', group: 'สินค้าข้าว', icon: './icon_plant/ข้าวหอมมะลิ.png', iconSm: '/icon_plant/sm/ข้าวหอมมะลิ.webp', image: './crops/jasmine-rice.jpg' },
-  { name: 'หอมแดง', short: 'หอมแดง', group: 'พืชผัก', icon: './icon_plant/หอมแดง.png', iconSm: '/icon_plant/sm/หอมแดง.webp', image: './crops/shallot.jpg' },
-  { name: 'กระเทียม', short: 'กระเทียม', group: 'พืชผัก', icon: './icon_plant/กระเทียม.png', iconSm: '/icon_plant/sm/กระเทียม.webp', image: './crops/garlic.jpg' },
-  { name: 'พริก', short: 'พริก', group: 'พืชผัก', icon: './icon_plant/พริก.png', iconSm: '/icon_plant/sm/พริก.webp', image: './crops/chili.jpg' },
-  { name: 'ข้าวโพดเลี้ยงสัตว์', short: 'ข้าวโพด', group: 'พืชไร่', icon: './icon_plant/ข้าวโพด.png', iconSm: '/icon_plant/sm/ข้าวโพด.webp', image: './crops/maize.jpg' },
-  { name: 'มันสำปะหลังโรงงาน', short: 'มันสำปะหลัง', group: 'พืชไร่', icon: './icon_plant/มันสำปะหลัง.png', iconSm: '/icon_plant/sm/มันสำปะหลัง.webp', image: './crops/cassava.jpg' },
-  { name: 'อ้อยโรงงาน', short: 'อ้อยโรงงาน', group: 'พืชไร่', icon: './icon_plant/อ้อยโรงงาน.png', iconSm: '/icon_plant/sm/อ้อยโรงงาน.webp', image: './crops/sugarcane.jpg' },
-  { name: 'ทุเรียน', short: 'ทุเรียน', group: 'ไม้ผล', icon: './icon_plant/ทุเรียน.png', iconSm: '/icon_plant/sm/ทุเรียน.webp', image: './crops/durian.jpg' },
-  { name: 'ส้มโอ', short: 'ส้มโอ', group: 'ไม้ผล', icon: './icon_plant/ส้มโอ.png', iconSm: '/icon_plant/sm/ส้มโอ.webp', image: './crops/pomelo.jpg' },
-  { name: 'มะพร้าว', short: 'มะพร้าว', group: 'ไม้ยืนต้น', icon: './icon_plant/มะพร้าว.png', iconSm: '/icon_plant/sm/มะพร้าว.webp', image: './crops/coconut.jpg' },
-  { name: 'ยางพารา', short: 'ยางพารา', group: 'ไม้ยืนต้น', icon: './icon_plant/ยางพารา.png', iconSm: '/icon_plant/sm/ยางพารา.webp', image: './crops/rubber.jpg' },
-  { name: 'ปาล์มน้ำมัน', short: 'ปาล์มน้ำมัน', group: 'ไม้ยืนต้น', icon: './icon_plant/ปาล์มน้ำมัน.png', iconSm: '/icon_plant/sm/ปาล์มน้ำมัน.webp', image: './crops/oil-palm.jpg' }
+  { name: 'ข้าวขาวดอกมะลิ 105', short: 'ข้าวหอมมะลิ', group: 'สินค้าข้าว', icon: '/icon_plant/sm/ข้าวหอมมะลิ.webp', iconSm: '/icon_plant/sm/ข้าวหอมมะลิ.webp', image: '/crops/sm/jasmine-rice.webp' },
+  { name: 'หอมแดง', short: 'หอมแดง', group: 'พืชผัก', icon: '/icon_plant/sm/หอมแดง.webp', iconSm: '/icon_plant/sm/หอมแดง.webp', image: '/crops/sm/shallot.webp' },
+  { name: 'กระเทียม', short: 'กระเทียม', group: 'พืชผัก', icon: '/icon_plant/sm/กระเทียม.webp', iconSm: '/icon_plant/sm/กระเทียม.webp', image: '/crops/sm/garlic.webp' },
+  { name: 'พริก', short: 'พริก', group: 'พืชผัก', icon: '/icon_plant/sm/พริก.webp', iconSm: '/icon_plant/sm/พริก.webp', image: '/crops/sm/chili.webp' },
+  { name: 'ข้าวโพดเลี้ยงสัตว์', short: 'ข้าวโพด', group: 'พืชไร่', icon: '/icon_plant/sm/ข้าวโพด.webp', iconSm: '/icon_plant/sm/ข้าวโพด.webp', image: '/crops/sm/maize.webp' },
+  { name: 'มันสำปะหลังโรงงาน', short: 'มันสำปะหลัง', group: 'พืชไร่', icon: '/icon_plant/sm/มันสำปะหลัง.webp', iconSm: '/icon_plant/sm/มันสำปะหลัง.webp', image: '/crops/sm/cassava.webp' },
+  { name: 'อ้อยโรงงาน', short: 'อ้อยโรงงาน', group: 'พืชไร่', icon: '/icon_plant/sm/อ้อยโรงงาน.webp', iconSm: '/icon_plant/sm/อ้อยโรงงาน.webp', image: '/crops/sm/sugarcane.webp' },
+  { name: 'ทุเรียน', short: 'ทุเรียน', group: 'ไม้ผล', icon: '/icon_plant/sm/ทุเรียน.webp', iconSm: '/icon_plant/sm/ทุเรียน.webp', image: '/crops/sm/durian.webp' },
+  { name: 'ส้มโอ', short: 'ส้มโอ', group: 'ไม้ผล', icon: '/icon_plant/sm/ส้มโอ.webp', iconSm: '/icon_plant/sm/ส้มโอ.webp', image: '/crops/sm/pomelo.webp' },
+  { name: 'มะพร้าว', short: 'มะพร้าว', group: 'ไม้ยืนต้น', icon: '/icon_plant/sm/มะพร้าว.webp', iconSm: '/icon_plant/sm/มะพร้าว.webp', image: '/crops/sm/coconut.webp' },
+  { name: 'ยางพารา', short: 'ยางพารา', group: 'ไม้ยืนต้น', icon: '/icon_plant/sm/ยางพารา.webp', iconSm: '/icon_plant/sm/ยางพารา.webp', image: '/crops/sm/rubber.webp' },
+  { name: 'ปาล์มน้ำมัน', short: 'ปาล์มน้ำมัน', group: 'ไม้ยืนต้น', icon: '/icon_plant/sm/ปาล์มน้ำมัน.webp', iconSm: '/icon_plant/sm/ปาล์มน้ำมัน.webp', image: '/crops/sm/oil-palm.webp' }
 ];
 
 export const GROUP_COLORS = {
@@ -22,11 +22,11 @@ export const GROUP_COLORS = {
 };
 
 export const GROUP_ICONS = {
-  'สินค้าข้าว': './icon_plant/กลุ่มสินค้าข้าว.png',
-  'พืชผัก': './icon_plant/กลุ่มพืชผัก.png',
-  'พืชไร่': './icon_plant/กลุ่มพืชไร่.png',
-  'ไม้ผล': './icon_plant/กลุ่มไม้ผล.png',
-  'ไม้ยืนต้น': './icon_plant/กลุ่มไม้ยืนต้น.png'
+  'สินค้าข้าว': '/icon_plant/sm/กลุ่มสินค้าข้าว.webp',
+  'พืชผัก': '/icon_plant/sm/กลุ่มพืชผัก.webp',
+  'พืชไร่': '/icon_plant/sm/กลุ่มพืชไร่.webp',
+  'ไม้ผล': '/icon_plant/sm/กลุ่มไม้ผล.webp',
+  'ไม้ยืนต้น': '/icon_plant/sm/กลุ่มไม้ยืนต้น.webp'
 };
 
 export const TREND_UP_SVG_WHITE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><polyline points='22 7 13.5 15.5 8.5 10.5 2 17'/><polyline points='16 7 22 7 22 13'/></svg>";
