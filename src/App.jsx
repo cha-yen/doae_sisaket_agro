@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect } from 'react';
 import OverviewModule from './modules/overview/OverviewModule';
 import ScreenLoaderOverlay from './shared/components/ScreenLoaderOverlay';
+import WelcomeSplashScreen from './shared/components/WelcomeSplashScreen';
 import {
   ROUTE_TITLES,
   resolveRoutePath,
@@ -70,6 +71,7 @@ export default function App() {
 
   return (
     <>
+      <WelcomeSplashScreen initialRoute={initialRoute} />
       <ScreenLoaderOverlay
         show={curtain.active}
         immediate={curtain.immediate}

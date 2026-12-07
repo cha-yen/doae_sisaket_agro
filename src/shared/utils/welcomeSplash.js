@@ -1,0 +1,30 @@
+export const WELCOME_SPLASH_KEY = 'doae_sisaket_welcome_seen_v1';
+export const WELCOME_DISPLAY_MS = 1400;
+export const WELCOME_FADE_MS = 500;
+
+function resolveSessionStorage(storage) {
+  if (storage) return storage;
+  if (typeof globalThis !== 'undefined' && globalThis.sessionStorage) {
+    return globalThis.sessionStorage;
+  }
+  return null;
+}
+
+export function shouldShowWelcomeSplash(initialRoute = '/', storage = null) {
+  if (initialRoute !== '/') return false;
+  const store = resolveSessionStorage(storage);
+  if (!store) return true;
+  try {
+    return store.getItem(WELCOME_SPLASH_KEY) !== '1';
+  } catch {
+    return true;
+  }
+}
+
+export function markWelcomeSplashSeen(storage = null) {
+  const store = resolveSessionStorage(storage);
+  if (!store) return;
+  try {
+    store.setItem(WELCOME_SPLASH_KEY, '1');
+  } catch {}
+}
