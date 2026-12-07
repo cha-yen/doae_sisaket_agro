@@ -740,8 +740,11 @@ export default function DistrictUpdateModal({
                           <img
                             src={crop.image}
                             alt={crop.name}
+                            width={96}
+                            height={96}
                             className="w-22 h-22 sm:w-24 sm:h-24 rounded-2xl object-cover border border-slate-200/80 shadow-2xs shrink-0 bg-slate-50"
                             loading="lazy"
+                            decoding="async"
                           />
 
                           <div className="min-w-0 flex-1 space-y-2">
