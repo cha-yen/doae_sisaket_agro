@@ -124,12 +124,16 @@ const currentAppJsx = appJsxContent;
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Cool Mist dimmed frosted glass loader overlay with unified DiamondLoader verified');
 
-// Test 7: Formal Official License Spec, Landing Collapsible Accordion & Separate Version Release Card (v2.39.0)
-const ccBadgePath = path.join(__dirname, '..', 'public', 'licenses', 'cc-by-4.0.svg');
-assert(!fs.existsSync(ccBadgePath), 'Hand-drawn public/licenses/cc-by-4.0.svg must be deleted to comply with CC Trademark Policy');
+// Test 7: Ground-Up Pure White Formal Official Document Redesign (v2.40.0)
+const ccOfficialPath = path.join(__dirname, '..', 'public', 'licenses', 'cc-by.svg');
+assert(fs.existsSync(ccOfficialPath), 'Genuine unmodified Creative Commons public/licenses/cc-by.svg must exist');
+const ccOfficialStats = fs.statSync(ccOfficialPath);
+assert(ccOfficialStats.size > 5000, 'public/licenses/cc-by.svg must be the genuine official Creative Commons SVG (> 5 KB)');
+assert(!fs.existsSync(path.join(__dirname, '..', 'public', 'licenses', 'cc-by-4.0.svg')), 'Hand-drawn cc-by-4.0.svg must remain deleted');
 
 const licenseSpecCompPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'LicenseSpecBlock.jsx');
 assert(fs.existsSync(licenseSpecCompPath), 'src/shared/components/LicenseSpecBlock.jsx must exist');
+const licenseSpecSrc = fs.readFileSync(licenseSpecCompPath, 'utf8');
 
 const pageAttrPath = path.join(__dirname, '..', 'src', 'shared', 'constants', 'pageAttribution.js');
 assert(fs.existsSync(pageAttrPath), 'src/shared/constants/pageAttribution.js must exist');
@@ -140,45 +144,47 @@ const {
   MODULE_LICENSES,
   PAGE_ATTRIBUTION
 } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.39.0', 'APP_VERSION must be v2.39.0');
-assert(SYSTEM_RELEASE && SYSTEM_RELEASE.version === 'v2.39.0' && SYSTEM_RELEASE.gasVersion && SYSTEM_RELEASE.gitTag === 'v2.39.0', 'SYSTEM_RELEASE must define separate version, gasVersion & gitTag');
+assert.strictEqual(APP_VERSION, 'v2.40.0', 'APP_VERSION must be v2.40.0');
+assert(SYSTEM_RELEASE && SYSTEM_RELEASE.version === 'v2.40.0' && SYSTEM_RELEASE.gasVersion && SYSTEM_RELEASE.gitTag === 'v2.40.0', 'SYSTEM_RELEASE must define separate version, gasVersion & gitTag');
 assert(SYSTEM_OVERVIEW && JSON.stringify(SYSTEM_OVERVIEW).includes('https://sisaket.doae.go.th'), 'SYSTEM_OVERVIEW must link to https://sisaket.doae.go.th');
 assert(!JSON.stringify(SYSTEM_OVERVIEW).includes('ข้าวขาวดอกมะลิ 105'), 'Overview platform info must NOT hardcode the 12-crop list');
 
 for (const licKey of ['crops', 'weather', 'environment', 'water', 'market', 'software']) {
   const lic = MODULE_LICENSES[licKey];
   assert(lic, `MODULE_LICENSES must define ${licKey}`);
-  assert(Array.isArray(lic.licenseBadges) && lic.licenseBadges.length > 0, `${licKey} must provide official typographic licenseBadges`);
-  assert(lic.licenseTitle && lic.licenseMeta?.licenseType && lic.licenseMeta?.owner && lic.licenseMeta?.usageTerms && lic.licenseMeta?.attributionNotice, `${licKey} must provide complete formal licenseMeta`);
+  assert(!lic.routeLabel, `${licKey} must NOT expose technical /route path label in formal license UI`);
+  assert(lic.shortLicenseLabel && lic.licenseTitle && lic.licenseMeta?.licenseType && lic.licenseMeta?.owner && lic.licenseMeta?.usageTerms && lic.licenseMeta?.attributionNotice, `${licKey} must provide complete formal licenseMeta`);
   assert(Array.isArray(lic.links) && lic.links.length > 0, `${licKey} must provide structured links`);
   lic.links.forEach(link => {
     assert(link.topic && link.displayUrl && link.href, `${licKey} link must include topic, displayUrl, and href`);
   });
-  if (licKey === 'crops') {
-    assert.strictEqual(lic.showDoaeEmblem, true, 'Only DOAE-owned /crops license block should display DOAE emblem');
-  } else {
-    assert(!lic.showDoaeEmblem, `${licKey} external/OSS license block must NOT attach DOAE emblem`);
-  }
 }
+assert(MODULE_LICENSES.crops.seal?.kind === 'doae' && MODULE_LICENSES.crops.seal?.src === '/doae_logo.png', 'DOAE /crops license must use authentic original DOAE emblem');
+assert(MODULE_LICENSES.weather.seal?.kind === 'cc-by' && MODULE_LICENSES.weather.seal?.src === '/licenses/cc-by.svg' && MODULE_LICENSES.weather.seal?.href === 'https://creativecommons.org/licenses/by/4.0/', 'Weather license must use genuine official Creative Commons BY 4.0 SVG linked to creativecommons.org');
+assert(MODULE_LICENSES.environment.seal?.kind === 'cc-by' && MODULE_LICENSES.environment.seal?.src === '/licenses/cc-by.svg', 'Environment license must use genuine official Creative Commons BY 4.0 SVG');
+assert(!MODULE_LICENSES.water.seal && !MODULE_LICENSES.market.seal && !MODULE_LICENSES.software.seal, 'External Thai gov & OSS licenses must NOT attach third-party or DOAE emblems');
 assert(JSON.stringify(MODULE_LICENSES.crops).includes('https://tinyurl.com/ssk-crop'), 'Crops license must link to official planting survey reference');
-assert(JSON.stringify(MODULE_LICENSES.weather).includes('https://creativecommons.org/licenses/by/4.0/') && JSON.stringify(MODULE_LICENSES.weather).includes('https://open-meteo.com/en/licence'), 'Weather license must cite CC BY 4.0 and Open-Meteo licence');
+assert(JSON.stringify(MODULE_LICENSES.weather).includes('https://open-meteo.com/en/licence'), 'Weather license must cite Open-Meteo licence');
 assert(JSON.stringify(MODULE_LICENSES.environment).includes('https://www.pcd.go.th/') && JSON.stringify(MODULE_LICENSES.environment).includes('GISTDA'), 'Environment license must cite Thai PCD and GISTDA');
 assert(JSON.stringify(MODULE_LICENSES.software).includes('React') && JSON.stringify(MODULE_LICENSES.software).includes('Apache ECharts'), 'Software license entry must cover Open-Source Software dependencies');
 assert(PAGE_ATTRIBUTION.overview && PAGE_ATTRIBUTION.crops && PAGE_ATTRIBUTION.weather && PAGE_ATTRIBUTION.environment && PAGE_ATTRIBUTION.water && PAGE_ATTRIBUTION.market, 'PAGE_ATTRIBUTION must stay mapped for all 6 routes');
 
+const sysModalSrcCheck = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared', 'components', 'SystemInfoModals.jsx'), 'utf8');
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*(?:activeModal|modalType) === 'licenses'/);
 assert(aboutModalMatch, 'About/License modal section must exist');
 const aboutContent = aboutModalMatch[0];
 assert(currentAppJsx.includes("pageContext = 'overview'"), 'SystemInfoModals must default pageContext to overview');
 assert(currentAppJsx.includes("activeModal === 'licenses'"), 'SystemInfoModals must support dedicated Landing licenses accordion modal');
 assert(currentAppJsx.includes('<LicenseSpecBlock'), 'SystemInfoModals must compose reusable LicenseSpecBlock');
-assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
-assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
+assert(!/bg-violet-50\b|bg-emerald-50\b/.test(sysModalSrcCheck), 'SystemInfoModals must eliminate pastel tinted background boxes for formal pure-white document look');
+assert(!licenseSpecSrc.includes('bg-emerald-50') && !licenseSpecSrc.includes('bg-slate-800 text-white'), 'LicenseSpecBlock must eliminate pastel background boxes and dark pill tags');
+assert(!sysModalSrcCheck.includes('bg-slate-800 text-white'), 'SystemInfoModals must eliminate dark pill tags');
+assert(licenseSpecSrc.includes('sm:grid-cols-[175px_1fr]') && sysModalSrcCheck.includes('divide-y divide-slate-200'), 'Formal document modals must use aligned 2-column specification grid and crisp hairline dividers');
 assert(currentAppJsx.includes('target="_blank"') && currentAppJsx.includes('rel="noopener noreferrer"'), 'Attribution modal must render clickable external verification links safely');
 assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain cluttered grid boxes');
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
-assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
-assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
+assert(sysModalSrcCheck.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'Modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
+assert(sysModalSrcCheck.includes('© 2569 กรมส่งเสริมการเกษตร'), 'Modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
 
 const overviewHeaderSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'overview', 'components', 'OverviewHeader.jsx'), 'utf8');
 assert(overviewHeaderSrc.includes('เกี่ยวกับระบบ') && overviewHeaderSrc.includes('ใบอนุญาตและแหล่งอ้างอิง') && overviewHeaderSrc.includes("onOpenModal('licenses')"), 'OverviewHeader (Landing) must expose both เกี่ยวกับระบบ and ใบอนุญาตและแหล่งอ้างอิง');
@@ -202,7 +208,7 @@ assert(overviewModCheck.includes('pageContext="overview"'), 'OverviewModule must
 assert(cropsModCheck.includes('pageContext="crops"'), 'CropsModule must pass pageContext="crops" to SystemInfoModals');
 assert(weatherModCheck.includes('pageContext="weather"'), 'WeatherModule must pass pageContext="weather" to SystemInfoModals');
 assert(envModCheck.includes('pageContext="environment"'), 'EnvironmentModule must pass pageContext="environment" to SystemInfoModals');
-console.log('✅ Test 7 Passed: Formal Official License Spec, Landing Accordion & Separate Version Card (v2.39.0) verified');
+console.log('✅ Test 7 Passed: Pure-White Formal Official Document Redesign with Authentic DOAE Emblem & Genuine CC BY 4.0 SVG (v2.40.0) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx');
@@ -408,7 +414,7 @@ assert(baseScrollbarBlock && !baseScrollbarBlock[0].includes('scrollbar-width') 
 assert(indexCssContent.includes('::-webkit-scrollbar-button') && indexCssContent.includes('rgba(148, 163, 184'), 'index.css must hide webkit scrollbar arrow buttons and use refined slate pill thumb');
 
 const sysModalSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared', 'components', 'SystemInfoModals.jsx'), 'utf8');
-assert(sysModalSrc.includes('flex flex-col overflow-hidden rounded-3xl'), 'SystemInfoModals outer shell must use flex flex-col overflow-hidden rounded-3xl so scrollbar never clips rounded corners');
+assert(sysModalSrc.includes('flex flex-col overflow-hidden rounded-2xl'), 'SystemInfoModals outer shell must use flex flex-col overflow-hidden rounded-2xl so scrollbar never clips rounded corners');
 assert(sysModalSrc.includes('flex-1 overflow-y-auto custom-scrollbar'), 'SystemInfoModals must scroll inner body while keeping header pinned');
 console.log('✅ Test 17 Passed: Arrow-free slate pill scrollbar & pinned-header inner-scroll modal architecture verified');
 
