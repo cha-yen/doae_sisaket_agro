@@ -1,14 +1,14 @@
 export const SYSTEM_RELEASE = {
-  version: 'v2.39.0',
+  version: 'v2.40.0',
   gasVersion: 'v2.24.0',
   releasedThai: '9 ธ.ค. 2569',
-  gitTag: 'v2.39.0',
+  gitTag: 'v2.40.0',
   publicRepoUrl: '',
   environmentLabel: 'Production',
   highlights: [
-    'จัดโครงสร้างเอกสารใบอนุญาตและแหล่งอ้างอิงทางการครบทั้ง 5 โมดูลข้อมูลและซอฟต์แวร์โอเพนซอร์ส',
-    'แยกส่วนแสดงรายละเอียดรุ่นเวอร์ชัน (Version & Release) ออกจากใบอนุญาตข้อมูล และเพิ่มคลังใบอนุญาตพับดูบนหน้าหลัก',
-    'ปฏิบัติตาม พ.ร.บ. เครื่องหมายราชการ พ.ศ. 2482 และ Creative Commons Trademark Policy อย่างเคร่งครัด'
+    'ออกแบบหน้าต่างเอกสารระบบ ใบอนุญาต และคู่มือใหม่ทั้งหมดในรูปแบบเอกสารทางการพื้นขาวล้วน (Pure White Official Document)',
+    'ใช้ตราต้นฉบับกรมส่งเสริมการเกษตร (DOAE) และไฟล์ป้าย Creative Commons BY 4.0 ต้นฉบับแท้ที่ไม่ดัดแปลงตามนโยบายเครื่องหมายการค้า',
+    'แยกส่วนข้อมูลรุ่นเวอร์ชันอิสระบนหน้าหลัก และจัดคลังใบอนุญาตทุกโมดูลแบบพับดูเรียบหรูไร้พื้นหลังสีครอบ'
   ]
 };
 
@@ -32,11 +32,10 @@ export const SYSTEM_OVERVIEW = {
       text: 'รวบรวม วิเคราะห์ และนำเสนอข้อมูลการเกษตร สภาพอากาศ คุณภาพอากาศ ทรัพยากรน้ำ และราคาสินค้าเกษตรระดับจังหวัด ครบทั้ง 22 อำเภอ เพื่อสนับสนุนการวางแผนยุทธศาสตร์และการตัดสินใจเชิงนโยบาย'
     },
     {
-      label: 'การคุ้มครองข้อมูลส่วนบุคคล (PDPA)',
+      label: 'การคุ้มครองข้อมูล (PDPA)',
       text: 'เผยแพร่เฉพาะข้อมูลสถิติและตัวชี้วัดระดับอำเภอ โดยไม่เปิดเผยข้อมูลส่วนบุคคลตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562'
     }
   ],
-  linksHeading: 'เอกสารและลิงก์อ้างอิง',
   links: [
     {
       topic: 'เว็บไซต์หน่วยงาน',
@@ -49,11 +48,15 @@ export const SYSTEM_OVERVIEW = {
 export const MODULE_LICENSES = {
   crops: {
     key: 'crops',
-    icon: 'sprout',
     moduleName: 'พืชเศรษฐกิจ 12 ชนิด',
-    routeLabel: '/crops',
     modalTitle: 'ข้อมูลและใบอนุญาต',
-    scopeTitle: 'ขอบเขตและมาตรฐานข้อมูลพืชเศรษฐกิจ 12 ชนิด',
+    shortLicenseLabel: 'ข้อมูลราชการกรมส่งเสริมการเกษตร',
+    seal: {
+      kind: 'doae',
+      src: '/doae_logo.png',
+      alt: 'ตราสัญลักษณ์กรมส่งเสริมการเกษตร'
+    },
+    scopeTitle: 'ขอบเขตและมาตรฐานข้อมูล',
     scopeItems: [
       {
         label: 'ขอบเขตการติดตาม',
@@ -68,8 +71,6 @@ export const MODULE_LICENSES = {
         text: 'ข้อมูลสำรวจการขึ้นทะเบียนเกษตร (ทบก.) และข้อมูลสำรวจการเพาะปลูกเพื่อการเปรียบเทียบเชิงพื้นที่'
       }
     ],
-    showDoaeEmblem: true,
-    licenseBadges: ['DOAE OFFICIAL DATA', 'PDPA 2562'],
     licenseTitle: 'ข้อมูลราชการกรมส่งเสริมการเกษตร (Official Agency Data)',
     licenseMeta: {
       licenseType: 'ข้อมูลสถิติราชการเพื่อการเผยแพร่สาธารณะ (Official Government Statistical Data)',
@@ -77,7 +78,6 @@ export const MODULE_LICENSES = {
       usageTerms: 'อนุญาตให้ใช้เพื่อการอ้างอิง วิเคราะห์ วางแผน และติดตามสถานการณ์การเกษตร โดยเผยแพร่เฉพาะสถิติภาพรวมระดับอำเภอตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562',
       attributionNotice: 'ที่มา: ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร'
     },
-    linksHeading: 'เอกสารและลิงก์อ้างอิง',
     links: [
       {
         topic: 'เอกสารข้อมูลสำรวจการเพาะปลูก',
@@ -93,11 +93,16 @@ export const MODULE_LICENSES = {
   },
   weather: {
     key: 'weather',
-    icon: 'cloud',
     moduleName: 'สภาพอากาศและพยากรณ์ 22 อำเภอ',
-    routeLabel: '/weather',
     modalTitle: 'ข้อมูลและใบอนุญาต',
-    scopeTitle: 'ขอบเขตและมาตรฐานข้อมูลสภาพอากาศ 22 อำเภอ',
+    shortLicenseLabel: 'CC BY 4.0',
+    seal: {
+      kind: 'cc-by',
+      src: '/licenses/cc-by.svg',
+      href: 'https://creativecommons.org/licenses/by/4.0/',
+      alt: 'Creative Commons Attribution 4.0 International (CC BY 4.0)'
+    },
+    scopeTitle: 'ขอบเขตและมาตรฐานข้อมูล',
     scopeItems: [
       {
         label: 'ขอบเขตการติดตาม',
@@ -112,8 +117,6 @@ export const MODULE_LICENSES = {
         text: 'เป็นข้อมูลประมาณการจากแบบจำลองอุตุนิยมวิทยาเชิงพื้นที่ ใช้ประกอบการวางแผนและเฝ้าระวังการเกษตรเบื้องต้น'
       }
     ],
-    showDoaeEmblem: false,
-    licenseBadges: ['CC BY 4.0', 'OPEN DATA'],
     licenseTitle: 'Creative Commons Attribution 4.0 International (CC BY 4.0)',
     licenseMeta: {
       licenseType: 'สัญญาอนุญาตข้อมูลเปิด Creative Commons Attribution 4.0 International (CC BY 4.0)',
@@ -121,7 +124,6 @@ export const MODULE_LICENSES = {
       usageTerms: 'อนุญาตให้ใช้งาน ทำซ้ำ และเผยแพร่ต่อสำหรับภารกิจที่ไม่ใช่เชิงพาณิชย์ โดยต้องระบุแหล่งที่มาและลิงก์สัญญาอนุญาตอย่างชัดเจน',
       attributionNotice: 'Weather data by Open-Meteo.com (https://open-meteo.com/) licensed under CC BY 4.0'
     },
-    linksHeading: 'เอกสารและลิงก์อ้างอิง',
     links: [
       {
         topic: 'สัญญาอนุญาตข้อมูล',
@@ -142,11 +144,16 @@ export const MODULE_LICENSES = {
   },
   environment: {
     key: 'environment',
-    icon: 'wind',
     moduleName: 'คุณภาพอากาศและฝุ่น PM2.5',
-    routeLabel: '/environment',
     modalTitle: 'ข้อมูลและใบอนุญาต',
-    scopeTitle: 'ขอบเขตและเกณฑ์มาตรฐานคุณภาพอากาศ 22 อำเภอ',
+    shortLicenseLabel: 'CC BY 4.0 · GISTDA',
+    seal: {
+      kind: 'cc-by',
+      src: '/licenses/cc-by.svg',
+      href: 'https://creativecommons.org/licenses/by/4.0/',
+      alt: 'Creative Commons Attribution 4.0 International (CC BY 4.0)'
+    },
+    scopeTitle: 'ขอบเขตและเกณฑ์มาตรฐานข้อมูล',
     scopeItems: [
       {
         label: 'ขอบเขตการติดตาม',
@@ -161,16 +168,13 @@ export const MODULE_LICENSES = {
         text: 'เป็นข้อมูลจากแบบจำลองชั้นบรรยากาศและดาวเทียม ควรใช้ประกอบร่วมกับประกาศแจ้งเตือนจากสถานีตรวจวัดภาคพื้นดิน'
       }
     ],
-    showDoaeEmblem: false,
-    licenseBadges: ['CC BY 4.0', 'THAI OPEN GOV DATA'],
-    licenseTitle: 'CC BY 4.0 (Open-Meteo CAMS) & ข้อมูลเปิดภาครัฐ GISTDA',
+    licenseTitle: 'CC BY 4.0 (Open-Meteo CAMS) และข้อมูลเปิดภาครัฐ GISTDA',
     licenseMeta: {
       licenseType: 'CC BY 4.0 International (Open-Meteo Air Quality) และบริการข้อมูลเปิดสาธารณะภาครัฐ (GISTDA เช็คฝุ่น)',
       owner: 'Open-Meteo / Copernicus CAMS และสำนักงานพัฒนาเทคโนโลยีอวกาศและภูมิสารสนเทศ (GISTDA) · เกณฑ์มาตรฐานโดยกรมควบคุมมลพิษ (คพ.)',
       usageTerms: 'ใช้งานและเผยแพร่เพื่อการเฝ้าระวังคุณภาพอากาศและสุขภาพเกษตรกรที่ไม่ใช่เชิงพาณิชย์ โดยอ้างอิงแหล่งข้อมูลและเกณฑ์มาตรฐานอย่างครบถ้วน',
       attributionNotice: 'ข้อมูลคุณภาพอากาศจาก Open-Meteo (Copernicus CAMS, CC BY 4.0) และ GISTDA เช็คฝุ่น · เทียบเกณฑ์กรมควบคุมมลพิษ (37.5 µg/m³)'
     },
-    linksHeading: 'เอกสารและลิงก์อ้างอิง',
     links: [
       {
         topic: 'สัญญาอนุญาตข้อมูล (Open-Meteo)',
@@ -196,11 +200,11 @@ export const MODULE_LICENSES = {
   },
   water: {
     key: 'water',
-    icon: 'droplets',
     moduleName: 'สถานการณ์น้ำและอ่างเก็บน้ำ',
-    routeLabel: '/water',
     modalTitle: 'ข้อมูลและใบอนุญาต',
-    scopeTitle: 'ขอบเขตและมาตรฐานข้อมูลสถานการณ์น้ำ จ.ศรีสะเกษ',
+    shortLicenseLabel: 'ข้อมูลเปิดภาครัฐ สสน. / กรมชลประทาน',
+    seal: null,
+    scopeTitle: 'ขอบเขตและมาตรฐานข้อมูล',
     scopeItems: [
       {
         label: 'อ่างเก็บน้ำขนาดกลาง',
@@ -215,16 +219,13 @@ export const MODULE_LICENSES = {
         text: 'ใช้ประกอบการวางแผนบริหารจัดการน้ำเพื่อการเกษตร การเฝ้าระวังอุทกภัยและภัยแล้งในระดับพื้นที่'
       }
     ],
-    showDoaeEmblem: false,
-    licenseBadges: ['THAI OPEN GOV DATA', 'PUBLIC API'],
-    licenseTitle: 'ข้อมูลเปิดภาครัฐด้านทรัพยากรน้ำ (สสน. ThaiWater & กรมชลประทาน)',
+    licenseTitle: 'ข้อมูลเปิดภาครัฐด้านทรัพยากรน้ำ (สสน. ThaiWater และกรมชลประทาน)',
     licenseMeta: {
       licenseType: 'บริการข้อมูลเปิดภาครัฐสาธารณะ (Thai Open Government Data / Public API)',
       owner: 'สถาบันสารสนเทศทรัพยากรน้ำ (องค์การมหาชน) (สสน.) และกรมชลประทาน (RID)',
       usageTerms: 'อนุญาตให้นำข้อมูลสถิติและค่าตรวจวัดไปใช้เพื่อการติดตาม วิเคราะห์ และเผยแพร่เพื่อประโยชน์สาธารณะ โดยอ้างอิงชื่อหน่วยงานเจ้าของข้อมูลตามจริง',
       attributionNotice: 'แหล่งข้อมูล: คลังข้อมูลน้ำแห่งชาติ สถาบันสารสนเทศทรัพยากรน้ำ (องค์การมหาชน) (สสน.) และกรมชลประทาน (RID)'
     },
-    linksHeading: 'เอกสารและลิงก์อ้างอิง',
     links: [
       {
         topic: 'คลังข้อมูลน้ำแห่งชาติ (สสน.)',
@@ -240,11 +241,11 @@ export const MODULE_LICENSES = {
   },
   market: {
     key: 'market',
-    icon: 'store',
-    moduleName: 'ราคาสินค้าเกษตร (สศก. / NABC)',
-    routeLabel: '/market',
+    moduleName: 'ราคาสินค้าเกษตร',
     modalTitle: 'ข้อมูลและใบอนุญาต',
-    scopeTitle: 'ขอบเขตและมาตรฐานข้อมูลราคาสินค้าเกษตร',
+    shortLicenseLabel: 'ข้อมูลเปิดภาครัฐ สศก. / NABC',
+    seal: null,
+    scopeTitle: 'ขอบเขตและมาตรฐานข้อมูล',
     scopeItems: [
       {
         label: 'ราคาสินค้าเกษตรอ้างอิง',
@@ -259,16 +260,13 @@ export const MODULE_LICENSES = {
         text: 'ราคาที่แสดงเป็นราคาอ้างอิงจากตลาดกลางและแหล่งรับซื้อในเครือข่าย สศก. / NABC ราคาซื้อขายจริงอาจแตกต่างตามเกรดและพื้นที่'
       }
     ],
-    showDoaeEmblem: false,
-    licenseBadges: ['THAI OPEN GOV DATA', 'PUBLIC API'],
-    licenseTitle: 'ข้อมูลเปิดภาครัฐด้านเศรษฐกิจการเกษตร (สศก. & NABC)',
+    licenseTitle: 'ข้อมูลเปิดภาครัฐด้านเศรษฐกิจการเกษตร (สศก. และ NABC)',
     licenseMeta: {
       licenseType: 'บัญชีข้อมูลเปิดภาครัฐ (Thai Open Government Data Catalog & Open API)',
       owner: 'สำนักงานเศรษฐกิจการเกษตร (สศก.) และศูนย์ข้อมูลเกษตรแห่งชาติ (NABC) กระทรวงเกษตรและสหกรณ์',
       usageTerms: 'อนุญาตให้นำข้อมูลไปใช้ประโยชน์ในการติดตามภาวะตลาด การวางแผนการผลิต และการเผยแพร่สาธารณะ โดยระบุแหล่งที่มาของข้อมูล',
       attributionNotice: 'แหล่งข้อมูล: สำนักงานเศรษฐกิจการเกษตร (สศก.) และศูนย์ข้อมูลเกษตรแห่งชาติ (NABC) กระทรวงเกษตรและสหกรณ์'
     },
-    linksHeading: 'เอกสารและลิงก์อ้างอิง',
     links: [
       {
         topic: 'บัญชีข้อมูลเปิด สศก.',
@@ -284,11 +282,11 @@ export const MODULE_LICENSES = {
   },
   software: {
     key: 'software',
-    icon: 'code',
     moduleName: 'ซอฟต์แวร์โอเพนซอร์สที่ใช้พัฒนา',
-    routeLabel: 'Open-Source Stack',
     modalTitle: 'ใบอนุญาตซอฟต์แวร์โอเพนซอร์ส',
-    scopeTitle: 'องค์ประกอบซอฟต์แวร์โอเพนซอร์สหลักของแพลตฟอร์ม',
+    shortLicenseLabel: 'MIT / Apache-2.0 / ISC',
+    seal: null,
+    scopeTitle: 'องค์ประกอบซอฟต์แวร์หลัก',
     scopeItems: [
       {
         label: 'ไลบรารีส่วนแสดงผล',
@@ -299,8 +297,6 @@ export const MODULE_LICENSES = {
         text: 'Apache ECharts 5 (Apache-2.0), ExcelJS (MIT), SheetJS (Apache-2.0)'
       }
     ],
-    showDoaeEmblem: false,
-    licenseBadges: ['MIT', 'APACHE-2.0', 'ISC'],
     licenseTitle: 'Open-Source Software Licenses (MIT / Apache-2.0 / ISC)',
     licenseMeta: {
       licenseType: 'สัญญาอนุญาตซอฟต์แวร์โอเพนซอร์สแบบ Permissive (MIT, Apache License 2.0, ISC)',
@@ -308,7 +304,6 @@ export const MODULE_LICENSES = {
       usageTerms: 'อนุญาตให้ใช้งานและเผยแพร่ในระบบสารสนเทศภาครัฐได้โดยคงประกาศลิขสิทธิ์และสัญญาอนุญาตต้นฉบับของไลบรารีแต่ละชุด',
       attributionNotice: 'Built with React (MIT), Apache ECharts (Apache-2.0), Tailwind CSS (MIT), Lucide Icons (ISC), and ExcelJS (MIT)'
     },
-    linksHeading: 'เอกสารและลิงก์อ้างอิง',
     links: [
       {
         topic: 'สัญญาอนุญาต MIT',
