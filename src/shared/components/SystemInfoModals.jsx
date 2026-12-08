@@ -44,12 +44,12 @@ export default function SystemInfoModals({
       }`}
     >
       <div
-        className={`max-w-2xl w-full max-h-[92vh] overflow-y-auto custom-scrollbar rounded-3xl p-5 sm:p-6 bg-white shadow-2xl transition-all duration-300 ease-out ${
+        className={`max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden rounded-3xl bg-white shadow-2xl transition-all duration-300 ease-out ${
           modalVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
         }`}
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between px-5 sm:px-6 pt-5 sm:pt-6 pb-3.5 shrink-0">
           <h3 className="font-bold text-lg sm:text-xl text-slate-800">
             {activeModal === 'manual'
               ? 'รอบเวลาเปิดรับข้อมูลและคู่มือระบบ'
@@ -68,6 +68,7 @@ export default function SystemInfoModals({
             </button>
           </Tooltip>
         </div>
+        <div className="flex-1 overflow-y-auto custom-scrollbar px-5 sm:px-6 pb-5 sm:pb-6 pt-0.5">
         {activeModal === 'manual' ? (
           <div className="space-y-4 text-slate-600">
             <div className="p-4 sm:p-5 rounded-2xl bg-violet-50/70 border border-violet-100">
@@ -200,6 +201,7 @@ export default function SystemInfoModals({
             </a>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

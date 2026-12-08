@@ -1,4 +1,4 @@
-export const APP_VERSION = 'v2.38.0';
+export const APP_VERSION = 'v2.38.1';
 
 export const PAGE_ATTRIBUTION = {
   overview: {
