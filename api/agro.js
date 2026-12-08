@@ -1,7 +1,11 @@
 import { SISAKET_DISTRICTS_22 } from '../src/shared/constants/districts22.js';
 import { buildWeatherPayload } from '../src/shared/utils/weatherFormat.js';
-import { buildAirQualityPayload } from '../src/shared/utils/airQualityFormat.js';
+import { buildAirQualityPayload, buildGistdaAirQualityPayload } from '../src/shared/utils/airQualityFormat.js';
 import { ENV_KEYS, readOptionalEnv, requireEnv } from './_envConfig.js';
+import { fetchSisaketWater } from './_agroWater.js';
+import { fetchSisaketMarket } from './_agroMarket.js';
+
+export const SUPPORTED_AGRO_TYPES = new Set(['weather', 'environment', 'gistda', 'water', 'market']);
 
 async function fetchJsonWithTimeout(url, timeoutMs = 8000) {
   const controller = new AbortController();
@@ -59,20 +63,41 @@ export async function fetchSisaketEnvironment(env = null) {
   return buildAirQualityPayload(raw, SISAKET_DISTRICTS_22, new Date());
 }
 
+export async function fetchSisaketGistdaPm25(env = null) {
+  const baseUrl = requireEnv(env, ENV_KEYS.GISTDA_PM25_API_URL);
+  const url = new URL(baseUrl);
+  if (!url.searchParams.has('pv_idn')) {
+    url.searchParams.set('pv_idn', '33');
+  }
+  const raw = await fetchJsonWithTimeout(url.toString(), 9000);
+  if (!Array.isArray(raw?.data) || raw.data.length === 0) {
+    const err = new Error('GISTDA_PM25_API_URL returned no district records — verify getPm25byAmphoe in .env.example');
+    err.code = 'ENV_MISSING';
+    throw err;
+  }
+  return buildGistdaAirQualityPayload(raw, SISAKET_DISTRICTS_22, new Date());
+}
+
+export async function fetchAgroByType(type, env = null) {
+  if (type === 'environment') return fetchSisaketEnvironment(env);
+  if (type === 'gistda') return fetchSisaketGistdaPm25(env);
+  if (type === 'water') return fetchSisaketWater(env);
+  if (type === 'market') return fetchSisaketMarket(env);
+  return fetchSisaketWeather(env);
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   const type = String(req.query?.type || 'weather').trim().toLowerCase();
-  if (type !== 'weather' && type !== 'environment') {
+  if (!SUPPORTED_AGRO_TYPES.has(type)) {
     return res.status(400).json({ error: 'Unsupported agro data type' });
   }
 
   try {
-    const payload = type === 'environment'
-      ? await fetchSisaketEnvironment(process.env)
-      : await fetchSisaketWeather(process.env);
+    const payload = await fetchAgroByType(type, process.env);
     res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
     return res.status(200).json(payload);
   } catch (err) {

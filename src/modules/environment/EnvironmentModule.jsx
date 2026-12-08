@@ -9,11 +9,12 @@ import EnvironmentDistrictChartCard from './components/EnvironmentDistrictChartC
 import EnvironmentDistrictTableCard from './components/EnvironmentDistrictTableCard';
 
 const ENV_CACHE_KEY = 'doae_sisaket_env_v1';
+const GISTDA_CACHE_KEY = 'doae_sisaket_gistda_v1';
 const ENV_CACHE_TTL_MS = 15 * 60 * 1000;
 
-function readCachedEnv() {
+function readCachedByKey(key) {
   try {
-    const raw = sessionStorage.getItem(ENV_CACHE_KEY);
+    const raw = sessionStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && parsed.ts && Date.now() - parsed.ts < ENV_CACHE_TTL_MS && parsed.data) {
@@ -29,9 +30,13 @@ export default function EnvironmentModule({
   curtainActive = false,
   onInitialReady = null
 }) {
-  const [envData, setEnvData] = useState(() => readCachedEnv());
-  const [loading, setLoading] = useState(() => !readCachedEnv());
+  const [sourceMode, setSourceMode] = useState('open-meteo');
+  const [envData, setEnvData] = useState(() => readCachedByKey(ENV_CACHE_KEY));
+  const [gistdaData, setGistdaData] = useState(() => readCachedByKey(GISTDA_CACHE_KEY));
+  const [loading, setLoading] = useState(() => !readCachedByKey(ENV_CACHE_KEY));
+  const [gistdaLoading, setGistdaLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [gistdaErrorMsg, setGistdaErrorMsg] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('เมืองศรีสะเกษ');
 
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -77,7 +82,7 @@ export default function EnvironmentModule({
 
   const fetchEnvironment = useCallback(async (force = false) => {
     if (!force) {
-      const cached = readCachedEnv();
+      const cached = readCachedByKey(ENV_CACHE_KEY);
       if (cached) {
         setEnvData(cached);
         setLoading(false);
@@ -102,6 +107,32 @@ export default function EnvironmentModule({
     }
   }, []);
 
+  const fetchGistda = useCallback(async (force = false) => {
+    if (!force) {
+      const cached = readCachedByKey(GISTDA_CACHE_KEY);
+      if (cached) {
+        setGistdaData(cached);
+        setGistdaLoading(false);
+        return;
+      }
+    }
+    setGistdaLoading(true);
+    setGistdaErrorMsg('');
+    try {
+      const res = await fetch('/api/agro?type=gistda', { headers: { Accept: 'application/json' } });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json?.error) throw new Error(json?.error || `HTTP ${res.status}`);
+      setGistdaData(json);
+      try {
+        sessionStorage.setItem(GISTDA_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: json }));
+      } catch {}
+    } catch (err) {
+      setGistdaErrorMsg(err?.message || 'ไม่สามารถโหลดข้อมูลฝุ่น PM2.5 จาก GISTDA ได้ชั่วคราว');
+    } finally {
+      setGistdaLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     fetchEnvironment(false).finally(() => {
       if (!initialReadySentRef.current) {
@@ -111,25 +142,40 @@ export default function EnvironmentModule({
     });
   }, [fetchEnvironment, onInitialReady]);
 
+  const handleChangeSourceMode = useCallback(mode => {
+    setSourceMode(mode);
+    if (mode === 'gistda') {
+      fetchGistda(false);
+    }
+  }, [fetchGistda]);
+
   const handleRefresh = useCallback(() => {
     if (cooldown > 0) return;
     setOpenDropdown(null);
     setCooldown(15);
-    fetchEnvironment(true);
-    showToast('กำลังอัปเดตข้อมูลคุณภาพอากาศและฝุ่น PM2.5 ล่าสุด');
-  }, [cooldown, fetchEnvironment, showToast]);
+    if (sourceMode === 'gistda') {
+      fetchGistda(true);
+      showToast('กำลังอัปเดตข้อมูลฝุ่น PM2.5 ล่าสุดจาก GISTDA (เช็คฝุ่น)');
+    } else {
+      fetchEnvironment(true);
+      showToast('กำลังอัปเดตข้อมูลคุณภาพอากาศและฝุ่น PM2.5 ล่าสุด');
+    }
+  }, [cooldown, sourceMode, fetchEnvironment, fetchGistda, showToast]);
 
   const handlePrintPDF = useCallback(() => {
     setOpenDropdown(null);
     setTimeout(() => window.print(), 200);
   }, []);
 
-  const districts = useMemo(() => envData?.districts || [], [envData]);
+  const isGistda = sourceMode === 'gistda';
+  const activePayload = isGistda ? gistdaData : envData;
+  const activeLoading = isGistda ? gistdaLoading : loading;
+  const districts = useMemo(() => activePayload?.districts || [], [activePayload]);
   const activeDistrict = useMemo(() => {
     return districts.find(d => d.name === selectedDistrict) || districts[0] || null;
   }, [districts, selectedDistrict]);
 
-  const isReady = !loading && Boolean(envData) && !curtainActive;
+  const isReady = !activeLoading && Boolean(activePayload) && !curtainActive;
 
   return (
     <div className="print-root min-h-screen pb-14 bg-[#F4F6FA] text-slate-800">
@@ -144,6 +190,8 @@ export default function EnvironmentModule({
         districts={districts}
         selectedDistrict={activeDistrict?.name || selectedDistrict}
         setSelectedDistrict={setSelectedDistrict}
+        sourceMode={sourceMode}
+        onChangeSourceMode={handleChangeSourceMode}
         openDropdown={openDropdown}
         setOpenDropdown={setOpenDropdown}
         navActionsRef={navActionsRef}
@@ -154,7 +202,32 @@ export default function EnvironmentModule({
       />
 
       <main className="max-w-[1560px] mx-auto px-4 lg:px-8 pt-2 space-y-6">
-        {error && !envData ? (
+        {isGistda && gistdaErrorMsg && !gistdaData ? (
+          <div className="exec-card-light rounded-3xl p-8 text-center space-y-3">
+            <div className="text-base font-bold text-slate-800">ไม่สามารถโหลดข้อมูลดาวเทียม GISTDA (เช็คฝุ่น) ได้</div>
+            <p className="text-xs text-slate-500">
+              {gistdaErrorMsg.includes('GISTDA_PM25_API_URL')
+                ? 'กรุณาอัปเดตตัวแปร GISTDA_PM25_API_URL ในไฟล์ .env ให้ตรงกับ .env.example (getPm25byAmphoe) แล้วรีสตาร์ทเซิร์ฟเวอร์'
+                : gistdaErrorMsg}
+            </p>
+            <div className="flex items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => fetchGistda(true)}
+                className="px-5 py-2.5 rounded-full text-sm font-bold bg-teal-600 text-white hover:bg-teal-500 cursor-pointer"
+              >
+                ลองโหลด GISTDA อีกครั้ง
+              </button>
+              <button
+                type="button"
+                onClick={() => setSourceMode('open-meteo')}
+                className="px-5 py-2.5 rounded-full text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                กลับไปดู Open-Meteo (CAMS)
+              </button>
+            </div>
+          </div>
+        ) : !isGistda && error && !envData ? (
           <div className="exec-card-light rounded-3xl p-8 text-center space-y-3">
             <div className="text-base font-bold text-slate-800">ไม่สามารถโหลดข้อมูลคุณภาพอากาศได้ชั่วคราว</div>
             <button
@@ -165,14 +238,23 @@ export default function EnvironmentModule({
               ลองโหลดใหม่อีกครั้ง
             </button>
           </div>
+        ) : activeLoading && !activePayload ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 animate-pulse">
+            <div className="h-32 rounded-3xl bg-white/80" />
+            <div className="h-32 rounded-3xl bg-white/80" />
+            <div className="h-32 rounded-3xl bg-white/80" />
+            <div className="h-32 rounded-3xl bg-white/80" />
+          </div>
         ) : (
           <>
-            <EnvironmentKpiGrid province={envData?.province} />
+            <EnvironmentKpiGrid province={activePayload?.province} />
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
               <EnvironmentTrendCard
                 districtName={activeDistrict?.name || selectedDistrict}
                 hourly48={activeDistrict?.hourly48}
+                districts={districts}
+                isGistda={isGistda}
                 isReady={isReady}
               />
               <EnvironmentDistrictChartCard
@@ -186,6 +268,7 @@ export default function EnvironmentModule({
               districts={districts}
               selectedDistrict={activeDistrict?.name || selectedDistrict}
               onSelectDistrict={setSelectedDistrict}
+              isGistda={isGistda}
             />
           </>
         )}
@@ -193,8 +276,8 @@ export default function EnvironmentModule({
         <footer className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-400 font-medium">
           <span>กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</span>
           <span>
-            {envData?.fetchedAtThai ? `ข้อมูล ณ ${envData.fetchedAtThai} · ` : ''}
-            Open-Meteo Air Quality API · เกณฑ์กรมควบคุมมลพิษ 37.5 µg/m³ · © 2569 กรมส่งเสริมการเกษตร
+            {activePayload?.fetchedAtThai ? `ข้อมูล ณ ${activePayload.fetchedAtThai} · ` : ''}
+            {isGistda ? 'GISTDA เช็คฝุ่น (ดาวเทียมระดับอำเภอ)' : 'Open-Meteo Air Quality API'} · เกณฑ์กรมควบคุมมลพิษ 37.5 µg/m³ · © 2569 กรมส่งเสริมการเกษตร
           </span>
         </footer>
       </main>

@@ -133,8 +133,8 @@ assert(ccBadgeSvg.includes('<svg') && ccBadgeSvg.includes('BY'), 'cc-by-4.0.svg 
 const pageAttrPath = path.join(__dirname, '..', 'src', 'shared', 'constants', 'pageAttribution.js');
 assert(fs.existsSync(pageAttrPath), 'src/shared/constants/pageAttribution.js must exist');
 const { APP_VERSION, PAGE_ATTRIBUTION } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.37.1', 'APP_VERSION must be v2.37.1');
-for (const ctxKey of ['overview', 'crops', 'weather', 'environment']) {
+assert.strictEqual(APP_VERSION, 'v2.38.0', 'APP_VERSION must be v2.38.0');
+for (const ctxKey of ['overview', 'crops', 'weather', 'environment', 'water', 'market']) {
   const ctx = PAGE_ATTRIBUTION[ctxKey];
   assert(ctx, `PAGE_ATTRIBUTION must define ${ctxKey} context`);
   assert(!ctx.card2.badge.subtitle, `${ctxKey} badge must NOT carry redundant subtitle line`);
@@ -149,7 +149,7 @@ assert(JSON.stringify(PAGE_ATTRIBUTION.overview).includes('https://sisaket.doae.
 assert(JSON.stringify(PAGE_ATTRIBUTION.overview).includes('React') && JSON.stringify(PAGE_ATTRIBUTION.overview).includes('Apache ECharts'), 'Overview must summarize Open-Source Software Licenses');
 assert(!JSON.stringify(PAGE_ATTRIBUTION.overview).includes('ข้าวขาวดอกมะลิ 105'), 'Overview platform modal must NOT hardcode the 12-crop list');
 
-for (const subKey of ['crops', 'weather', 'environment']) {
+for (const subKey of ['crops', 'weather', 'environment', 'water', 'market']) {
   assert.strictEqual(PAGE_ATTRIBUTION[subKey].modalTitle, 'ข้อมูลและแหล่งอ้างอิง', `${subKey} context title must be ข้อมูลและแหล่งอ้างอิง`);
 }
 assert(JSON.stringify(PAGE_ATTRIBUTION.crops).includes('https://tinyurl.com/ssk-crop'), 'Crops attribution must link to official planting survey reference');

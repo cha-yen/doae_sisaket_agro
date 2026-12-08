@@ -8,9 +8,13 @@ import {
   useRouteTransition
 } from './shared/hooks/useRouteTransition';
 
-const CropsModule = lazy(() => import('./modules/crops/CropsModule'));
-const WeatherModule = lazy(() => import('./modules/weather/WeatherModule'));
-const EnvironmentModule = lazy(() => import('./modules/environment/EnvironmentModule'));
+const ROUTE_MODULES = {
+  '/crops': lazy(() => import('./modules/crops/CropsModule')),
+  '/weather': lazy(() => import('./modules/weather/WeatherModule')),
+  '/environment': lazy(() => import('./modules/environment/EnvironmentModule')),
+  '/water': lazy(() => import('./modules/water/WaterModule')),
+  '/market': lazy(() => import('./modules/market/MarketModule'))
+};
 
 function BlankStage() {
   return <div className="min-h-screen bg-[#F4F6FA]" />;
@@ -45,29 +49,19 @@ export default function App() {
     document.title = ROUTE_TITLES[route] || ROUTE_TITLES['/'];
   }, [route]);
 
-  const subProps = {
-    onBackHome: () => navigate('/'),
-    curtainManaged: true,
-    curtainActive: curtain.active,
-    onInitialReady: notifyRouteReady
-  };
-
-  const pageNode =
-    displayedRoute === '/crops' ? (
-      <Suspense fallback={<BlankStage />}>
-        <CropsModule {...subProps} />
-      </Suspense>
-    ) : displayedRoute === '/weather' ? (
-      <Suspense fallback={<BlankStage />}>
-        <WeatherModule {...subProps} />
-      </Suspense>
-    ) : displayedRoute === '/environment' ? (
-      <Suspense fallback={<BlankStage />}>
-        <EnvironmentModule {...subProps} />
-      </Suspense>
-    ) : (
-      <OverviewModule onNavigate={navigate} />
-    );
+  const ActiveSubModule = ROUTE_MODULES[displayedRoute] || null;
+  const pageNode = ActiveSubModule ? (
+    <Suspense fallback={<BlankStage />}>
+      <ActiveSubModule
+        onBackHome={() => navigate('/')}
+        curtainManaged
+        curtainActive={curtain.active}
+        onInitialReady={notifyRouteReady}
+      />
+    </Suspense>
+  ) : (
+    <OverviewModule onNavigate={navigate} />
+  );
 
   return (
     <>

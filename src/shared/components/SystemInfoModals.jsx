@@ -3,11 +3,13 @@ import {
   Clock,
   ClipboardList,
   CloudSun,
+  Droplets,
   ExternalLink,
   Info,
   PhoneCall,
   ShieldCheck,
   Sprout,
+  Store,
   Wind,
   X
 } from 'lucide-react';
@@ -17,6 +19,8 @@ import { APP_VERSION, PAGE_ATTRIBUTION } from '../constants/pageAttribution.js';
 function renderSectionIcon(iconName, className) {
   if (iconName === 'sprout') return <Sprout className={className} />;
   if (iconName === 'cloud') return <CloudSun className={className} />;
+  if (iconName === 'droplets') return <Droplets className={className} />;
+  if (iconName === 'store') return <Store className={className} />;
   if (iconName === 'wind') return <Wind className={className} />;
   if (iconName === 'shield') return <ShieldCheck className={className} />;
   return <Info className={className} />;
