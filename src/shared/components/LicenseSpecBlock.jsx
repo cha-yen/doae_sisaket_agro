@@ -1,80 +1,94 @@
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
 
-export default function LicenseSpecBlock({ entry, compact = false }) {
+export function renderOfficialSeal(seal, size = 'md') {
+  if (!seal) return null;
+  if (seal.kind === 'doae') {
+    const cls = size === 'sm' ? 'w-6 h-6 object-contain shrink-0 select-none' : 'w-9 h-9 object-contain shrink-0 select-none';
+    return <img src={seal.src} alt={seal.alt} className={cls} />;
+  }
+  if (seal.kind === 'cc-by') {
+    const cls = size === 'sm' ? 'h-5 w-auto shrink-0 select-none' : 'h-7 w-auto shrink-0 select-none';
+    const img = <img src={seal.src} alt={seal.alt} className={cls} />;
+    if (seal.href && size !== 'sm') {
+      return (
+        <a
+          href={seal.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="ตรวจสอบสัญญาอนุญาต CC BY 4.0"
+          className="shrink-0 hover:opacity-85 transition-opacity"
+        >
+          {img}
+        </a>
+      );
+    }
+    return img;
+  }
+  return null;
+}
+
+export default function LicenseSpecBlock({ entry, showTitleRow = true }) {
   if (!entry) return null;
 
   return (
-    <div className={compact ? 'space-y-3 text-xs sm:text-[13.5px] leading-relaxed' : 'space-y-3.5 text-xs sm:text-[13.5px] leading-relaxed'}>
-      <div className="flex flex-wrap items-center gap-3 rounded-xl bg-white/90 border border-emerald-200/70 px-3.5 py-2.5">
-        {entry.showDoaeEmblem && (
-          <img
-            src="/doae_logo.png"
-            alt="กรมส่งเสริมการเกษตร"
-            className="w-8 h-8 object-contain shrink-0 select-none"
-          />
-        )}
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(entry.licenseBadges || []).map(code => (
-              <span
-                key={code}
-                className="inline-flex items-center px-2 py-0.5 rounded-md text-[10.5px] font-bold tracking-wide uppercase bg-slate-800 text-white"
-              >
-                {code}
-              </span>
-            ))}
-          </div>
-          <div className="font-bold text-slate-800 text-xs sm:text-[14px]">
+    <div className="space-y-4 text-xs sm:text-[13.5px] leading-relaxed text-slate-700">
+      {showTitleRow && (
+        <div className="flex items-center justify-between gap-4">
+          <div className="font-semibold text-slate-900 text-xs sm:text-[14px]">
             {entry.licenseTitle}
           </div>
+          {renderOfficialSeal(entry.seal, 'md')}
         </div>
-      </div>
+      )}
 
-      <dl className="space-y-2 text-slate-700">
-        <div>
-          <dt className="inline font-bold text-slate-800">ประเภทใบอนุญาต: </dt>
-          <dd className="inline">{entry.licenseMeta.licenseType}</dd>
+      <dl className="space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
+          <dt className="font-semibold text-slate-500">ประเภทใบอนุญาต</dt>
+          <dd className="text-slate-800">{entry.licenseMeta.licenseType}</dd>
         </div>
-        <div>
-          <dt className="inline font-bold text-slate-800">เจ้าของข้อมูล / ผู้ทรงสิทธิ์: </dt>
-          <dd className="inline">{entry.licenseMeta.owner}</dd>
+
+        <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
+          <dt className="font-semibold text-slate-500">เจ้าของข้อมูล / ผู้ทรงสิทธิ์</dt>
+          <dd className="text-slate-800">{entry.licenseMeta.owner}</dd>
         </div>
-        <div>
-          <dt className="inline font-bold text-slate-800">เงื่อนไขการใช้งาน: </dt>
-          <dd className="inline">{entry.licenseMeta.usageTerms}</dd>
+
+        <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
+          <dt className="font-semibold text-slate-500">เงื่อนไขการใช้งาน</dt>
+          <dd className="text-slate-800">{entry.licenseMeta.usageTerms}</dd>
         </div>
-        <div className="pt-0.5">
-          <dt className="font-bold text-slate-800 mb-1">รูปแบบการอ้างอิงแหล่งที่มา (Attribution Notice):</dt>
-          <dd className="rounded-xl bg-white/85 border border-emerald-200/60 px-3 py-2 text-slate-700 text-xs">
+
+        <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-1 sm:gap-x-5">
+          <dt className="font-semibold text-slate-500">รูปแบบการอ้างอิง</dt>
+          <dd className="border-l-2 border-slate-300 pl-3 text-slate-600">
             {entry.licenseMeta.attributionNotice}
           </dd>
         </div>
-      </dl>
 
-      {entry.links?.length > 0 && (
-        <div className="space-y-1.5 pt-0.5">
-          <div className="font-bold text-emerald-950 text-xs sm:text-[13.5px]">
-            {entry.linksHeading || 'เอกสารและลิงก์อ้างอิง'}
+        {entry.links?.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-1 sm:gap-x-5">
+            <dt className="font-semibold text-slate-500">เอกสารและลิงก์อ้างอิง</dt>
+            <dd>
+              <ul className="space-y-1.5">
+                {entry.links.map(link => (
+                  <li key={link.href} className="flex flex-wrap items-baseline gap-x-1.5">
+                    <span className="font-medium text-slate-700">{link.topic}:</span>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 transition break-all"
+                    >
+                      <span>{link.displayUrl}</span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </dd>
           </div>
-          <ul className="space-y-1 text-slate-700">
-            {entry.links.map(link => (
-              <li key={link.href} className="flex flex-wrap items-baseline gap-x-1.5">
-                <strong className="text-slate-800 shrink-0">{link.topic}:</strong>
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 transition break-all"
-                >
-                  <span>{link.displayUrl}</span>
-                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        )}
+      </dl>
     </div>
   );
 }
