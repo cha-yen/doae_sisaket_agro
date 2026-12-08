@@ -149,3 +149,71 @@ export function buildAirQualityPayload(rawBatch, districts22, nowDate = new Date
     districts
   };
 }
+
+export function buildGistdaAirQualityPayload(gistdaRaw, districts22, nowDate = new Date()) {
+  const rows = Array.isArray(gistdaRaw?.data) ? gistdaRaw.data : [];
+  const lookup = new Map();
+  for (const row of rows) {
+    const key = String(row?.ap_tn || '').replace(/^อำเภอ/, '').trim();
+    if (key) lookup.set(key, row);
+  }
+
+  let latestDt = '';
+  const districts = districts22.map(dist => {
+    const match = lookup.get(dist.name) || null;
+    const pm25 = round1(match?.pm25 ?? 0);
+    const pm25Avg24hr = round1(match?.pm25Avg24hr ?? pm25);
+    if (match?.dt && (!latestDt || String(match.dt) > latestDt)) {
+      latestDt = String(match.dt);
+    }
+    const level = getThaiPm25Level(pm25);
+    return {
+      id: dist.id,
+      name: dist.name,
+      lat: dist.lat,
+      lon: dist.lon,
+      pm25,
+      pm25Avg24hr,
+      pm10: 0,
+      usAqi: 0,
+      measuredAt: match?.dt || '',
+      level,
+      hourly48: []
+    };
+  });
+
+  const avgPm25 = districts.length > 0
+    ? round1(districts.reduce((sum, d) => sum + d.pm25, 0) / districts.length)
+    : 0;
+  const avgPm25_24h = districts.length > 0
+    ? round1(districts.reduce((sum, d) => sum + d.pm25Avg24hr, 0) / districts.length)
+    : 0;
+
+  const sortedDesc = [...districts].sort((a, b) => (b.pm25 - a.pm25) || a.name.localeCompare(b.name, 'th'));
+  const highestDistrict = sortedDesc[0] || null;
+  const lowestDistrict = sortedDesc[sortedDesc.length - 1] || null;
+  const exceedCount = districts.filter(d => d.pm25 > THAI_PM25_THRESHOLD).length;
+  const level = getThaiPm25Level(avgPm25);
+  const measuredDate = latestDt ? new Date(latestDt) : nowDate;
+
+  return {
+    source: 'GISTDA เช็คฝุ่น (ข้อมูลดาวเทียมระดับอำเภอ)',
+    standard: 'เกณฑ์มาตรฐาน PM2.5 กรมควบคุมมลพิษ (37.5 µg/m³)',
+    thresholdPm25: THAI_PM25_THRESHOLD,
+    fetchedAt: nowDate.toISOString(),
+    fetchedAtThai: formatThaiDateTimeNow(Number.isNaN(measuredDate.getTime()) ? nowDate : measuredDate),
+    province: {
+      name: 'ศรีสะเกษ',
+      isGistda: true,
+      avgPm25,
+      avgPm25_24h,
+      avgPm10: 0,
+      avgUsAqi: 0,
+      level,
+      exceedCount,
+      highestDistrict: highestDistrict ? { name: highestDistrict.name, pm25: highestDistrict.pm25, level: highestDistrict.level } : null,
+      lowestDistrict: lowestDistrict ? { name: lowestDistrict.name, pm25: lowestDistrict.pm25, level: lowestDistrict.level } : null
+    },
+    districts
+  };
+}

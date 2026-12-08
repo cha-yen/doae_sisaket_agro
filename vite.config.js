@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { fetchSisaketWeather, fetchSisaketEnvironment } from './api/agro.js';
+import { SUPPORTED_AGRO_TYPES, fetchAgroByType } from './api/agro.js';
 
 function devApiMiddleware(env) {
   return {
@@ -14,14 +14,12 @@ function devApiMiddleware(env) {
           try {
             const reqUrl = new URL(req.url, 'http://localhost:5173');
             const type = (reqUrl.searchParams.get('type') || 'weather').trim().toLowerCase();
-            if (type !== 'weather' && type !== 'environment') {
+            if (!SUPPORTED_AGRO_TYPES.has(type)) {
               res.statusCode = 400;
               res.setHeader('Content-Type', 'application/json; charset=utf-8');
               return res.end(JSON.stringify({ error: 'Unsupported agro data type' }));
             }
-            const payload = type === 'environment'
-              ? await fetchSisaketEnvironment(env)
-              : await fetchSisaketWeather(env);
+            const payload = await fetchAgroByType(type, env);
             res.statusCode = 200;
             res.setHeader('Content-Type', 'application/json; charset=utf-8');
             res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');

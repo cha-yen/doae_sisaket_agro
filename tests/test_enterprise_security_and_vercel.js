@@ -81,9 +81,10 @@ const forbiddenHardcodedDomains = [
   'https://dataapi.moc.go.th',
   'https://air4thai.pcd.go.th',
   'https://pm25.gistda.or.th',
-  'https://catalog.oae.go.th'
+  'https://catalog.oae.go.th',
+  'https://agriapi.nabc.go.th'
 ];
-for (const apiFile of ['_envConfig.js', 'agro.js', 'dashboard.js', 'update.js']) {
+for (const apiFile of ['_envConfig.js', '_agroWater.js', '_agroMarket.js', 'agro.js', 'dashboard.js', 'update.js']) {
   const apiSrc = fs.readFileSync(path.join(__dirname, '..', 'api', apiFile), 'utf-8');
   for (const domain of forbiddenHardcodedDomains) {
     assert(!apiSrc.includes(domain), `api/${apiFile} must NOT hardcode external API URL ${domain} — read strictly from .env`);

@@ -27,7 +27,9 @@ export default function EnvironmentKpiGrid({ province }) {
           )}
         </div>
         <div className="text-[11.5px] font-medium text-slate-400 mt-1 truncate tabular-nums">
-          PM10 เฉลี่ย {province.avgPm10.toFixed(1)} µg/m³ · US AQI {province.avgUsAqi}
+          {province.isGistda
+            ? `เฉลี่ย 24 ชม. ${(province.avgPm25_24h ?? province.avgPm25).toFixed(1)} µg/m³ · ดาวเทียม GISTDA (เช็คฝุ่น)`
+            : `PM10 เฉลี่ย ${province.avgPm10.toFixed(1)} µg/m³ · US AQI ${province.avgUsAqi}`}
         </div>
       </KpiStatCard>
 

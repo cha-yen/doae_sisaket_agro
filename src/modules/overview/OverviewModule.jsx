@@ -8,9 +8,13 @@ import OverviewHeader from './components/OverviewHeader';
 import CropsOverviewCard from './components/CropsOverviewCard';
 import WeatherOverviewCard from './components/WeatherOverviewCard';
 import EnvironmentOverviewCard from './components/EnvironmentOverviewCard';
+import WaterOverviewCard from './components/WaterOverviewCard';
+import MarketOverviewCard from './components/MarketOverviewCard';
 
 const WEATHER_CACHE_KEY = 'doae_sisaket_weather_v2';
 const ENV_CACHE_KEY = 'doae_sisaket_env_v1';
+const WATER_CACHE_KEY = 'doae_sisaket_water_v1';
+const MARKET_CACHE_KEY = 'doae_sisaket_market_v1';
 const AGRO_CACHE_TTL_MS = 15 * 60 * 1000;
 
 function readCachedCrops() {
@@ -41,6 +45,14 @@ export default function OverviewModule({ onNavigate }) {
   const [envData, setEnvData] = useState(() => readSessionCache(ENV_CACHE_KEY));
   const [envLoading, setEnvLoading] = useState(() => !readSessionCache(ENV_CACHE_KEY));
   const [envError, setEnvError] = useState(false);
+
+  const [waterData, setWaterData] = useState(() => readSessionCache(WATER_CACHE_KEY));
+  const [waterLoading, setWaterLoading] = useState(() => !readSessionCache(WATER_CACHE_KEY));
+  const [waterError, setWaterError] = useState(false);
+
+  const [marketData, setMarketData] = useState(() => readSessionCache(MARKET_CACHE_KEY));
+  const [marketLoading, setMarketLoading] = useState(() => !readSessionCache(MARKET_CACHE_KEY));
+  const [marketError, setMarketError] = useState(false);
 
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -169,11 +181,67 @@ export default function OverviewModule({ onNavigate }) {
     }
   }, []);
 
+  const fetchWater = useCallback(async (force = false) => {
+    if (!force) {
+      const cached = readSessionCache(WATER_CACHE_KEY);
+      if (cached) {
+        setWaterData(cached);
+        setWaterLoading(false);
+        return;
+      }
+    }
+    setWaterLoading(true);
+    setWaterError(false);
+    try {
+      const res = await fetch('/api/agro?type=water', { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json?.error) throw new Error(json.error);
+      setWaterData(json);
+      try {
+        sessionStorage.setItem(WATER_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: json }));
+      } catch {}
+    } catch {
+      setWaterError(true);
+    } finally {
+      setWaterLoading(false);
+    }
+  }, []);
+
+  const fetchMarket = useCallback(async (force = false) => {
+    if (!force) {
+      const cached = readSessionCache(MARKET_CACHE_KEY);
+      if (cached) {
+        setMarketData(cached);
+        setMarketLoading(false);
+        return;
+      }
+    }
+    setMarketLoading(true);
+    setMarketError(false);
+    try {
+      const res = await fetch('/api/agro?type=market', { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json?.error) throw new Error(json.error);
+      setMarketData(json);
+      try {
+        sessionStorage.setItem(MARKET_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: json }));
+      } catch {}
+    } catch {
+      setMarketError(true);
+    } finally {
+      setMarketLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     fetchCropsSummary(false);
     fetchWeather(false);
     fetchEnvironment(false);
-  }, [fetchCropsSummary, fetchWeather, fetchEnvironment]);
+    fetchWater(false);
+    fetchMarket(false);
+  }, [fetchCropsSummary, fetchWeather, fetchEnvironment, fetchWater, fetchMarket]);
 
   const handleRefresh = useCallback(() => {
     if (cooldown > 0) return;
@@ -182,8 +250,10 @@ export default function OverviewModule({ onNavigate }) {
     fetchCropsSummary(true);
     fetchWeather(true);
     fetchEnvironment(true);
-    showToast('กำลังอัปเดตข้อมูลภาพรวมล่าสุดทั้ง 3 ด้าน');
-  }, [cooldown, fetchCropsSummary, fetchWeather, fetchEnvironment, showToast]);
+    fetchWater(true);
+    fetchMarket(true);
+    showToast('กำลังอัปเดตข้อมูลภาพรวมล่าสุดครบทั้ง 5 ด้าน');
+  }, [cooldown, fetchCropsSummary, fetchWeather, fetchEnvironment, fetchWater, fetchMarket, showToast]);
 
   const handlePrintPDF = useCallback(() => {
     setOpenDropdown(null);
@@ -246,6 +316,23 @@ export default function OverviewModule({ onNavigate }) {
               onRetryEnvironment={() => fetchEnvironment(true)}
             />
           </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          <WaterOverviewCard
+            waterData={waterData}
+            waterLoading={waterLoading}
+            waterError={waterError}
+            onOpenWater={() => onNavigate('/water')}
+            onRetryWater={() => fetchWater(true)}
+          />
+          <MarketOverviewCard
+            marketData={marketData}
+            marketLoading={marketLoading}
+            marketError={marketError}
+            onOpenMarket={() => onNavigate('/market')}
+            onRetryMarket={() => fetchMarket(true)}
+          />
         </div>
 
         <footer className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-400 font-medium">
