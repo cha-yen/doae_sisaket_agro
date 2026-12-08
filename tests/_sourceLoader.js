@@ -34,6 +34,7 @@ export function readAppBundle() {
     path.join(ROOT, 'src', 'modules', 'crops', 'components', 'HeaderBar.jsx'),
     path.join(ROOT, 'src', 'modules', 'crops', 'components', 'KpiAndTimelineSection.jsx'),
     path.join(ROOT, 'src', 'shared', 'constants', 'pageAttribution.js'),
+    path.join(ROOT, 'src', 'shared', 'components', 'LicenseSpecBlock.jsx'),
     path.join(ROOT, 'src', 'shared', 'components', 'SystemInfoModals.jsx')
   ];
   return paths.map(p => fs.readFileSync(p, 'utf-8')).join('\n');

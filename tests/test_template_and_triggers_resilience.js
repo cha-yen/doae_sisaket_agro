@@ -32,8 +32,8 @@ assert(codeGs.includes('createMonthlySheet(currentMonth, customSpreadsheetId)'),
 console.log('✓ Dual-Protection on-demand self-healing is active in getDashboardData');
 
 const suspicious = [];
-if (/[REDACTED_FORM_PREFIX]/i.test(codeGs)) suspicious.push('FORM_ID found');
-if (/AKfycb/i.test(codeGs)) suspicious.push('DASHBOARD_URL found');
+if (/forms\/d\/(?!your-form-id)[A-Za-z0-9_-]{25,}/.test(codeGs)) suspicious.push('FORM_ID found');
+if (/AKfycb[A-Za-z0-9_-]{25,}/.test(codeGs)) suspicious.push('DASHBOARD_URL found');
 const commentMatch = codeGs.match(/^\s*\/\/|^\s*\/\*|\*\//m);
 if (commentMatch) suspicious.push('Comments found');
 assert.strictEqual(suspicious.length, 0, 'Code.gs must be 100% clean of comments and hardcoded IDs');

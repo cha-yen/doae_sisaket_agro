@@ -137,7 +137,7 @@ export default function WeatherHeader({
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-sky-50 hover:text-sky-700 transition cursor-pointer"
                 >
                   <Info className="w-4 h-4 text-sky-500 shrink-0" />
-                  <span>ข้อมูลและแหล่งอ้างอิง</span>
+                  <span>ข้อมูลและใบอนุญาต</span>
                 </button>
                 <button
                   type="button"
