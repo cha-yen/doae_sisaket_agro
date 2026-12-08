@@ -1,4 +1,4 @@
-export const APP_VERSION = 'v2.37.1';
+export const APP_VERSION = 'v2.38.0';
 
 export const PAGE_ATTRIBUTION = {
   overview: {
@@ -202,8 +202,12 @@ export const PAGE_ATTRIBUTION = {
       },
       items: [
         {
-          label: 'ผู้ให้บริการข้อมูล',
+          label: 'ผู้ให้บริการข้อมูล (Open-Meteo)',
           text: 'Open-Meteo Air Quality API อ้างอิงชุดข้อมูล Copernicus CAMS Global Atmospheric Composition ภายใต้สัญญาอนุญาต CC BY 4.0'
+        },
+        {
+          label: 'ผู้ให้บริการข้อมูล (GISTDA)',
+          text: 'สำนักงานพัฒนาเทคโนโลยีอวกาศและภูมิสารสนเทศ (GISTDA เช็คฝุ่น) ให้ข้อมูลฝุ่น PM2.5 รายชั่วโมงและเฉลี่ย 24 ชม. ครบทั้ง 22 อำเภอของ จ.ศรีสะเกษ'
         },
         {
           label: 'เกณฑ์คุณภาพอากาศไทย',
@@ -213,7 +217,7 @@ export const PAGE_ATTRIBUTION = {
       linksHeading: 'เอกสารและลิงก์อ้างอิง',
       links: [
         {
-          topic: 'สัญญาอนุญาตข้อมูล',
+          topic: 'สัญญาอนุญาตข้อมูล (Open-Meteo)',
           displayUrl: 'creativecommons.org/licenses/by/4.0',
           href: 'https://creativecommons.org/licenses/by/4.0/'
         },
@@ -223,14 +227,124 @@ export const PAGE_ATTRIBUTION = {
           href: 'https://open-meteo.com/en/docs/air-quality-api'
         },
         {
-          topic: 'ใบอนุญาตผู้ให้บริการ',
-          displayUrl: 'open-meteo.com/en/licence',
-          href: 'https://open-meteo.com/en/licence'
+          topic: 'ข้อมูลฝุ่นดาวเทียมไทย (GISTDA)',
+          displayUrl: 'pm25.gistda.or.th',
+          href: 'https://pm25.gistda.or.th/'
         },
         {
           topic: 'เกณฑ์มาตรฐานคุณภาพอากาศ',
           displayUrl: 'pcd.go.th',
           href: 'https://www.pcd.go.th/'
+        }
+      ]
+    }
+  },
+  water: {
+    modalTitle: 'ข้อมูลและแหล่งอ้างอิง',
+    card1: {
+      icon: 'droplets',
+      title: 'ขอบเขตข้อมูลสถานการณ์น้ำและอ่างเก็บน้ำ จ.ศรีสะเกษ',
+      items: [
+        {
+          label: 'อ่างเก็บน้ำขนาดกลาง',
+          text: 'ติดตามปริมาณน้ำเก็บกัก ความจุปกติ ร้อยละความจุ และอัตราการไหลเข้า-ระบายออกของอ่างเก็บน้ำในจังหวัดศรีสะเกษ'
+        },
+        {
+          label: 'ระดับน้ำลำน้ำและฝนสะสม',
+          text: 'ติดตามสถานีโทรมาตรวัดระดับน้ำในแม่น้ำมูล ห้วยสำราญ ห้วยขะยุง และสถานีวัดปริมาณฝนสะสม 24 ชั่วโมงรายอำเภอ/ตำบล'
+        },
+        {
+          label: 'วัตถุประสงค์การใช้งาน',
+          text: 'ใช้ประกอบการวางแผนบริหารจัดการน้ำเพื่อการเกษตร การเฝ้าระวังอุทกภัยและภัยแล้งในระดับพื้นที่'
+        }
+      ]
+    },
+    card2: {
+      icon: 'shield',
+      title: 'หน่วยงานเจ้าของข้อมูลเปิดและแหล่งอ้างอิง',
+      badge: {
+        src: '/doae_logo.png',
+        alt: 'ข้อมูลเปิดภาครัฐด้านทรัพยากรน้ำ (สสน. และ กรมชลประทาน)',
+        href: 'https://www.thaiwater.net/',
+        title: 'คลังข้อมูลน้ำแห่งชาติ (สสน.) & กรมชลประทาน (RID)',
+        kind: 'emblem'
+      },
+      items: [
+        {
+          label: 'คลังข้อมูลน้ำแห่งชาติ (สสน.)',
+          text: 'สถาบันสารสนเทศทรัพยากรน้ำ (องค์การมหาชน) ให้บริการ Open Data API ข้อมูลอ่างเก็บน้ำ ระดับน้ำลำน้ำ และปริมาณฝนสะสม 24 ชม.'
+        },
+        {
+          label: 'กรมชลประทาน (RID)',
+          text: 'ข้อมูลปริมาณน้ำไหลเข้า-ระบายออก และความจุอ่างเก็บน้ำรายวันจากระบบฐานข้อมูลอ่างเก็บน้ำสาธารณะ'
+        }
+      ],
+      linksHeading: 'เอกสารและลิงก์อ้างอิง',
+      links: [
+        {
+          topic: 'คลังข้อมูลน้ำแห่งชาติ (สสน.)',
+          displayUrl: 'thaiwater.net',
+          href: 'https://www.thaiwater.net/'
+        },
+        {
+          topic: 'ฐานข้อมูลอ่างเก็บน้ำ กรมชลประทาน',
+          displayUrl: 'app.rid.go.th/reservoir',
+          href: 'https://app.rid.go.th/reservoir/'
+        }
+      ]
+    }
+  },
+  market: {
+    modalTitle: 'ข้อมูลและแหล่งอ้างอิง',
+    card1: {
+      icon: 'store',
+      title: 'ขอบเขตข้อมูลราคาสินค้าเกษตรและบัญชีข้อมูล สศก.',
+      items: [
+        {
+          label: 'ราคาสินค้าเกษตรอ้างอิง',
+          text: 'ติดตามราคาตลาดกลางและราคาที่เกษตรกรขายได้จริง (รายวัน รายสัปดาห์ และรายเดือน) สำหรับพืชเศรษฐกิจสำคัญของจังหวัดศรีสะเกษ'
+        },
+        {
+          label: 'บัญชีข้อมูลเปิด สศก.',
+          text: 'เชื่อมโยงบัญชีชุดข้อมูลราคาสินค้าเกษตรจากสำนักงานเศรษฐกิจการเกษตร เพื่อค้นหาและเข้าถึงข้อมูลต้นทางได้โดยตรง'
+        },
+        {
+          label: 'ข้อจำกัดการใช้งาน',
+          text: 'ราคาที่แสดงเป็นราคาอ้างอิงจากตลาดกลางและแหล่งรับซื้อในเครือข่าย สศก. / NABC ราคาซื้อขายหน้าไร่อาจแตกต่างตามเกรดและพื้นที่'
+        }
+      ]
+    },
+    card2: {
+      icon: 'shield',
+      title: 'หน่วยงานเจ้าของข้อมูลเปิดและแหล่งอ้างอิง',
+      badge: {
+        src: '/doae_logo.png',
+        alt: 'สำนักงานเศรษฐกิจการเกษตร และศูนย์ข้อมูลเกษตรแห่งชาติ (NABC)',
+        href: 'https://catalog.oae.go.th/',
+        title: 'สำนักงานเศรษฐกิจการเกษตร (สศก.) & NABC',
+        kind: 'emblem'
+      },
+      items: [
+        {
+          label: 'สำนักงานเศรษฐกิจการเกษตร (สศก.)',
+          text: 'ระบบบัญชีข้อมูลเปิดภาครัฐ (OAE Data Catalog) กระทรวงเกษตรและสหกรณ์'
+        },
+        {
+          label: 'ศูนย์ข้อมูลเกษตรแห่งชาติ (NABC)',
+          text: 'ให้บริการข้อมูลราคาสินค้าเกษตรรายวัน รายสัปดาห์ และรายเดือนในรูปแบบ JSON Open API'
+        }
+      ],
+      linksHeading: 'เอกสารและลิงก์อ้างอิง',
+      links: [
+        {
+          topic: 'บัญชีข้อมูลเปิด สศก.',
+          displayUrl: 'catalog.oae.go.th',
+          href: 'https://catalog.oae.go.th/'
+        },
+        {
+          topic: 'ศูนย์ข้อมูลเกษตรแห่งชาติ (NABC)',
+          displayUrl: 'nabc.go.th',
+          href: 'https://www.nabc.go.th/'
         }
       ]
     }

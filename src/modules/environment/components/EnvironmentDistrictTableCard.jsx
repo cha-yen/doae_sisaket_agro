@@ -4,7 +4,8 @@ import { ArrowUpDown, Search, Table } from 'lucide-react';
 export default function EnvironmentDistrictTableCard({
   districts,
   selectedDistrict,
-  onSelectDistrict
+  onSelectDistrict,
+  isGistda = false
 }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortKey, setSortKey] = useState('pm25');
@@ -77,18 +78,29 @@ export default function EnvironmentDistrictTableCard({
                   <ArrowUpDown className="w-3.5 h-3.5" />
                 </button>
               </th>
-              <th className="px-4 py-3 text-right">
-                <button type="button" onClick={() => toggleSort('pm10')} className="inline-flex items-center gap-1 cursor-pointer hover:text-slate-900">
-                  <span>PM10 (µg/m³)</span>
-                  <ArrowUpDown className="w-3.5 h-3.5" />
-                </button>
-              </th>
-              <th className="px-4 py-3 text-right">
-                <button type="button" onClick={() => toggleSort('usAqi')} className="inline-flex items-center gap-1 cursor-pointer hover:text-slate-900">
-                  <span>US AQI</span>
-                  <ArrowUpDown className="w-3.5 h-3.5" />
-                </button>
-              </th>
+              {isGistda ? (
+                <th className="px-4 py-3 text-right">
+                  <button type="button" onClick={() => toggleSort('pm25Avg24hr')} className="inline-flex items-center gap-1 cursor-pointer hover:text-slate-900">
+                    <span>เฉลี่ย 24 ชม. (µg/m³)</span>
+                    <ArrowUpDown className="w-3.5 h-3.5" />
+                  </button>
+                </th>
+              ) : (
+                <>
+                  <th className="px-4 py-3 text-right">
+                    <button type="button" onClick={() => toggleSort('pm10')} className="inline-flex items-center gap-1 cursor-pointer hover:text-slate-900">
+                      <span>PM10 (µg/m³)</span>
+                      <ArrowUpDown className="w-3.5 h-3.5" />
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 text-right">
+                    <button type="button" onClick={() => toggleSort('usAqi')} className="inline-flex items-center gap-1 cursor-pointer hover:text-slate-900">
+                      <span>US AQI</span>
+                      <ArrowUpDown className="w-3.5 h-3.5" />
+                    </button>
+                  </th>
+                </>
+              )}
               <th className="px-4 py-3">ระดับคุณภาพอากาศ</th>
               <th className="px-4 py-3">คำแนะนำด้านเกษตรและสุขภาพ</th>
             </tr>
@@ -112,8 +124,16 @@ export default function EnvironmentDistrictTableCard({
                   <td className="px-4 py-3 text-right font-bold tabular-nums" style={{ color: d.level?.color || '#0f172a' }}>
                     {d.pm25.toFixed(1)}
                   </td>
-                  <td className="px-4 py-3 text-right text-slate-700 tabular-nums">{d.pm10.toFixed(1)}</td>
-                  <td className="px-4 py-3 text-right text-slate-600 tabular-nums">{d.usAqi}</td>
+                  {isGistda ? (
+                    <td className="px-4 py-3 text-right text-slate-700 font-semibold tabular-nums">
+                      {(d.pm25Avg24hr ?? d.pm25).toFixed(1)}
+                    </td>
+                  ) : (
+                    <>
+                      <td className="px-4 py-3 text-right text-slate-700 tabular-nums">{d.pm10.toFixed(1)}</td>
+                      <td className="px-4 py-3 text-right text-slate-600 tabular-nums">{d.usAqi}</td>
+                    </>
+                  )}
                   <td className="px-4 py-3 whitespace-nowrap">
                     {d.level && (
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${d.level.bgCls}`}>

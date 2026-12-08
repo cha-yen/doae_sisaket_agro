@@ -9,6 +9,8 @@ export default function EnvironmentHeader({
   districts,
   selectedDistrict,
   setSelectedDistrict,
+  sourceMode = 'open-meteo',
+  onChangeSourceMode,
   openDropdown,
   setOpenDropdown,
   navActionsRef,
@@ -51,7 +53,34 @@ export default function EnvironmentHeader({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5" ref={navActionsRef}>
+        <div className="flex flex-wrap items-center gap-2.5" ref={navActionsRef}>
+          {onChangeSourceMode && (
+            <div className="inline-flex items-center p-1 rounded-full bg-white border border-slate-200/80 shadow-[0_8px_25px_-6px_rgba(15,23,42,0.06)] text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => onChangeSourceMode('open-meteo')}
+                className={`px-3 py-1.5 rounded-full transition cursor-pointer whitespace-nowrap ${
+                  sourceMode === 'open-meteo'
+                    ? 'bg-teal-600 text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-teal-700'
+                }`}
+              >
+                Open-Meteo (CAMS)
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeSourceMode('gistda')}
+                className={`px-3 py-1.5 rounded-full transition cursor-pointer whitespace-nowrap ${
+                  sourceMode === 'gistda'
+                    ? 'bg-teal-600 text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-teal-700'
+                }`}
+              >
+                GISTDA เช็คฝุ่น ไทย
+              </button>
+            </div>
+          )}
+
           <div className="relative">
             <button
               type="button"

@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Calendar, CloudSun, Info, MoreVertical, PhoneCall, Printer, RefreshCw, Sprout, Wind
+  Calendar, CloudSun, Droplets, Info, MoreVertical, PhoneCall, Printer, RefreshCw, Sprout, Store, Wind
 } from 'lucide-react';
 import Tooltip from '../../../shared/components/Tooltip.jsx';
 
@@ -62,6 +62,22 @@ export default function OverviewHeader({
               <Wind className="w-3.5 h-3.5 text-teal-600 shrink-0" />
               <span>ฝุ่น PM2.5</span>
             </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/water')}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition hover:bg-sky-50/70 hover:text-sky-700 hover:border-sky-500/35 active:scale-95 cursor-pointer ${pillCls}`}
+            >
+              <Droplets className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+              <span>สถานการณ์น้ำ</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/market')}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition hover:bg-amber-50/70 hover:text-amber-700 hover:border-amber-500/35 active:scale-95 cursor-pointer ${pillCls}`}
+            >
+              <Store className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <span>ราคาสินค้าเกษตร</span>
+            </button>
           </nav>
 
           <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold bg-white/80 text-slate-500 border border-slate-200/70">
@@ -111,6 +127,22 @@ export default function OverviewHeader({
                   >
                     <Wind className="w-4 h-4 text-teal-600 shrink-0" />
                     <span>ฝุ่น PM2.5</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setOpenDropdown(null); onNavigate('/water'); }}
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-sky-50 hover:text-sky-700 transition cursor-pointer"
+                  >
+                    <Droplets className="w-4 h-4 text-sky-600 shrink-0" />
+                    <span>สถานการณ์น้ำ</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setOpenDropdown(null); onNavigate('/market'); }}
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-amber-50 hover:text-amber-700 transition cursor-pointer"
+                  >
+                    <Store className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>ราคาสินค้าเกษตร</span>
                   </button>
                   <div className="my-1 border-t border-slate-100" />
                 </div>
