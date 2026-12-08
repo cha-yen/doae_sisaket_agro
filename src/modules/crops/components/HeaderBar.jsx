@@ -241,7 +241,7 @@ export default function HeaderBar({
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                 >
                   <Info className="w-4 h-4 text-sky-500 shrink-0" />
-                  <span>ข้อมูลและแหล่งอ้างอิง</span>
+                  <span>ข้อมูลและใบอนุญาต</span>
                 </button>
                 <button
                   onClick={() => { setOpenDropdown(null); setModalType('contact'); }}

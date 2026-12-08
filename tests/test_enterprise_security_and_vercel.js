@@ -94,8 +94,10 @@ console.log('✓ Zero hardcoded external API URLs verified across all api/*.js f
 
 const { readGasBundle } = await import('./_sourceLoader.js');
 const codeGs = readGasBundle();
-assert(!codeGs.includes('[REDACTED_FORM_ID]'), 'Code.gs must not contain hardcoded FORM_ID');
-assert(!codeGs.includes('[REDACTED_GAS_ID]'), 'Code.gs must not contain hardcoded deployment ID');
+const HARDCODED_GAS_ID_RE = /AKfycb[A-Za-z0-9_-]{25,}/;
+const HARDCODED_FORM_ID_RE = /forms\/d\/(?!your-form-id)[A-Za-z0-9_-]{25,}/;
+assert(!HARDCODED_FORM_ID_RE.test(codeGs), 'Code.gs must not contain hardcoded FORM_ID');
+assert(!HARDCODED_GAS_ID_RE.test(codeGs), 'Code.gs must not contain hardcoded deployment ID');
 assert(codeGs.includes('getScriptProp_'), 'Code.gs must use getScriptProp_ for dynamic configuration');
 assert(codeGs.includes('customIdParam'), 'Code.gs must accept spreadsheetId parameter');
 assert(codeGs.includes('ensureSheetDimensions_'), 'Code.gs must provide ensureSheetDimensions_ to prevent dimension overflow');
@@ -110,7 +112,7 @@ console.log('✓ vercel.json contains security headers and API rewrites');
 const viteConfig = fs.readFileSync(path.join(__dirname, '..', 'vite.config.js'), 'utf-8');
 assert(viteConfig.includes('sourcemap: false'), 'vite.config.js must disable sourcemap in production');
 assert(viteConfig.includes('loadEnv'), 'vite.config.js must use loadEnv to load .env dynamically');
-assert(!viteConfig.includes('[REDACTED_GAS_ID]'),
+assert(!HARDCODED_GAS_ID_RE.test(viteConfig),
   'vite.config.js must not contain hardcoded deployment ID');
 assert(viteConfig.includes("'/api/dashboard'"), 'vite.config.js must define dev proxy for /api/dashboard');
 console.log('✓ vite.config.js uses dynamic loadEnv and configures dev proxy with zero hardcoding');
@@ -121,6 +123,7 @@ const srcFiles = [
   'shared/constants/districts22.js',
   'shared/constants/pageAttribution.js',
   'shared/components/EChartBox.jsx',
+  'shared/components/LicenseSpecBlock.jsx',
   'shared/components/SystemInfoModals.jsx',
   'shared/components/Tooltip.jsx',
   'modules/crops/CropsModule.jsx',
@@ -133,7 +136,7 @@ const srcFiles = [
 srcFiles.forEach(f => {
   const content = fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf-8');
   assert(!content.includes('GAS_API_URL'), `${f} must not contain GAS_API_URL`);
-  assert(!content.includes('[REDACTED_GAS_ID]'), `${f} must not contain secret deployment ID`);
+  assert(!HARDCODED_GAS_ID_RE.test(content), `${f} must not contain secret deployment ID`);
   
   const commentMatch = content.match(/^\s*\/\/|^\s*\/\*|\*\//m);
   assert(!commentMatch, `${f} must not contain comment lines`);
