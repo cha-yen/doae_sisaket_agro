@@ -1,14 +1,14 @@
 export const SYSTEM_RELEASE = {
-  version: 'v2.40.0',
-  gasVersion: 'v2.24.0',
+  version: 'v2.41.0',
+  gasVersion: 'v2.25.0',
   releasedThai: '9 ธ.ค. 2569',
-  gitTag: 'v2.40.0',
-  publicRepoUrl: '',
+  gitTag: 'v2.41.0',
+  publicRepoUrl: 'https://github.com/cha-yen/doae_sisaket_agro',
   environmentLabel: 'Production',
   highlights: [
-    'ออกแบบหน้าต่างเอกสารระบบ ใบอนุญาต และคู่มือใหม่ทั้งหมดในรูปแบบเอกสารทางการพื้นขาวล้วน (Pure White Official Document)',
-    'ใช้ตราต้นฉบับกรมส่งเสริมการเกษตร (DOAE) และไฟล์ป้าย Creative Commons BY 4.0 ต้นฉบับแท้ที่ไม่ดัดแปลงตามนโยบายเครื่องหมายการค้า',
-    'แยกส่วนข้อมูลรุ่นเวอร์ชันอิสระบนหน้าหลัก และจัดคลังใบอนุญาตทุกโมดูลแบบพับดูเรียบหรูไร้พื้นหลังสีครอบ'
+    'ย้ายชื่อและเบอร์โทรผู้ดูแลระบบเข้าสู่ตัวแปรสภาพแวดล้อม (.env / Vercel) และ GAS PropertiesService เพื่อความปลอดภัยของ Public Repository',
+    'ปรับปรุง .env.example และ README.md เป็นรูปแบบ Placeholder ทั้งหมดและเปิดลิงก์ GitHub Release Tag อย่างเป็นทางการ',
+    'จัดโครงสร้าง Multi-Branch Git Flow และล้างข้อมูลอ่อนไหวออกจากประวัติ Repository อย่างสมบูรณ์'
   ]
 };
 
