@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.join(__dirname, '..');
 
-console.log('--- Testing Feature-Sliced Architecture, <= 1,000 Line Hard Limit, Zero Comments, Domain URLs & IP Guard (v2.38.0) ---');
+console.log('--- Testing Feature-Sliced Architecture, <= 1,000 Line Hard Limit, Zero Comments, Domain URLs & IP Guard (v2.38.1) ---');
 
 function walkFiles(dir, exts) {
   if (!fs.existsSync(dir)) return [];
@@ -151,4 +151,4 @@ const trackedGemini = execSync('git ls-files .env .env.local .env.production GEM
 assert.strictEqual(trackedGemini, '', `Private rulebook, .env secrets, or dist-gas must NEVER be tracked by Git (found: ${trackedGemini})`);
 console.log('✓ IP & Secret Protection verified: .env*, GEMINI.md, and dist-gas/ are gitignored and untracked');
 
-console.log('\n--- ALL v2.38.0 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');
+console.log('\n--- ALL v2.38.1 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');

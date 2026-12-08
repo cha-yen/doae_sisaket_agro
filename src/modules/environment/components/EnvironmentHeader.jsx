@@ -98,7 +98,7 @@ export default function EnvironmentHeader({
 
             {openDropdown === 'district' && (
               <div className="absolute right-0 mt-2.5 w-64 rounded-2xl overflow-hidden bg-white shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border border-slate-100 p-1.5 z-50 animate-fadeIn">
-                <div className="max-h-76 overflow-y-auto custom-scrollbar p-0.5 pr-1 space-y-1">
+                <div className="max-h-76 overflow-y-auto custom-scrollbar p-0.5 pr-1.5 space-y-1">
                   {(districts || []).map(d => {
                     const active = d.name === selectedDistrict;
                     return (
