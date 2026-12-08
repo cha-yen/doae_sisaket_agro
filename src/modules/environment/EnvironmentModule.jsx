@@ -210,6 +210,7 @@ export default function EnvironmentModule({
         activeModal={activeModal}
         modalVisible={modalVisible}
         onClose={() => setModalType(null)}
+        pageContext="environment"
       />
     </div>
   );
