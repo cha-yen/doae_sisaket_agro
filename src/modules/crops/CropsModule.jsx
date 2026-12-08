@@ -489,6 +489,7 @@ export default function CropsModule({
         activeModal={activeModal}
         modalVisible={modalVisible}
         onClose={() => setModalType(null)}
+        pageContext="crops"
       />
       <SourceAttributionModal
         isOpen={isCompareModalOpen}

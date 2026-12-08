@@ -211,6 +211,7 @@ export default function WeatherModule({
         activeModal={activeModal}
         modalVisible={modalVisible}
         onClose={() => setModalType(null)}
+        pageContext="weather"
       />
     </div>
   );
