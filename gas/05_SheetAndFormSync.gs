@@ -158,10 +158,10 @@ function isSubmissionCycleOpen_(dateObj) {
 }
 
 function formatContactInfo_() {
-  const officer = (CONFIG.CONTACT_NAME || 'นายอนุชิต แสงดี').trim();
+  const officer = (CONFIG.CONTACT_NAME || 'เจ้าหน้าที่ผู้ดูแลระบบ').trim();
   const unit = (CONFIG.CONTACT_UNIT || 'กลุ่มยุทธศาสตร์และสารสนเทศ').trim();
-  const phone = (CONFIG.CONTACT_PHONE || '[REDACTED_PHONE]').trim();
-  return `${officer} (${unit}) โทร. ${phone}`;
+  const phone = (CONFIG.CONTACT_PHONE || '').trim();
+  return phone ? `${officer} (${unit}) โทร. ${phone}` : `${officer} (${unit})`;
 }
 
 function formatDashboardUrl_() {
@@ -390,7 +390,7 @@ function onSheetEdit(e) {
     if (touchedTotalCols || touchedTotalRow) enforceStandardFormulas_(sheet);
     if (!(cEnd >= SHEET.FIRST_CROP_COL && cStart <= SHEET.LAST_CROP_COL && rEnd >= firstRow && rStart <= lastRow)) return;
     const nowStr = formatThaiDateTime_(new Date());
-    const contactPhone = formatThaiPhone_(CONFIG.CONTACT_PHONE || '[REDACTED_PHONE]');
+    const contactPhone = CONFIG.CONTACT_PHONE ? formatThaiPhone_(CONFIG.CONTACT_PHONE) : '';
     for (let r = Math.max(firstRow, rStart); r <= Math.min(lastRow, rEnd); r++) {
       const rowVals = sheet.getRange(r, SHEET.FIRST_CROP_COL, 1, CROPS.length * 2).getValues()[0];
       if (isRowReported_(rowVals)) {

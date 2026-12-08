@@ -12,10 +12,10 @@ const CONFIG = {
   get DEFAULT_FORM_URL() { return getScriptProp_('DEFAULT_FORM_URL', ''); },
   get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', 'https://doae-sisaket-agro.vercel.app/'); },
   TOTAL_DISTRICTS: 22,
-  SCRIPT_VERSION: 'v2.24.0',
+  SCRIPT_VERSION: 'v2.25.0',
   PLANTING_SURVEY_SHEET: 'ข้อมูลสำรวจการเพาะปลูก',
-  get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', 'นายอนุชิต แสงดี'); },
-  get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', '[REDACTED_PHONE]'); },
+  get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', ''); },
+  get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', ''); },
   get CONTACT_UNIT() { return getScriptProp_('CONTACT_UNIT', 'กลุ่มยุทธศาสตร์และสารสนเทศ'); },
   OFFICE_NAME: 'สำนักงานเกษตรจังหวัดศรีสะเกษ'
 };

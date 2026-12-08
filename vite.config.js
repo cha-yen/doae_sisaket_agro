@@ -147,7 +147,9 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     define: {
-      'import.meta.env.DEFAULT_FORM_URL': JSON.stringify(env.DEFAULT_FORM_URL || '')
+      'import.meta.env.DEFAULT_FORM_URL': JSON.stringify(env.DEFAULT_FORM_URL || ''),
+      'import.meta.env.ADMIN_CONTACT_NAME': JSON.stringify(env.ADMIN_CONTACT_NAME || ''),
+      'import.meta.env.ADMIN_CONTACT_PHONE': JSON.stringify(env.ADMIN_CONTACT_PHONE || '')
     },
     plugins: [react(), tailwindcss(), devApiMiddleware(env)],
     server: {

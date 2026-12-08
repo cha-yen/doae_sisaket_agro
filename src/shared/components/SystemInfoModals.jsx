@@ -9,6 +9,10 @@ import {
   SYSTEM_RELEASE
 } from '../constants/pageAttribution.js';
 
+const ADMIN_CONTACT_NAME = (import.meta.env.ADMIN_CONTACT_NAME || '').trim();
+const ADMIN_CONTACT_PHONE = (import.meta.env.ADMIN_CONTACT_PHONE || '').trim();
+const ADMIN_CONTACT_TEL = ADMIN_CONTACT_PHONE.replace(/[^0-9+]/g, '');
+
 export default function SystemInfoModals({
   activeModal,
   modalVisible,
@@ -292,20 +296,34 @@ export default function SystemInfoModals({
             <div className="flex flex-col items-center text-center py-2">
               <img
                 src="/admin_avatar.png?v=2"
-                alt="นายอนุชิต แสงดี"
+                alt={ADMIN_CONTACT_NAME || 'ผู้ดูแลระบบสารสนเทศ'}
                 className="h-32 sm:h-36 w-auto object-contain select-none mb-3"
               />
               <div className="space-y-1">
-                <div className="font-bold text-lg sm:text-xl text-slate-800">นายอนุชิต แสงดี</div>
+                <div className="font-bold text-lg sm:text-xl text-slate-800">
+                  {ADMIN_CONTACT_NAME || 'ผู้ดูแลระบบสารสนเทศ'}
+                </div>
                 <div className="text-xs sm:text-sm text-slate-500">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</div>
               </div>
-              <a
-                href="tel:[REDACTED_PHONE]"
-                className="mt-5 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm sm:text-base shadow-[0_8px_20px_-6px_rgba(16,185,129,0.5)] hover:shadow-[0_12px_24px_-6px_rgba(16,185,129,0.55)] hover:-translate-y-0.5 active:scale-95 transition-all duration-200"
-              >
-                <PhoneCall className="w-4 h-4 shrink-0" />
-                <span>โทร. [REDACTED_PHONE]</span>
-              </a>
+              {ADMIN_CONTACT_PHONE && ADMIN_CONTACT_TEL ? (
+                <a
+                  href={`tel:${ADMIN_CONTACT_TEL}`}
+                  className="mt-5 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm sm:text-base shadow-[0_8px_20px_-6px_rgba(16,185,129,0.5)] hover:shadow-[0_12px_24px_-6px_rgba(16,185,129,0.55)] hover:-translate-y-0.5 active:scale-95 transition-all duration-200"
+                >
+                  <PhoneCall className="w-4 h-4 shrink-0" />
+                  <span>โทร. {ADMIN_CONTACT_PHONE}</span>
+                </a>
+              ) : (
+                <a
+                  href="https://sisaket.doae.go.th"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm sm:text-base shadow-[0_8px_20px_-6px_rgba(16,185,129,0.5)] hover:shadow-[0_12px_24px_-6px_rgba(16,185,129,0.55)] hover:-translate-y-0.5 active:scale-95 transition-all duration-200"
+                >
+                  <PhoneCall className="w-4 h-4 shrink-0" />
+                  <span>ติดต่อสำนักงานเกษตรจังหวัดศรีสะเกษ</span>
+                </a>
+              )}
             </div>
           )}
         </div>
