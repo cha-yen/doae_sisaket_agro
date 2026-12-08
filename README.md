@@ -6,29 +6,23 @@
 
 ## 🌾 ภาพรวมระบบ (Overview)
 
-เว็บแอปพลิเคชัน Business Intelligence (BI) สำหรับผู้บริหารและเจ้าหน้าที่เกษตร เพื่อติดตาม วิเคราะห์ และกำกับการรายงานสถานการณ์การเพาะปลูกพืชเศรษฐกิจ 12 ชนิด ครอบคลุม 22 อำเภอ ในจังหวัดศรีสะเกษ แบบ Real-time ผ่านการเชื่อมโยงฐานข้อมูล Google Sheets และ Google Forms ของกรมส่งเสริมการเกษตร
+เว็บแอปพลิเคชันศูนย์ข้อมูลสารสนเทศการเกษตรระดับจังหวัด สำหรับผู้บริหารและเจ้าหน้าที่เกษตร เพื่อติดตาม วิเคราะห์ และกำกับสถานการณ์การเกษตรครอบคลุมทั้ง **22 อำเภอ** ในจังหวัดศรีสะเกษ แบ่งออกเป็น **5 โมดูลหลัก**:
 
----
-
-## ✨ คุณสมบัติเด่น (Key Features)
-
-- **Executive KPI Dashboard:** สรุปภาพรวมพื้นที่เพาะปลูกรวม (ไร่), จำนวนเกษตรกร (ครัวเรือน), และความคืบหน้ารายอำเภอ
-- **Dual-Chart Analytics:** กราฟแนวโน้มรายเดือน (Monthly Trends) และกราฟสัดส่วน 5 กลุ่มพืช (Donut Share Chart) ด้วย Apache ECharts
-- **Smart Data Table:** ตารางรายงานลึกระดับอำเภอ พร้อมระบบค้นหา, เรียงลำดับ, สลับดู ไร่/ครัวเรือน และ Export เป็นไฟล์ Excel (.xlsx) ทันที
-- **Form & Cycle Synchronization:** ระบบซิงก์รอบเวลารายงาน (วันที่ 1-25 ของทุกเดือน) ล็อกและปลดล็อกแบบฟอร์มบันทึกข้อมูลอัตโนมัติ
-- **Data Integrity & Audit Guard:** สถาปัตยกรรมป้องกันข้อมูลสลับช่อง และกลไกตรวจสอบความโปร่งใสของข้อมูลก่อนนำเข้าที่ประชุม
-- **High-Contrast Identity:** โลโก้และ Favicon กรมส่งเสริมการเกษตรแบบ High-Contrast Solid Emerald Badge รองรับทั้ง Light และ Dark Mode
+1. **พืชเศรษฐกิจ 12 ชนิด (`/crops`):** ติดตามพื้นที่เพาะปลูก (ไร่), เกษตรกร (ครัวเรือน), ความคืบหน้ารายเดือน (รอบวันที่ 1–25), เปรียบเทียบข้อมูลสำรวจการเพาะปลูก, และส่งออก Excel / PDF
+2. **สภาพอากาศและพยากรณ์ 22 อำเภอ (`/weather`):** พยากรณ์อากาศรายชั่วโมง 24 ชม. และล่วงหน้า 7 วันครบทุกอำเภอ
+3. **คุณภาพอากาศและฝุ่น PM2.5 (`/environment`):** แนวโน้ม 48 ชม. พร้อมสลับเทียบแหล่งข้อมูลดาวเทียมไทยตามเกณฑ์กรมควบคุมมลพิษ (`37.5 µg/m³`)
+4. **สถานการณ์น้ำและอ่างเก็บน้ำ (`/water`):** ปริมาณน้ำเก็บกักอ่างเก็บน้ำขนาดกลาง, ระดับน้ำลำน้ำ, และปริมาณฝนสะสม 24 ชม.
+5. **ราคาสินค้าเกษตร (`/market`):** ราคาตลาดกลางและบัญชีชุดข้อมูลเปิดราคาสินค้าเกษตร
 
 ---
 
 ## 🛠️ เทคโนโลยีที่ใช้ (Tech Stack)
 
 - **Frontend:** React 18, Vite 6, Tailwind CSS v4, Lucide Icons
-- **Data Visualization:** Apache ECharts
-- **Data Export:** SheetJS (XLSX)
-- **Backend & Database:** Google Apps Script (GAS Web API), Google Sheets, Google Forms
-- **Testing:** Node.js Native Test Runner (24 QA Regression Test Suites)
-- **Deployment:** Vercel Edge Serverless Functions
+- **Data Visualization:** Apache ECharts 5 (`SVGRenderer`)
+- **Data Export:** ExcelJS, SheetJS (`xlsx`)
+- **Backend & Proxy:** Vercel Serverless Functions (`api/*.js`), Google Apps Script (`gas/*.gs`), Google Sheets & Google Forms
+- **Testing:** Node.js Native Test Runner (**25 Automated QA Regression Test Suites**)
 
 ---
 
@@ -42,29 +36,33 @@ npm install
 ```
 
 ### 2. ตั้งค่าตัวแปรสภาพแวดล้อม (Environment Variables)
-คัดลอกไฟล์ `.env.example` เป็น `.env` และกรอกค่าคอนฟิก:
+คัดลอกไฟล์ `.env.example` เป็น `.env` แล้วกรอก URL และค่าคอนฟิกจริงฝั่งของคุณ (ไฟล์ `.env` ถูกป้องกันใน `.gitignore` และไม่ถูกส่งขึ้น Git):
 ```bash
 cp .env.example .env
 ```
 
 ```env
-# Google Sheets & Google Apps Script (Active - Private)
+# Google Sheets & Google Apps Script (Private)
 GAS_API_URL=https://script.google.com/macros/s/your-deployment-id/exec
 DEFAULT_FORM_URL=https://docs.google.com/forms/d/your-form-id/viewform
-SPREADSHEET_ID=your-google-spreadsheet-id
+SPREADSHEET_ID=your-spreadsheet-id
 
-# Open-Meteo Weather & Air Quality (Active - Public, Optional API Key)
+# Weather & Air Quality APIs (Server-side only)
 OPEN_METEO_WEATHER_URL=your-weather-api-url
 OPEN_METEO_AIR_QUALITY_URL=your-air-quality-api-url
 OPEN_METEO_API_KEY=
 
-# Verified 200 OK Real Public Thai APIs (No Signup Required)
+# Water, Rainfall, Satellite PM2.5 & Market Price Open Data APIs (Server-side only)
 THAIWATER_DAM_API_URL=your-water-dam-api-url
 THAIWATER_WATERLEVEL_API_URL=your-water-level-api-url
 THAIWATER_RAIN_24H_API_URL=your-rain-24h-api-url
 RID_RESERVOIR_API_URL=your-reservoir-api-url
 GISTDA_PM25_API_URL=your-pm25-api-url
 OAE_CATALOG_API_URL=your-market-catalog-api-url
+
+# Admin Contact Info (Optional)
+ADMIN_CONTACT_NAME=your-admin-name
+ADMIN_CONTACT_PHONE=your-admin-phone
 ```
 
 ### 3. รันเซิร์ฟเวอร์สำหรับพัฒนา (Development Server)
@@ -77,11 +75,11 @@ npm run dev
 
 ## 🧪 การทดสอบระบบ (Automated QA Testing)
 
-ระบบมาพร้อมกับชุดทดสอบอัตโนมัติครอบคลุม 24 Suites:
+ระบบมาพร้อมชุดทดสอบอัตโนมัติครอบคลุม **25 Suites**:
 ```bash
 npm test
 ```
-ครอบคลุมการทดสอบ Data Normalization, Cycle Locking, Visual Standards, Percentage Calculations และ Security Rules 100%
+ครอบคลุม Data Normalization, Cycle Locking, PDPA & Secret Guards, Architecture Line Limits (`<= 1,000` บรรทัด), และ Visual Standards 100%
 
 ---
 
@@ -93,13 +91,14 @@ npm run build
 
 สำหรับการ Deploy บน **Vercel**:
 1. เชื่อมต่อ Git Repository บน Vercel Dashboard
-2. ตั้งค่า **Environment Variables** ให้ตรงกับ `.env.example` อย่างน้อย 5 ตัวแปรหลัก (`GAS_API_URL`, `SPREADSHEET_ID`, `DEFAULT_FORM_URL`, `OPEN_METEO_WEATHER_URL`, `OPEN_METEO_AIR_QUALITY_URL`) และตัวแปร Public API เพิ่มเติมตามต้องการ
-3. สั่ง Deploy ได้ทันทีโดยระบบจะใช้ `vercel.json` และ API routes ที่กำหนดไว้
+2. ตั้งค่า **Environment Variables** ให้ตรงกับรายการตัวแปรใน `.env.example` (ฝั่ง Server ทั้งหมด ไม่เปิดเผยใน Client Bundle)
+3. สั่ง Deploy ได้ทันทีโดยระบบจะใช้ `vercel.json` และ Serverless API Routes (`api/*.js`) ที่กำหนดไว้
 
 ---
 
-## 📄 ลิขสิทธิ์และการประสานงาน (Contact & Attribution)
+## 📄 หน่วยงานเจ้าของระบบและการติดต่อ (Agency & Attribution)
 
-- **หน่วยงาน:** กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ
-- **ที่ปรึกษาด้านเทคนิค:** นายอนุชิต แสงดี โทร. [REDACTED_PHONE]
-- **แหล่งข้อมูลอ้างอิง:** กลุ่มส่งเสริมและพัฒนาการผลิต สำนักงานเกษตรจังหวัดศรีสะเกษ
+- **หน่วยงานผู้ดูแลระบบ:** กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร
+- **เว็บไซต์ทางการ:** [https://sisaket.doae.go.th](https://sisaket.doae.go.th)
+- **แหล่งข้อมูลเปรียบเทียบการเพาะปลูก:** กลุ่มส่งเสริมและพัฒนาการผลิต สำนักงานเกษตรจังหวัดศรีสะเกษ
+- **นโยบายคุ้มครองข้อมูลส่วนบุคคล:** เผยแพร่เฉพาะข้อมูลสถิติภาพรวมระดับอำเภอตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA)

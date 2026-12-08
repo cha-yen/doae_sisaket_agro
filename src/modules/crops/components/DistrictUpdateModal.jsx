@@ -578,7 +578,7 @@ export default function DistrictUpdateModal({
                       if (matchingProfiles.length > 0) setIsNameDropdownOpen(true);
                     }}
                     onBlur={() => setReporterName(prev => prev.trim().replace(/\s+/g, ' '))}
-                    placeholder="เช่น นายอนุชิต แสงดี"
+                    placeholder="ระบุชื่อ-นามสกุลผู้รายงาน"
                     className={`w-full pl-9.5 pr-3.5 py-2.5 rounded-xl text-sm bg-white text-slate-800 placeholder-slate-400 focus:outline-none transition-all ${
                       fieldErrors.name
                         ? 'border-2 border-rose-400 ring-2 ring-rose-400/20 bg-rose-50/20'
@@ -643,7 +643,7 @@ export default function DistrictUpdateModal({
                     onFocus={() => {
                       if (matchingPhoneProfiles.length > 0) setIsPhoneDropdownOpen(true);
                     }}
-                    placeholder="เช่น 099-123-4567"
+                    placeholder="เช่น 08x-xxx-xxxx"
                     className={`w-full pl-9.5 pr-3.5 py-2.5 rounded-xl text-sm bg-white text-slate-800 placeholder-slate-400 focus:outline-none transition-all ${
                       fieldErrors.phone
                         ? 'border-2 border-rose-400 ring-2 ring-rose-400/20 bg-rose-50/20'

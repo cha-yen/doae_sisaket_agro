@@ -144,8 +144,8 @@ const {
   MODULE_LICENSES,
   PAGE_ATTRIBUTION
 } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.40.0', 'APP_VERSION must be v2.40.0');
-assert(SYSTEM_RELEASE && SYSTEM_RELEASE.version === 'v2.40.0' && SYSTEM_RELEASE.gasVersion && SYSTEM_RELEASE.gitTag === 'v2.40.0', 'SYSTEM_RELEASE must define separate version, gasVersion & gitTag');
+assert.strictEqual(APP_VERSION, 'v2.41.0', 'APP_VERSION must be v2.41.0');
+assert(SYSTEM_RELEASE && SYSTEM_RELEASE.version === 'v2.41.0' && SYSTEM_RELEASE.gasVersion === 'v2.25.0' && SYSTEM_RELEASE.gitTag === 'v2.41.0' && SYSTEM_RELEASE.publicRepoUrl === 'https://github.com/cha-yen/doae_sisaket_agro', 'SYSTEM_RELEASE must define v2.41.0, GAS v2.25.0, gitTag & publicRepoUrl');
 assert(SYSTEM_OVERVIEW && JSON.stringify(SYSTEM_OVERVIEW).includes('https://sisaket.doae.go.th'), 'SYSTEM_OVERVIEW must link to https://sisaket.doae.go.th');
 assert(!JSON.stringify(SYSTEM_OVERVIEW).includes('ข้าวขาวดอกมะลิ 105'), 'Overview platform info must NOT hardcode the 12-crop list');
 
@@ -208,7 +208,7 @@ assert(overviewModCheck.includes('pageContext="overview"'), 'OverviewModule must
 assert(cropsModCheck.includes('pageContext="crops"'), 'CropsModule must pass pageContext="crops" to SystemInfoModals');
 assert(weatherModCheck.includes('pageContext="weather"'), 'WeatherModule must pass pageContext="weather" to SystemInfoModals');
 assert(envModCheck.includes('pageContext="environment"'), 'EnvironmentModule must pass pageContext="environment" to SystemInfoModals');
-console.log('✅ Test 7 Passed: Pure-White Formal Official Document Redesign with Authentic DOAE Emblem & Genuine CC BY 4.0 SVG (v2.40.0) verified');
+console.log('✅ Test 7 Passed: Pure-White Formal Official Document Redesign & Public GitHub Release Tag (v2.41.0) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx');
@@ -265,16 +265,16 @@ assert(fs.existsSync(avatarPath), 'public/admin_avatar.png must exist');
 const avatarStats = fs.statSync(avatarPath);
 assert.strictEqual(avatarStats.size, 67068, 'public/admin_avatar.png must match the updated avatar image (67,068 bytes)');
 
-const contactSectionStart = currentApp.lastIndexOf('นายอนุชิต แสงดี');
-assert(contactSectionStart !== -1, 'Contact modal must display นายอนุชิต แสงดี');
-const contactBlock = currentApp.substring(contactSectionStart - 350, contactSectionStart + 650);
+const contactSectionStart = currentApp.lastIndexOf('ADMIN_CONTACT_PHONE && ADMIN_CONTACT_TEL');
+assert(contactSectionStart !== -1, 'Contact modal must read ADMIN_CONTACT_NAME & ADMIN_CONTACT_PHONE from .env instead of hardcoding personal phone');
+const contactBlock = currentApp.substring(contactSectionStart - 900, contactSectionStart + 850);
 assert(contactBlock.includes('src="/admin_avatar.png?v=2"'), 'Contact modal must render frameless admin avatar from /admin_avatar.png?v=2');
 assert(contactBlock.includes('object-contain'), 'Admin avatar must use object-contain to preserve aspect ratio cleanly');
 assert(!contactBlock.includes('p-5 rounded-2xl bg-slate-50'), 'Contact modal must NOT wrap name in gray box bg-slate-50');
 assert(!contactBlock.includes('block w-full'), 'Phone CTA button must NOT be full-width (block w-full)');
 assert(contactBlock.includes('inline-flex') && contactBlock.includes('rounded-full'), 'Phone CTA button must be fit-content capsule (inline-flex rounded-full)');
 assert(contactBlock.includes('<PhoneCall'), 'Phone CTA button must include PhoneCall icon');
-console.log('✅ Test 11 Passed: Contact Admin Modal redesign (frameless avatar, no gray box, capsule CTA) verified');
+console.log('✅ Test 11 Passed: Contact Admin Modal (.env-driven contact, frameless avatar, no gray box, capsule CTA) verified');
 
 // Test 12: DataTableSection Uniform 0 vs Dash Statistical Standard (v2.13.2)
 assert(dataTableContent.includes('hasAnyReported'), 'DataTableSection totals must compute hasAnyReported');
