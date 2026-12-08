@@ -43,7 +43,9 @@ const requiredEnvKeys = [
   'THAIWATER_RAIN_24H_API_URL=',
   'RID_RESERVOIR_API_URL=',
   'GISTDA_PM25_API_URL=',
-  'OAE_CATALOG_API_URL='
+  'OAE_CATALOG_API_URL=',
+  'ADMIN_CONTACT_NAME=',
+  'ADMIN_CONTACT_PHONE='
 ];
 requiredEnvKeys.forEach(key => {
   assert(envExample.includes(key), `.env.example must provide canonical template for ${key}`);
@@ -51,7 +53,25 @@ requiredEnvKeys.forEach(key => {
 assert(!envExample.includes('FORM_ID='), '.env.example must eliminate redundant FORM_ID');
 assert(!envExample.includes('1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms'),
   '.env.example must not contain bulky fake examples');
-console.log('✓ .env.example is clean, structured, and provides all 12 canonical server env variables');
+const readmeContent = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf-8');
+const publicDocForbiddenUrls = [
+  'https://api.open-meteo.com',
+  'https://air-quality-api.open-meteo.com',
+  'https://api-v3.thaiwater.net',
+  'https://app.rid.go.th',
+  'https://pm25.gistda.or.th',
+  'https://catalog.oae.go.th'
+];
+for (const docInfo of [
+  { name: '.env.example', text: envExample },
+  { name: 'README.md', text: readmeContent }
+]) {
+  for (const domain of publicDocForbiddenUrls) {
+    assert(!docInfo.text.includes(domain), `${docInfo.name} must use placeholders instead of exposing live API URL ${domain}`);
+  }
+  assert(!/\b0[689]\d-\d{3}-\d{4}\b/.test(docInfo.text), `${docInfo.name} must NOT expose personal mobile phone numbers`);
+}
+console.log('✓ .env.example and README.md use clean placeholders with zero live API URLs or personal phones');
 
 const { ENV_KEYS, requireEnv, getPublicApiRegistry } = await import('../api/_envConfig.js');
 assert(ENV_KEYS.OPEN_METEO_WEATHER_URL === 'OPEN_METEO_WEATHER_URL', 'ENV_KEYS must export OPEN_METEO_WEATHER_URL');
@@ -98,6 +118,7 @@ const HARDCODED_GAS_ID_RE = /AKfycb[A-Za-z0-9_-]{25,}/;
 const HARDCODED_FORM_ID_RE = /forms\/d\/(?!your-form-id)[A-Za-z0-9_-]{25,}/;
 assert(!HARDCODED_FORM_ID_RE.test(codeGs), 'Code.gs must not contain hardcoded FORM_ID');
 assert(!HARDCODED_GAS_ID_RE.test(codeGs), 'Code.gs must not contain hardcoded deployment ID');
+assert(!/\b0[689]\d-\d{3}-\d{4}\b/.test(codeGs), 'Code.gs must not hardcode personal mobile phone numbers');
 assert(codeGs.includes('getScriptProp_'), 'Code.gs must use getScriptProp_ for dynamic configuration');
 assert(codeGs.includes('customIdParam'), 'Code.gs must accept spreadsheetId parameter');
 assert(codeGs.includes('ensureSheetDimensions_'), 'Code.gs must provide ensureSheetDimensions_ to prevent dimension overflow');
@@ -137,6 +158,7 @@ srcFiles.forEach(f => {
   const content = fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf-8');
   assert(!content.includes('GAS_API_URL'), `${f} must not contain GAS_API_URL`);
   assert(!HARDCODED_GAS_ID_RE.test(content), `${f} must not contain secret deployment ID`);
+  assert(!/\b0[689]\d-\d{3}-\d{4}\b/.test(content) && !/tel:0[689]\d{8}/.test(content), `${f} must not hardcode personal mobile phone numbers`);
   
   const commentMatch = content.match(/^\s*\/\/|^\s*\/\*|\*\//m);
   assert(!commentMatch, `${f} must not contain comment lines`);
