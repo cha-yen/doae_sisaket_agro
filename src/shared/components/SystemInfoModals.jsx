@@ -1,9 +1,36 @@
 import React from 'react';
-import { Clock, ClipboardList, Info, Sprout, PhoneCall, X } from 'lucide-react';
+import {
+  Clock,
+  ClipboardList,
+  CloudSun,
+  ExternalLink,
+  Info,
+  PhoneCall,
+  ShieldCheck,
+  Sprout,
+  Wind,
+  X
+} from 'lucide-react';
 import Tooltip from './Tooltip.jsx';
+import { APP_VERSION, PAGE_ATTRIBUTION } from '../constants/pageAttribution.js';
 
-export default function SystemInfoModals({ activeModal, modalVisible, onClose }) {
+function renderSectionIcon(iconName, className) {
+  if (iconName === 'sprout') return <Sprout className={className} />;
+  if (iconName === 'cloud') return <CloudSun className={className} />;
+  if (iconName === 'wind') return <Wind className={className} />;
+  if (iconName === 'shield') return <ShieldCheck className={className} />;
+  return <Info className={className} />;
+}
+
+export default function SystemInfoModals({
+  activeModal,
+  modalVisible,
+  onClose,
+  pageContext = 'overview'
+}) {
   if (!activeModal) return null;
+
+  const attribution = PAGE_ATTRIBUTION[pageContext] || PAGE_ATTRIBUTION.overview;
 
   return (
     <div
@@ -13,21 +40,22 @@ export default function SystemInfoModals({ activeModal, modalVisible, onClose })
       }`}
     >
       <div
-        className={`max-w-xl w-full rounded-3xl p-6 sm:p-7 bg-white shadow-2xl transition-all duration-300 ease-out ${
+        className={`max-w-xl w-full max-h-[92vh] overflow-y-auto custom-scrollbar rounded-3xl p-5 sm:p-6 bg-white shadow-2xl transition-all duration-300 ease-out ${
           modalVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
         }`}
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex items-center justify-between mb-4">
           <h3 className="font-bold text-lg sm:text-xl text-slate-800">
             {activeModal === 'manual'
               ? 'รอบเวลาเปิดรับข้อมูลและคู่มือระบบ'
               : activeModal === 'about'
-                ? 'เกี่ยวกับระบบ'
+                ? attribution.modalTitle
                 : 'ติดต่อผู้ดูแลระบบ'}
           </h3>
           <Tooltip content="ปิดหน้าต่าง" position="bottom-end">
             <button
+              type="button"
               onClick={onClose}
               className="group w-9 h-9 rounded-full bg-rose-50 border border-rose-200/80 text-rose-500 hover:bg-rose-600 hover:text-white hover:border-rose-600 flex items-center justify-center transition-all duration-200 hover:shadow-[0_4px_12px_rgba(244,63,94,0.35)] active:scale-95 cursor-pointer"
               aria-label="ปิดหน้าต่าง"
@@ -61,37 +89,87 @@ export default function SystemInfoModals({ activeModal, modalVisible, onClose })
             <p className="pt-2 text-xs sm:text-[12.5px] text-slate-400 font-medium">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
           </div>
         ) : activeModal === 'about' ? (
-          <div className="space-y-4 text-slate-600">
-            <div className="p-4 sm:p-5 rounded-2xl bg-violet-50/70 border border-violet-100">
-              <div className="font-bold text-violet-950 text-sm sm:text-[15px] flex items-center justify-between gap-2.5 mb-2.5">
+          <div className="space-y-3 text-slate-600">
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-violet-50/70 border border-violet-100">
+              <div className="font-bold text-violet-950 text-sm sm:text-[15px] flex items-center justify-between gap-2.5 mb-2">
                 <div className="flex items-center gap-2.5">
-                  <Info className="w-5 h-5 text-violet-600 shrink-0" />
-                  <span>ข้อมูลระบบและวัตถุประสงค์</span>
+                  {renderSectionIcon(attribution.card1.icon, 'w-5 h-5 text-violet-600 shrink-0')}
+                  <span>{attribution.card1.title}</span>
                 </div>
-                <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60">
-                  v2.36.0
+                <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-violet-100 text-violet-800 border border-violet-200/60 shrink-0">
+                  {APP_VERSION}
                 </span>
               </div>
-              <ul className="space-y-2 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
-                <li><strong>ชื่อระบบ:</strong> ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด จังหวัดศรีสะเกษ</li>
-                <li><strong>วัตถุประสงค์:</strong> เพื่อติดตาม รวบรวม และประมวลผลข้อมูลทะเบียนเกษตรกรและพื้นที่เพาะปลูกประจำเดือนจากทั้ง 22 อำเภอ สนับสนุนการวางแผนยุทธศาสตร์และการตัดสินใจเชิงนโยบาย</li>
-                <li><strong>รอบข้อมูล:</strong> เปิดรับข้อมูลทุกวันที่ 1 – 25 ของทุกเดือน (ตัดยอดทุกวันที่ 25 เวลา 23:59 น.)</li>
+              <ul className="space-y-1.5 text-slate-700 text-xs sm:text-[13.5px] leading-relaxed">
+                {attribution.card1.items.map(item => (
+                  <li key={item.label}>
+                    <strong>{item.label}:</strong> {item.text}
+                  </li>
+                ))}
               </ul>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/50 border border-emerald-100/80 space-y-2 text-xs sm:text-[14px] leading-relaxed">
-              <div className="font-bold text-emerald-950 text-sm sm:text-[15px] flex items-center gap-2.5 mb-2">
-                <Sprout className="w-5 h-5 text-emerald-600 shrink-0" />
-                <span>ขอบเขตพืชเศรษฐกิจ 12 ชนิด (5 กลุ่มสินค้า):</span>
+
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100/80 space-y-2.5 text-xs sm:text-[13.5px] leading-relaxed">
+              <div className="font-bold text-emerald-950 text-sm sm:text-[15px] flex items-center gap-2.5">
+                {renderSectionIcon(attribution.card2.icon, 'w-5 h-5 text-emerald-600 shrink-0')}
+                <span>{attribution.card2.title}</span>
               </div>
-              <ul className="space-y-1.5 text-slate-700">
-                <li><strong>สินค้าข้าว:</strong> ข้าวขาวดอกมะลิ 105</li>
-                <li><strong>พืชผัก:</strong> หอมแดง, กระเทียม, พริก</li>
-                <li><strong>พืชไร่:</strong> ข้าวโพดเลี้ยงสัตว์, มันสำปะหลังโรงงาน, อ้อยโรงงาน</li>
-                <li><strong>ไม้ผล:</strong> ทุเรียน, ส้มโอ</li>
-                <li><strong>ไม้ยืนต้น:</strong> มะพร้าว, ยางพารา, ปาล์มน้ำมัน</li>
+
+              {attribution.card2.badge && (
+                <a
+                  href={attribution.card2.badge.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-3.5 rounded-xl bg-white/85 border border-emerald-200/70 px-3 py-2 hover:border-emerald-400 hover:bg-white transition"
+                >
+                  <img
+                    src={attribution.card2.badge.src}
+                    alt={attribution.card2.badge.alt}
+                    className={
+                      attribution.card2.badge.kind === 'cc'
+                        ? 'h-8 w-auto shrink-0 select-none'
+                        : 'w-9 h-9 object-contain shrink-0 select-none'
+                    }
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold text-slate-800 text-xs sm:text-[13.5px] group-hover:text-emerald-700 transition">
+                      {attribution.card2.badge.title}
+                    </div>
+                    <div className="text-[11.5px] sm:text-xs text-slate-500 leading-snug">
+                      {attribution.card2.badge.subtitle}
+                    </div>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-emerald-600/70 group-hover:text-emerald-600 shrink-0 transition" />
+                </a>
+              )}
+
+              <ul className="space-y-1 text-slate-700">
+                {attribution.card2.items.map(item => (
+                  <li key={item.label}>
+                    <strong>{item.label}:</strong> {item.text}
+                  </li>
+                ))}
               </ul>
+
+              {attribution.card2.links?.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  {attribution.card2.links.map(link => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white text-emerald-700 border border-emerald-200/80 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition"
+                    >
+                      <span>{link.label}</span>
+                      <ExternalLink className="w-3 h-3 shrink-0" />
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
-            <p className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs sm:text-[12.5px] text-slate-400 font-medium">
+
+            <p className="pt-1 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs sm:text-[12.5px] text-slate-400 font-medium">
               <span>กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</span>
               <span>© 2569 กรมส่งเสริมการเกษตร</span>
             </p>

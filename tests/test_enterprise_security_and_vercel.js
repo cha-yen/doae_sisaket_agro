@@ -40,10 +40,10 @@ const requiredEnvKeys = [
   'OPEN_METEO_API_KEY=',
   'THAIWATER_DAM_API_URL=',
   'THAIWATER_WATERLEVEL_API_URL=',
+  'THAIWATER_RAIN_24H_API_URL=',
   'RID_RESERVOIR_API_URL=',
-  'MOC_PRICE_API_URL=',
-  'AIR4THAI_API_URL=',
-  'GISTDA_PM25_API_URL='
+  'GISTDA_PM25_API_URL=',
+  'OAE_CATALOG_API_URL='
 ];
 requiredEnvKeys.forEach(key => {
   assert(envExample.includes(key), `.env.example must provide canonical template for ${key}`);
@@ -65,8 +65,12 @@ assert.strictEqual(
   'https://example.test/forecast',
   'requireEnv must return trimmed value when configured'
 );
-const mockReg = getPublicApiRegistry({ MOC_PRICE_API_URL: 'https://example.test/moc' });
-assert.strictEqual(mockReg.mocPriceUrl, 'https://example.test/moc', 'getPublicApiRegistry must resolve configured public API URLs');
+const mockReg = getPublicApiRegistry({
+  THAIWATER_RAIN_24H_API_URL: 'https://example.test/rain24h',
+  OAE_CATALOG_API_URL: 'https://example.test/oae'
+});
+assert.strictEqual(mockReg.thaiwaterRain24hUrl, 'https://example.test/rain24h', 'getPublicApiRegistry must resolve THAIWATER_RAIN_24H_API_URL');
+assert.strictEqual(mockReg.oaeCatalogUrl, 'https://example.test/oae', 'getPublicApiRegistry must resolve OAE_CATALOG_API_URL');
 console.log('✓ api/_envConfig.js strict requireEnv and public API registry unit-tested');
 
 const forbiddenHardcodedDomains = [
@@ -76,7 +80,8 @@ const forbiddenHardcodedDomains = [
   'https://app.rid.go.th',
   'https://dataapi.moc.go.th',
   'https://air4thai.pcd.go.th',
-  'https://pm25.gistda.or.th'
+  'https://pm25.gistda.or.th',
+  'https://catalog.oae.go.th'
 ];
 for (const apiFile of ['_envConfig.js', 'agro.js', 'dashboard.js', 'update.js']) {
   const apiSrc = fs.readFileSync(path.join(__dirname, '..', 'api', apiFile), 'utf-8');
@@ -113,6 +118,7 @@ const srcFiles = [
   'App.jsx',
   'shared/constants/crops.js',
   'shared/constants/districts22.js',
+  'shared/constants/pageAttribution.js',
   'shared/components/EChartBox.jsx',
   'shared/components/SystemInfoModals.jsx',
   'shared/components/Tooltip.jsx',

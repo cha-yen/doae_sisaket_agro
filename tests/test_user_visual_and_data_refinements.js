@@ -124,20 +124,66 @@ const currentAppJsx = appJsxContent;
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Cool Mist dimmed frosted glass loader overlay with unified DiamondLoader verified');
 
-// Test 7: Minimal 2-Card About System Modal (Manual Modal Style Harmony - v2.36.0)
+// Test 7: Context-Aware About (Landing) vs Module Data Attribution & Official CC BY 4.0 Badges (v2.37.0)
+const ccBadgePath = path.join(__dirname, '..', 'public', 'licenses', 'cc-by-4.0.svg');
+assert(fs.existsSync(ccBadgePath), 'public/licenses/cc-by-4.0.svg official badge must exist');
+const ccBadgeSvg = fs.readFileSync(ccBadgePath, 'utf8');
+assert(ccBadgeSvg.includes('<svg') && ccBadgeSvg.includes('BY'), 'cc-by-4.0.svg must be a valid SVG vector badge');
+
+const pageAttrPath = path.join(__dirname, '..', 'src', 'shared', 'constants', 'pageAttribution.js');
+assert(fs.existsSync(pageAttrPath), 'src/shared/constants/pageAttribution.js must exist');
+const { APP_VERSION, PAGE_ATTRIBUTION } = await import('../src/shared/constants/pageAttribution.js');
+assert.strictEqual(APP_VERSION, 'v2.37.0', 'APP_VERSION must be v2.37.0');
+for (const ctxKey of ['overview', 'crops', 'weather', 'environment']) {
+  assert(PAGE_ATTRIBUTION[ctxKey], `PAGE_ATTRIBUTION must define ${ctxKey} context`);
+}
+assert.strictEqual(PAGE_ATTRIBUTION.overview.modalTitle, 'เกี่ยวกับระบบ', 'Landing context title must be เกี่ยวกับระบบ');
+assert(JSON.stringify(PAGE_ATTRIBUTION.overview).includes('https://sisaket.doae.go.th'), 'Overview must link to https://sisaket.doae.go.th');
+assert(JSON.stringify(PAGE_ATTRIBUTION.overview).includes('React') && JSON.stringify(PAGE_ATTRIBUTION.overview).includes('Apache ECharts'), 'Overview must summarize Open-Source Software Licenses');
+assert(!JSON.stringify(PAGE_ATTRIBUTION.overview).includes('ข้าวขาวดอกมะลิ 105'), 'Overview platform modal must NOT hardcode the 12-crop list');
+
+for (const subKey of ['crops', 'weather', 'environment']) {
+  assert.strictEqual(PAGE_ATTRIBUTION[subKey].modalTitle, 'ข้อมูลและแหล่งอ้างอิง', `${subKey} context title must be ข้อมูลและแหล่งอ้างอิง`);
+}
+assert(JSON.stringify(PAGE_ATTRIBUTION.crops).includes('https://tinyurl.com/ssk-crop'), 'Crops attribution must link to official planting survey reference');
+assert(JSON.stringify(PAGE_ATTRIBUTION.crops).includes('/doae_logo.png'), 'Crops attribution must display official DOAE badge');
+assert(JSON.stringify(PAGE_ATTRIBUTION.weather).includes('/licenses/cc-by-4.0.svg'), 'Weather attribution must display official CC BY 4.0 SVG badge');
+assert(JSON.stringify(PAGE_ATTRIBUTION.weather).includes('https://creativecommons.org/licenses/by/4.0/'), 'Weather attribution must link to Creative Commons BY 4.0');
+assert(JSON.stringify(PAGE_ATTRIBUTION.weather).includes('https://open-meteo.com/en/licence'), 'Weather attribution must link to Open-Meteo licence');
+assert(JSON.stringify(PAGE_ATTRIBUTION.environment).includes('/licenses/cc-by-4.0.svg'), 'Environment attribution must display official CC BY 4.0 SVG badge');
+assert(JSON.stringify(PAGE_ATTRIBUTION.environment).includes('https://www.pcd.go.th/'), 'Environment attribution must link to Thai PCD');
+assert(JSON.stringify(PAGE_ATTRIBUTION.environment).includes('https://open-meteo.com/en/docs/air-quality-api'), 'Environment attribution must link to Open-Meteo Air Quality docs');
+
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*\(/);
-assert(aboutModalMatch, 'About modal section must exist');
+assert(aboutModalMatch, 'About/Attribution modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(aboutContent.includes('v2.36.0'), 'About modal must display version badge v2.36.0');
+assert(currentAppJsx.includes("pageContext = 'overview'"), 'SystemInfoModals must default pageContext to overview');
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
-assert(aboutContent.includes('ข้อมูลระบบและวัตถุประสงค์'), 'Card 1 header must state ข้อมูลระบบและวัตถุประสงค์');
-assert(aboutContent.includes('ขอบเขตพืชเศรษฐกิจ 12 ชนิด (5 กลุ่มสินค้า):'), 'Card 2 header must state ขอบเขตพืชเศรษฐกิจ 12 ชนิด');
+assert(aboutContent.includes('target="_blank"') && aboutContent.includes('rel="noopener noreferrer"'), 'Attribution modal must render clickable external verification links safely');
 assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain cluttered grid boxes');
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(aboutContent.includes('© 2569 กรมส่งเสริมการเกษตร'), 'About modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
-console.log('✅ Test 7 Passed: Minimal 2-Card About System Modal with Official Copyright (v2.36.0) verified');
+
+const overviewHeaderSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'overview', 'components', 'OverviewHeader.jsx'), 'utf8');
+const cropsHeaderSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'HeaderBar.jsx'), 'utf8');
+const weatherHeaderSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'weather', 'components', 'WeatherHeader.jsx'), 'utf8');
+const envHeaderSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'environment', 'components', 'EnvironmentHeader.jsx'), 'utf8');
+assert(overviewHeaderSrc.includes('เกี่ยวกับระบบ'), 'OverviewHeader (Landing) must keep เกี่ยวกับระบบ menu label');
+assert(cropsHeaderSrc.includes('ข้อมูลและแหล่งอ้างอิง') && !cropsHeaderSrc.includes('เกี่ยวกับระบบ'), 'HeaderBar (/crops) must use ข้อมูลและแหล่งอ้างอิง instead of เกี่ยวกับระบบ');
+assert(weatherHeaderSrc.includes('ข้อมูลและแหล่งอ้างอิง') && !weatherHeaderSrc.includes('เกี่ยวกับระบบ'), 'WeatherHeader (/weather) must use ข้อมูลและแหล่งอ้างอิง instead of เกี่ยวกับระบบ');
+assert(envHeaderSrc.includes('ข้อมูลและแหล่งอ้างอิง') && !envHeaderSrc.includes('เกี่ยวกับระบบ'), 'EnvironmentHeader (/environment) must use ข้อมูลและแหล่งอ้างอิง instead of เกี่ยวกับระบบ');
+
+const overviewModCheck = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'overview', 'OverviewModule.jsx'), 'utf8');
+const cropsModCheck = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'crops', 'CropsModule.jsx'), 'utf8');
+const weatherModCheck = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'weather', 'WeatherModule.jsx'), 'utf8');
+const envModCheck = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'environment', 'EnvironmentModule.jsx'), 'utf8');
+assert(overviewModCheck.includes('pageContext="overview"'), 'OverviewModule must pass pageContext="overview" to SystemInfoModals');
+assert(cropsModCheck.includes('pageContext="crops"'), 'CropsModule must pass pageContext="crops" to SystemInfoModals');
+assert(weatherModCheck.includes('pageContext="weather"'), 'WeatherModule must pass pageContext="weather" to SystemInfoModals');
+assert(envModCheck.includes('pageContext="environment"'), 'EnvironmentModule must pass pageContext="environment" to SystemInfoModals');
+console.log('✅ Test 7 Passed: Context-Aware About (Landing) vs Module Data Attribution with Official CC BY 4.0 Badges (v2.37.0) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx');

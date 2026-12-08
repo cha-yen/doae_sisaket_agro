@@ -27,7 +27,7 @@
 - **Data Visualization:** Apache ECharts
 - **Data Export:** SheetJS (XLSX)
 - **Backend & Database:** Google Apps Script (GAS Web API), Google Sheets, Google Forms
-- **Testing:** Node.js Native Test Runner (22 QA Regression Test Suites)
+- **Testing:** Node.js Native Test Runner (24 QA Regression Test Suites)
 - **Deployment:** Vercel Edge Serverless Functions
 
 ---
@@ -58,13 +58,13 @@ OPEN_METEO_WEATHER_URL=your-weather-api-url
 OPEN_METEO_AIR_QUALITY_URL=your-air-quality-api-url
 OPEN_METEO_API_KEY=
 
-# Prepared Real Public Thai APIs (No Signup Required)
+# Verified 200 OK Real Public Thai APIs (No Signup Required)
 THAIWATER_DAM_API_URL=your-water-dam-api-url
 THAIWATER_WATERLEVEL_API_URL=your-water-level-api-url
+THAIWATER_RAIN_24H_API_URL=your-rain-24h-api-url
 RID_RESERVOIR_API_URL=your-reservoir-api-url
-MOC_PRICE_API_URL=your-market-price-api-url
-AIR4THAI_API_URL=your-air-quality-api-url
 GISTDA_PM25_API_URL=your-pm25-api-url
+OAE_CATALOG_API_URL=your-market-catalog-api-url
 ```
 
 ### 3. รันเซิร์ฟเวอร์สำหรับพัฒนา (Development Server)
@@ -77,7 +77,7 @@ npm run dev
 
 ## 🧪 การทดสอบระบบ (Automated QA Testing)
 
-ระบบมาพร้อมกับชุดทดสอบอัตโนมัติครอบคลุม 22 Suites:
+ระบบมาพร้อมกับชุดทดสอบอัตโนมัติครอบคลุม 24 Suites:
 ```bash
 npm test
 ```
