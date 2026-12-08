@@ -20,14 +20,14 @@ function devApiMiddleware(env) {
               return res.end(JSON.stringify({ error: 'Unsupported agro data type' }));
             }
             const payload = type === 'environment'
-              ? await fetchSisaketEnvironment()
-              : await fetchSisaketWeather();
+              ? await fetchSisaketEnvironment(env)
+              : await fetchSisaketWeather(env);
             res.statusCode = 200;
             res.setHeader('Content-Type', 'application/json; charset=utf-8');
             res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
             return res.end(JSON.stringify(payload));
           } catch (err) {
-            res.statusCode = 502;
+            res.statusCode = err?.code === 'ENV_MISSING' ? 500 : 502;
             res.setHeader('Content-Type', 'application/json; charset=utf-8');
             return res.end(JSON.stringify({ error: err.message || 'Failed to fetch Sisaket weather data' }));
           }

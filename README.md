@@ -48,9 +48,23 @@ cp .env.example .env
 ```
 
 ```env
+# Google Sheets & Google Apps Script (Active - Private)
 GAS_API_URL=https://script.google.com/macros/s/your-deployment-id/exec
 DEFAULT_FORM_URL=https://docs.google.com/forms/d/your-form-id/viewform
 SPREADSHEET_ID=your-google-spreadsheet-id
+
+# Open-Meteo Weather & Air Quality (Active - Public, Optional API Key)
+OPEN_METEO_WEATHER_URL=your-weather-api-url
+OPEN_METEO_AIR_QUALITY_URL=your-air-quality-api-url
+OPEN_METEO_API_KEY=
+
+# Prepared Real Public Thai APIs (No Signup Required)
+THAIWATER_DAM_API_URL=your-water-dam-api-url
+THAIWATER_WATERLEVEL_API_URL=your-water-level-api-url
+RID_RESERVOIR_API_URL=your-reservoir-api-url
+MOC_PRICE_API_URL=your-market-price-api-url
+AIR4THAI_API_URL=your-air-quality-api-url
+GISTDA_PM25_API_URL=your-pm25-api-url
 ```
 
 ### 3. รันเซิร์ฟเวอร์สำหรับพัฒนา (Development Server)
@@ -79,7 +93,7 @@ npm run build
 
 สำหรับการ Deploy บน **Vercel**:
 1. เชื่อมต่อ Git Repository บน Vercel Dashboard
-2. ตั้งค่า **Environment Variables** ให้ตรงกับ `.env` (`GAS_API_URL`, `SPREADSHEET_ID`, `DEFAULT_FORM_URL`)
+2. ตั้งค่า **Environment Variables** ให้ตรงกับ `.env.example` อย่างน้อย 5 ตัวแปรหลัก (`GAS_API_URL`, `SPREADSHEET_ID`, `DEFAULT_FORM_URL`, `OPEN_METEO_WEATHER_URL`, `OPEN_METEO_AIR_QUALITY_URL`) และตัวแปร Public API เพิ่มเติมตามต้องการ
 3. สั่ง Deploy ได้ทันทีโดยระบบจะใช้ `vercel.json` และ API routes ที่กำหนดไว้
 
 ---
