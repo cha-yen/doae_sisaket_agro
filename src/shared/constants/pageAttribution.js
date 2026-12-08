@@ -1,4 +1,4 @@
-export const APP_VERSION = 'v2.37.0';
+export const APP_VERSION = 'v2.37.1';
 
 export const PAGE_ATTRIBUTION = {
   overview: {
@@ -32,8 +32,7 @@ export const PAGE_ATTRIBUTION = {
         src: '/doae_logo.png',
         alt: 'สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร',
         href: 'https://sisaket.doae.go.th',
-        title: 'สำนักงานเกษตรจังหวัดศรีสะเกษ',
-        subtitle: 'กรมส่งเสริมการเกษตร กระทรวงเกษตรและสหกรณ์',
+        title: 'สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร',
         kind: 'emblem'
       },
       items: [
@@ -46,9 +45,11 @@ export const PAGE_ATTRIBUTION = {
           text: 'สามารถตรวจสอบแหล่งที่มาและสัญญาอนุญาตข้อมูลของแต่ละด้านได้จากเมนู "ข้อมูลและแหล่งอ้างอิง" ภายในหน้าระบบย่อยนั้นๆ'
         }
       ],
+      linksHeading: 'เอกสารและลิงก์อ้างอิง',
       links: [
         {
-          label: 'เว็บไซต์สำนักงานเกษตรจังหวัดศรีสะเกษ',
+          topic: 'เว็บไซต์หน่วยงาน',
+          displayUrl: 'sisaket.doae.go.th',
           href: 'https://sisaket.doae.go.th'
         }
       ]
@@ -82,7 +83,6 @@ export const PAGE_ATTRIBUTION = {
         alt: 'กรมส่งเสริมการเกษตร',
         href: 'https://sisaket.doae.go.th',
         title: 'ข้อมูลราชการกรมส่งเสริมการเกษตร',
-        subtitle: 'เผยแพร่เฉพาะข้อมูลสถิติภาพรวมระดับอำเภอตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562',
         kind: 'emblem'
       },
       items: [
@@ -95,13 +95,16 @@ export const PAGE_ATTRIBUTION = {
           text: 'อ้างอิงจากชุดข้อมูลรายงานสถานการณ์เพาะปลูกของ กลุ่มส่งเสริมและพัฒนาการผลิต สำนักงานเกษตรจังหวัดศรีสะเกษ'
         }
       ],
+      linksHeading: 'เอกสารและลิงก์อ้างอิง',
       links: [
         {
-          label: 'เอกสารอ้างอิงข้อมูลสำรวจการเพาะปลูก',
+          topic: 'เอกสารข้อมูลสำรวจการเพาะปลูก',
+          displayUrl: 'tinyurl.com/ssk-crop',
           href: 'https://tinyurl.com/ssk-crop'
         },
         {
-          label: 'สำนักงานเกษตรจังหวัดศรีสะเกษ',
+          topic: 'เว็บไซต์หน่วยงาน',
+          displayUrl: 'sisaket.doae.go.th',
           href: 'https://sisaket.doae.go.th'
         }
       ]
@@ -135,7 +138,6 @@ export const PAGE_ATTRIBUTION = {
         alt: 'Creative Commons Attribution 4.0 International (CC BY 4.0)',
         href: 'https://creativecommons.org/licenses/by/4.0/',
         title: 'Creative Commons Attribution 4.0 (CC BY 4.0)',
-        subtitle: 'อนุญาตให้ใช้และเผยแพร่ได้โดยอ้างอิงแหล่งที่มา · คลิกที่ป้ายเพื่อตรวจสอบใบอนุญาต',
         kind: 'cc'
       },
       items: [
@@ -148,17 +150,21 @@ export const PAGE_ATTRIBUTION = {
           text: 'เผยแพร่ภายใต้สัญญาอนุญาต Creative Commons Attribution 4.0 International (CC BY 4.0) สำหรับการใช้งานที่ไม่ใช่เชิงพาณิชย์'
         }
       ],
+      linksHeading: 'เอกสารและลิงก์อ้างอิง',
       links: [
         {
-          label: 'ใบอนุญาต CC BY 4.0',
+          topic: 'สัญญาอนุญาตข้อมูล',
+          displayUrl: 'creativecommons.org/licenses/by/4.0',
           href: 'https://creativecommons.org/licenses/by/4.0/'
         },
         {
-          label: 'Open-Meteo Licence',
+          topic: 'ใบอนุญาตผู้ให้บริการ',
+          displayUrl: 'open-meteo.com/en/licence',
           href: 'https://open-meteo.com/en/licence'
         },
         {
-          label: 'ข้อกำหนดการใช้งาน (Terms)',
+          topic: 'ข้อกำหนดการใช้งาน',
+          displayUrl: 'open-meteo.com/en/terms',
           href: 'https://open-meteo.com/en/terms'
         }
       ]
@@ -192,7 +198,6 @@ export const PAGE_ATTRIBUTION = {
         alt: 'Creative Commons Attribution 4.0 International (CC BY 4.0)',
         href: 'https://creativecommons.org/licenses/by/4.0/',
         title: 'Creative Commons Attribution 4.0 (CC BY 4.0)',
-        subtitle: 'Open-Meteo Air Quality API · Copernicus Atmosphere Monitoring Service (CAMS)',
         kind: 'cc'
       },
       items: [
@@ -205,21 +210,26 @@ export const PAGE_ATTRIBUTION = {
           text: 'กรมควบคุมมลพิษ กระทรวงทรัพยากรธรรมชาติและสิ่งแวดล้อม (ค่ามาตรฐาน PM2.5 เฉลี่ย 24 ชม. ไม่เกิน 37.5 µg/m³)'
         }
       ],
+      linksHeading: 'เอกสารและลิงก์อ้างอิง',
       links: [
         {
-          label: 'ใบอนุญาต CC BY 4.0',
+          topic: 'สัญญาอนุญาตข้อมูล',
+          displayUrl: 'creativecommons.org/licenses/by/4.0',
           href: 'https://creativecommons.org/licenses/by/4.0/'
         },
         {
-          label: 'Open-Meteo Air Quality API',
+          topic: 'เอกสารข้อมูลคุณภาพอากาศ',
+          displayUrl: 'open-meteo.com/en/docs/air-quality-api',
           href: 'https://open-meteo.com/en/docs/air-quality-api'
         },
         {
-          label: 'Open-Meteo Licence',
+          topic: 'ใบอนุญาตผู้ให้บริการ',
+          displayUrl: 'open-meteo.com/en/licence',
           href: 'https://open-meteo.com/en/licence'
         },
         {
-          label: 'กรมควบคุมมลพิษ (PCD)',
+          topic: 'เกณฑ์มาตรฐานคุณภาพอากาศ',
+          displayUrl: 'pcd.go.th',
           href: 'https://www.pcd.go.th/'
         }
       ]
