@@ -133,7 +133,7 @@ assert(ccBadgeSvg.includes('<svg') && ccBadgeSvg.includes('BY'), 'cc-by-4.0.svg 
 const pageAttrPath = path.join(__dirname, '..', 'src', 'shared', 'constants', 'pageAttribution.js');
 assert(fs.existsSync(pageAttrPath), 'src/shared/constants/pageAttribution.js must exist');
 const { APP_VERSION, PAGE_ATTRIBUTION } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.38.0', 'APP_VERSION must be v2.38.0');
+assert.strictEqual(APP_VERSION, 'v2.38.1', 'APP_VERSION must be v2.38.1');
 for (const ctxKey of ['overview', 'crops', 'weather', 'environment', 'water', 'market']) {
   const ctx = PAGE_ATTRIBUTION[ctxKey];
   assert(ctx, `PAGE_ATTRIBUTION must define ${ctxKey} context`);
@@ -390,5 +390,16 @@ assert(cloudsSrc.includes('gl_FragColor') && cloudsSrc.includes('texture2D(iTex'
 assert(cloudsSrc.includes('mousemove') && cloudsSrc.includes('cancelAnimationFrame'), 'WelcomeCloudsCanvas must support smooth mouse parallax and clean RAF teardown');
 assert(rootAppSrc.includes('<WelcomeSplashScreen'), 'src/App.jsx must mount WelcomeSplashScreen at root');
 console.log('✅ Test 16 Passed: 5.0s Enlarged Welcome Splash with Native WebGL Volumetric CLOUDS2 + Clockwise Emerald 12-Diamond Loader verified');
+
+// Test 17: Cross-Browser Arrow-Free Slate Pill Scrollbar & Pinned-Header Modal Overflow Architecture (v2.38.1)
+assert(indexCssContent.includes('@supports not selector(::-webkit-scrollbar)'), 'index.css must isolate scrollbar-width/scrollbar-color inside @supports not selector(::-webkit-scrollbar) so Chrome/Edge 121+ never override ::-webkit-scrollbar with native arrow buttons');
+const baseScrollbarBlock = indexCssContent.match(/\.custom-scrollbar\s*\{[\s\S]*?\}/);
+assert(baseScrollbarBlock && !baseScrollbarBlock[0].includes('scrollbar-width') && !baseScrollbarBlock[0].includes('scrollbar-color'), 'Base .custom-scrollbar block must NOT set scrollbar-width or scrollbar-color directly');
+assert(indexCssContent.includes('::-webkit-scrollbar-button') && indexCssContent.includes('rgba(148, 163, 184'), 'index.css must hide webkit scrollbar arrow buttons and use refined slate pill thumb');
+
+const sysModalSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared', 'components', 'SystemInfoModals.jsx'), 'utf8');
+assert(sysModalSrc.includes('flex flex-col overflow-hidden rounded-3xl'), 'SystemInfoModals outer shell must use flex flex-col overflow-hidden rounded-3xl so scrollbar never clips rounded corners');
+assert(sysModalSrc.includes('flex-1 overflow-y-auto custom-scrollbar'), 'SystemInfoModals must scroll inner body while keeping header pinned');
+console.log('✅ Test 17 Passed: Arrow-free slate pill scrollbar & pinned-header inner-scroll modal architecture verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');

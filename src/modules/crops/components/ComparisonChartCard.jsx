@@ -347,7 +347,7 @@ export default function ComparisonChartCard({ data, selectedDistrict, isAll, imp
                   darkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-100'
                 }`}
               >
-                <div className="max-h-72 overflow-y-auto custom-scrollbar p-0.5 space-y-1">
+                <div className="max-h-72 overflow-y-auto custom-scrollbar p-0.5 pr-1.5 space-y-1">
                   <button
                     type="button"
                     onClick={() => {

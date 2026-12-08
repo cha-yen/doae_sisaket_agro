@@ -76,7 +76,7 @@ export default function HeaderBar({
 
             {openDropdown === 'month' && (
               <div className="absolute right-0 mt-2.5 w-52 rounded-2xl overflow-hidden bg-white shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border border-slate-100 p-1.5 z-50 animate-fadeIn">
-                <div className="max-h-72 overflow-y-auto custom-scrollbar p-0.5 pr-1 space-y-1">
+                <div className="max-h-72 overflow-y-auto custom-scrollbar p-0.5 pr-1.5 space-y-1">
                   {(data?.months || [getCurrentThaiMonthString()]).map(m => {
                     const active = m === selectedMonth;
                     return (
