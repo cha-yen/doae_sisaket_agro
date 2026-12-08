@@ -40,7 +40,7 @@ export default function SystemInfoModals({
       }`}
     >
       <div
-        className={`max-w-xl w-full max-h-[92vh] overflow-y-auto custom-scrollbar rounded-3xl p-5 sm:p-6 bg-white shadow-2xl transition-all duration-300 ease-out ${
+        className={`max-w-2xl w-full max-h-[92vh] overflow-y-auto custom-scrollbar rounded-3xl p-5 sm:p-6 bg-white shadow-2xl transition-all duration-300 ease-out ${
           modalVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
         }`}
         onClick={e => e.stopPropagation()}
@@ -89,8 +89,8 @@ export default function SystemInfoModals({
             <p className="pt-2 text-xs sm:text-[12.5px] text-slate-400 font-medium">กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</p>
           </div>
         ) : activeModal === 'about' ? (
-          <div className="space-y-3 text-slate-600">
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-violet-50/70 border border-violet-100">
+          <div className="space-y-3.5 text-slate-600">
+            <div className="p-4 sm:p-4.5 rounded-2xl bg-violet-50/70 border border-violet-100">
               <div className="font-bold text-violet-950 text-sm sm:text-[15px] flex items-center justify-between gap-2.5 mb-2">
                 <div className="flex items-center gap-2.5">
                   {renderSectionIcon(attribution.card1.icon, 'w-5 h-5 text-violet-600 shrink-0')}
@@ -100,7 +100,7 @@ export default function SystemInfoModals({
                   {APP_VERSION}
                 </span>
               </div>
-              <ul className="space-y-1.5 text-slate-700 text-xs sm:text-[13.5px] leading-relaxed">
+              <ul className="space-y-1.5 text-slate-700 text-xs sm:text-[14px] leading-relaxed">
                 {attribution.card1.items.map(item => (
                   <li key={item.label}>
                     <strong>{item.label}:</strong> {item.text}
@@ -109,7 +109,7 @@ export default function SystemInfoModals({
               </ul>
             </div>
 
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100/80 space-y-2.5 text-xs sm:text-[13.5px] leading-relaxed">
+            <div className="p-4 sm:p-4.5 rounded-2xl bg-emerald-50/50 border border-emerald-100/80 space-y-3 text-xs sm:text-[14px] leading-relaxed">
               <div className="font-bold text-emerald-950 text-sm sm:text-[15px] flex items-center gap-2.5">
                 {renderSectionIcon(attribution.card2.icon, 'w-5 h-5 text-emerald-600 shrink-0')}
                 <span>{attribution.card2.title}</span>
@@ -120,7 +120,7 @@ export default function SystemInfoModals({
                   href={attribution.card2.badge.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center gap-3.5 rounded-xl bg-white/85 border border-emerald-200/70 px-3 py-2 hover:border-emerald-400 hover:bg-white transition"
+                  className="group flex items-center gap-3.5 rounded-xl bg-white/90 border border-emerald-200/70 px-3.5 py-2.5 hover:border-emerald-400 hover:bg-white transition"
                 >
                   <img
                     src={attribution.card2.badge.src}
@@ -131,19 +131,14 @@ export default function SystemInfoModals({
                         : 'w-9 h-9 object-contain shrink-0 select-none'
                     }
                   />
-                  <div className="min-w-0 flex-1">
-                    <div className="font-bold text-slate-800 text-xs sm:text-[13.5px] group-hover:text-emerald-700 transition">
-                      {attribution.card2.badge.title}
-                    </div>
-                    <div className="text-[11.5px] sm:text-xs text-slate-500 leading-snug">
-                      {attribution.card2.badge.subtitle}
-                    </div>
-                  </div>
+                  <span className="min-w-0 flex-1 font-bold text-slate-800 text-xs sm:text-[14px] group-hover:text-emerald-700 transition">
+                    {attribution.card2.badge.title}
+                  </span>
                   <ExternalLink className="w-4 h-4 text-emerald-600/70 group-hover:text-emerald-600 shrink-0 transition" />
                 </a>
               )}
 
-              <ul className="space-y-1 text-slate-700">
+              <ul className="space-y-1.5 text-slate-700">
                 {attribution.card2.items.map(item => (
                   <li key={item.label}>
                     <strong>{item.label}:</strong> {item.text}
@@ -152,19 +147,26 @@ export default function SystemInfoModals({
               </ul>
 
               {attribution.card2.links?.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  {attribution.card2.links.map(link => (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white text-emerald-700 border border-emerald-200/80 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition"
-                    >
-                      <span>{link.label}</span>
-                      <ExternalLink className="w-3 h-3 shrink-0" />
-                    </a>
-                  ))}
+                <div className="space-y-1.5 pt-0.5">
+                  <div className="font-bold text-emerald-950 text-xs sm:text-[14px]">
+                    {attribution.card2.linksHeading}
+                  </div>
+                  <ul className="space-y-1 text-slate-700">
+                    {attribution.card2.links.map(link => (
+                      <li key={link.href} className="flex flex-wrap items-baseline gap-x-1.5">
+                        <strong className="text-slate-800 shrink-0">{link.topic}:</strong>
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 transition break-all"
+                        >
+                          <span>{link.displayUrl}</span>
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </div>
