@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Calendar, CloudSun, Droplets, Info, MoreVertical, PhoneCall, Printer, RefreshCw, Sprout, Store, Wind
+  Calendar, CloudSun, Droplets, Info, MoreVertical, PhoneCall, Printer, RefreshCw, ShieldCheck, Sprout, Store, Wind
 } from 'lucide-react';
 import Tooltip from '../../../shared/components/Tooltip.jsx';
 
@@ -171,6 +171,14 @@ export default function OverviewHeader({
                 >
                   <Info className="w-4 h-4 text-sky-500 shrink-0" />
                   <span>เกี่ยวกับระบบ</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setOpenDropdown(null); onOpenModal('licenses'); }}
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
+                >
+                  <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0" />
+                  <span>ใบอนุญาตและแหล่งอ้างอิง</span>
                 </button>
                 <button
                   type="button"
