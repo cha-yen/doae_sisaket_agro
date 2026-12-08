@@ -99,7 +99,7 @@ const manualModalMatch = latestAppJsx.match(/(?:activeModal|modalType) === 'manu
 assert(manualModalMatch, 'Manual modal section must exist');
 assert(manualModalMatch[0].includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'Manual modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(!manualModalMatch[0].includes('กลุ่มส่งเสริมและพัฒนาการผลิต'), 'Manual modal must not cite กลุ่มส่งเสริมและพัฒนาการผลิต');
-assert(latestAppJsx.includes('max-w-xl w-full'), 'Modal wrapper must be enlarged to max-w-xl');
+assert(latestAppJsx.includes('max-w-2xl w-full'), 'Modal wrapper must be enlarged to max-w-2xl');
 assert(!latestAppJsx.includes('max-w-md w-full'), 'Modal wrapper must not use narrow max-w-md');
 assert(!manualModalMatch[0].includes('text-[11.5px]'), 'Manual modal must not contain cramped 11.5px text');
 assert(!manualModalMatch[0].includes('text-[11px]'), 'Manual modal must not contain tiny 11px text');
@@ -124,7 +124,7 @@ const currentAppJsx = appJsxContent;
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Cool Mist dimmed frosted glass loader overlay with unified DiamondLoader verified');
 
-// Test 7: Context-Aware About (Landing) vs Module Data Attribution & Official CC BY 4.0 Badges (v2.37.0)
+// Test 7: Context-Aware About (Landing) vs Module Data Attribution & Official CC BY 4.0 Badges (v2.37.1)
 const ccBadgePath = path.join(__dirname, '..', 'public', 'licenses', 'cc-by-4.0.svg');
 assert(fs.existsSync(ccBadgePath), 'public/licenses/cc-by-4.0.svg official badge must exist');
 const ccBadgeSvg = fs.readFileSync(ccBadgePath, 'utf8');
@@ -133,9 +133,16 @@ assert(ccBadgeSvg.includes('<svg') && ccBadgeSvg.includes('BY'), 'cc-by-4.0.svg 
 const pageAttrPath = path.join(__dirname, '..', 'src', 'shared', 'constants', 'pageAttribution.js');
 assert(fs.existsSync(pageAttrPath), 'src/shared/constants/pageAttribution.js must exist');
 const { APP_VERSION, PAGE_ATTRIBUTION } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.37.0', 'APP_VERSION must be v2.37.0');
+assert.strictEqual(APP_VERSION, 'v2.37.1', 'APP_VERSION must be v2.37.1');
 for (const ctxKey of ['overview', 'crops', 'weather', 'environment']) {
-  assert(PAGE_ATTRIBUTION[ctxKey], `PAGE_ATTRIBUTION must define ${ctxKey} context`);
+  const ctx = PAGE_ATTRIBUTION[ctxKey];
+  assert(ctx, `PAGE_ATTRIBUTION must define ${ctxKey} context`);
+  assert(!ctx.card2.badge.subtitle, `${ctxKey} badge must NOT carry redundant subtitle line`);
+  assert.strictEqual(ctx.card2.linksHeading, 'เอกสารและลิงก์อ้างอิง', `${ctxKey} must declare structured เอกสารและลิงก์อ้างอิง heading`);
+  assert(Array.isArray(ctx.card2.links) && ctx.card2.links.length > 0, `${ctxKey} must provide structured links`);
+  ctx.card2.links.forEach(link => {
+    assert(link.topic && link.displayUrl && link.href, `${ctxKey} link must include topic, displayUrl, and href`);
+  });
 }
 assert.strictEqual(PAGE_ATTRIBUTION.overview.modalTitle, 'เกี่ยวกับระบบ', 'Landing context title must be เกี่ยวกับระบบ');
 assert(JSON.stringify(PAGE_ATTRIBUTION.overview).includes('https://sisaket.doae.go.th'), 'Overview must link to https://sisaket.doae.go.th');
@@ -161,6 +168,8 @@ assert(currentAppJsx.includes("pageContext = 'overview'"), 'SystemInfoModals mus
 assert(aboutContent.includes('bg-violet-50/70') && aboutContent.includes('border-violet-100'), 'Card 1 must use violet theme matching manual modal');
 assert(aboutContent.includes('bg-emerald-50/50') && aboutContent.includes('border-emerald-100/80'), 'Card 2 must use emerald theme matching manual modal');
 assert(aboutContent.includes('target="_blank"') && aboutContent.includes('rel="noopener noreferrer"'), 'Attribution modal must render clickable external verification links safely');
+assert(aboutContent.includes('linksHeading') && aboutContent.includes('link.topic') && aboutContent.includes('link.displayUrl'), 'Attribution modal must render structured vertical heading + topic: link rows');
+assert(!aboutContent.includes('flex-wrap items-center gap-1.5'), 'Attribution modal must NOT scatter link pills in a wrapping flex row');
 assert(!aboutContent.includes('grid-cols-2'), 'About modal must not contain cluttered grid boxes');
 assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested sub-cards');
 assert(aboutContent.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'About modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
@@ -183,7 +192,7 @@ assert(overviewModCheck.includes('pageContext="overview"'), 'OverviewModule must
 assert(cropsModCheck.includes('pageContext="crops"'), 'CropsModule must pass pageContext="crops" to SystemInfoModals');
 assert(weatherModCheck.includes('pageContext="weather"'), 'WeatherModule must pass pageContext="weather" to SystemInfoModals');
 assert(envModCheck.includes('pageContext="environment"'), 'EnvironmentModule must pass pageContext="environment" to SystemInfoModals');
-console.log('✅ Test 7 Passed: Context-Aware About (Landing) vs Module Data Attribution with Official CC BY 4.0 Badges (v2.37.0) verified');
+console.log('✅ Test 7 Passed: Context-Aware About (Landing) vs Module Data Attribution with Structured Links & Clean Badges (v2.37.1) verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx');
