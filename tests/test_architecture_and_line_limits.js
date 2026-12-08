@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.join(__dirname, '..');
 
-console.log('--- Testing Feature-Sliced Architecture, <= 1,000 Line Hard Limit, Zero Comments, Domain URLs & IP Guard (v2.35.0) ---');
+console.log('--- Testing Feature-Sliced Architecture, <= 1,000 Line Hard Limit, Zero Comments, Domain URLs & IP Guard (v2.36.0) ---');
 
 function walkFiles(dir, exts) {
   if (!fs.existsSync(dir)) return [];
@@ -92,6 +92,7 @@ const requiredFeatureSlicedPaths = [
   'src/modules/crops/CropsModule.jsx',
   'src/modules/weather/WeatherModule.jsx',
   'src/modules/environment/EnvironmentModule.jsx',
+  'api/_envConfig.js',
   'api/agro.js',
   'src/modules/crops/components/HeaderBar.jsx',
   'src/modules/crops/components/KpiAndTimelineSection.jsx',
@@ -137,8 +138,8 @@ assert(gitignore.includes('GEMINI.md'), '.gitignore must protect private GEMINI.
 assert(gitignore.includes('.GEMINI.md'), '.gitignore must protect .GEMINI.md');
 assert(gitignore.includes('dist-gas/'), '.gitignore must ignore generated dist-gas/ bundle');
 
-const trackedGemini = execSync('git ls-files GEMINI.md .GEMINI.md AGENTS.md dist-gas', { cwd: ROOT, encoding: 'utf-8' }).trim();
-assert.strictEqual(trackedGemini, '', `Private rulebook or dist-gas must NEVER be tracked by Git (found: ${trackedGemini})`);
-console.log('✓ IP Protection verified: GEMINI.md and dist-gas/ are gitignored and untracked');
+const trackedGemini = execSync('git ls-files .env .env.local .env.production GEMINI.md .GEMINI.md AGENTS.md dist-gas', { cwd: ROOT, encoding: 'utf-8' }).trim();
+assert.strictEqual(trackedGemini, '', `Private rulebook, .env secrets, or dist-gas must NEVER be tracked by Git (found: ${trackedGemini})`);
+console.log('✓ IP & Secret Protection verified: .env*, GEMINI.md, and dist-gas/ are gitignored and untracked');
 
-console.log('\n--- ALL v2.35.0 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');
+console.log('\n--- ALL v2.36.0 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');

@@ -12,6 +12,8 @@ const requiredFiles = [
   '.gitignore',
   '.env.example',
   'vercel.json',
+  'api/_envConfig.js',
+  'api/agro.js',
   'api/dashboard.js',
   'api/update.js',
   'vite.config.js'
@@ -29,12 +31,60 @@ assert(gitignore.includes('.env') && gitignore.includes('node_modules') && gitig
 console.log('✓ .gitignore properly excludes .env and build directories');
 
 const envExample = fs.readFileSync(path.join(__dirname, '..', '.env.example'), 'utf-8');
-assert(envExample.includes('SPREADSHEET_ID=') && envExample.includes('GAS_API_URL=') && envExample.includes('DEFAULT_FORM_URL='),
-  '.env.example must provide clear template for SPREADSHEET_ID, GAS_API_URL, and DEFAULT_FORM_URL');
+const requiredEnvKeys = [
+  'GAS_API_URL=',
+  'DEFAULT_FORM_URL=',
+  'SPREADSHEET_ID=',
+  'OPEN_METEO_WEATHER_URL=',
+  'OPEN_METEO_AIR_QUALITY_URL=',
+  'OPEN_METEO_API_KEY=',
+  'THAIWATER_DAM_API_URL=',
+  'THAIWATER_WATERLEVEL_API_URL=',
+  'RID_RESERVOIR_API_URL=',
+  'MOC_PRICE_API_URL=',
+  'AIR4THAI_API_URL=',
+  'GISTDA_PM25_API_URL='
+];
+requiredEnvKeys.forEach(key => {
+  assert(envExample.includes(key), `.env.example must provide canonical template for ${key}`);
+});
 assert(!envExample.includes('FORM_ID='), '.env.example must eliminate redundant FORM_ID');
 assert(!envExample.includes('1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms'),
   '.env.example must not contain bulky fake examples');
-console.log('✓ .env.example is clean, minimal, and consolidated to 3 canonical variables');
+console.log('✓ .env.example is clean, structured, and provides all 12 canonical server env variables');
+
+const { ENV_KEYS, requireEnv, getPublicApiRegistry } = await import('../api/_envConfig.js');
+assert(ENV_KEYS.OPEN_METEO_WEATHER_URL === 'OPEN_METEO_WEATHER_URL', 'ENV_KEYS must export OPEN_METEO_WEATHER_URL');
+assert.throws(
+  () => requireEnv({}, 'OPEN_METEO_WEATHER_URL'),
+  err => err && err.code === 'ENV_MISSING' && err.message.includes('OPEN_METEO_WEATHER_URL'),
+  'requireEnv must throw ENV_MISSING when required env variable is absent'
+);
+assert.strictEqual(
+  requireEnv({ OPEN_METEO_WEATHER_URL: ' https://example.test/forecast ' }, 'OPEN_METEO_WEATHER_URL'),
+  'https://example.test/forecast',
+  'requireEnv must return trimmed value when configured'
+);
+const mockReg = getPublicApiRegistry({ MOC_PRICE_API_URL: 'https://example.test/moc' });
+assert.strictEqual(mockReg.mocPriceUrl, 'https://example.test/moc', 'getPublicApiRegistry must resolve configured public API URLs');
+console.log('✓ api/_envConfig.js strict requireEnv and public API registry unit-tested');
+
+const forbiddenHardcodedDomains = [
+  'https://api.open-meteo.com',
+  'https://air-quality-api.open-meteo.com',
+  'https://api-v3.thaiwater.net',
+  'https://app.rid.go.th',
+  'https://dataapi.moc.go.th',
+  'https://air4thai.pcd.go.th',
+  'https://pm25.gistda.or.th'
+];
+for (const apiFile of ['_envConfig.js', 'agro.js', 'dashboard.js', 'update.js']) {
+  const apiSrc = fs.readFileSync(path.join(__dirname, '..', 'api', apiFile), 'utf-8');
+  for (const domain of forbiddenHardcodedDomains) {
+    assert(!apiSrc.includes(domain), `api/${apiFile} must NOT hardcode external API URL ${domain} — read strictly from .env`);
+  }
+}
+console.log('✓ Zero hardcoded external API URLs verified across all api/*.js files');
 
 const { readGasBundle } = await import('./_sourceLoader.js');
 const codeGs = readGasBundle();

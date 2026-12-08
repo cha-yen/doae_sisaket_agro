@@ -1,6 +1,7 @@
 import { SISAKET_DISTRICTS_22 } from '../src/shared/constants/districts22.js';
 import { buildWeatherPayload } from '../src/shared/utils/weatherFormat.js';
 import { buildAirQualityPayload } from '../src/shared/utils/airQualityFormat.js';
+import { ENV_KEYS, readOptionalEnv, requireEnv } from './_envConfig.js';
 
 async function fetchJsonWithTimeout(url, timeoutMs = 8000) {
   const controller = new AbortController();
@@ -20,10 +21,12 @@ async function fetchJsonWithTimeout(url, timeoutMs = 8000) {
   }
 }
 
-export async function fetchSisaketWeather() {
+export async function fetchSisaketWeather(env = null) {
+  const baseUrl = requireEnv(env, ENV_KEYS.OPEN_METEO_WEATHER_URL);
+  const apiKey = readOptionalEnv(env, ENV_KEYS.OPEN_METEO_API_KEY);
   const lats = SISAKET_DISTRICTS_22.map(d => d.lat).join(',');
   const lons = SISAKET_DISTRICTS_22.map(d => d.lon).join(',');
-  const url = new URL('https://api.open-meteo.com/v1/forecast');
+  const url = new URL(baseUrl);
   url.searchParams.set('latitude', lats);
   url.searchParams.set('longitude', lons);
   url.searchParams.set('current', 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m');
@@ -31,15 +34,18 @@ export async function fetchSisaketWeather() {
   url.searchParams.set('daily', 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max');
   url.searchParams.set('timezone', 'Asia/Bangkok');
   url.searchParams.set('forecast_days', '7');
+  if (apiKey) url.searchParams.set('apikey', apiKey);
 
   const raw = await fetchJsonWithTimeout(url.toString(), 8000);
   return buildWeatherPayload(raw, SISAKET_DISTRICTS_22, new Date());
 }
 
-export async function fetchSisaketEnvironment() {
+export async function fetchSisaketEnvironment(env = null) {
+  const baseUrl = requireEnv(env, ENV_KEYS.OPEN_METEO_AIR_QUALITY_URL);
+  const apiKey = readOptionalEnv(env, ENV_KEYS.OPEN_METEO_API_KEY);
   const lats = SISAKET_DISTRICTS_22.map(d => d.lat).join(',');
   const lons = SISAKET_DISTRICTS_22.map(d => d.lon).join(',');
-  const url = new URL('https://air-quality-api.open-meteo.com/v1/air-quality');
+  const url = new URL(baseUrl);
   url.searchParams.set('latitude', lats);
   url.searchParams.set('longitude', lons);
   url.searchParams.set('current', 'pm2_5,pm10,us_aqi');
@@ -47,6 +53,7 @@ export async function fetchSisaketEnvironment() {
   url.searchParams.set('timezone', 'Asia/Bangkok');
   url.searchParams.set('past_days', '1');
   url.searchParams.set('forecast_days', '2');
+  if (apiKey) url.searchParams.set('apikey', apiKey);
 
   const raw = await fetchJsonWithTimeout(url.toString(), 8000);
   return buildAirQualityPayload(raw, SISAKET_DISTRICTS_22, new Date());
@@ -64,11 +71,14 @@ export default async function handler(req, res) {
 
   try {
     const payload = type === 'environment'
-      ? await fetchSisaketEnvironment()
-      : await fetchSisaketWeather();
+      ? await fetchSisaketEnvironment(process.env)
+      : await fetchSisaketWeather(process.env);
     res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
     return res.status(200).json(payload);
   } catch (err) {
+    if (err?.code === 'ENV_MISSING') {
+      return res.status(500).json({ error: err.message });
+    }
     return res.status(502).json({ error: 'Failed to fetch Sisaket agro data' });
   }
 }

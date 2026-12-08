@@ -94,7 +94,8 @@ assert.strictEqual(weatherPayload.districts[0].forecast7d.length, 7, 'Each distr
 console.log('✓ weatherFormat per-district hourly24 & forecast7d verified');
 
 const agroApiSrc = fs.readFileSync(path.join(ROOT, 'api', 'agro.js'), 'utf-8');
-assert(agroApiSrc.includes('https://air-quality-api.open-meteo.com/v1/air-quality'), 'api/agro.js must call Open-Meteo Air Quality API');
+assert(!agroApiSrc.includes('https://air-quality-api.open-meteo.com'), 'api/agro.js must NOT hardcode Open-Meteo Air Quality URL — read via OPEN_METEO_AIR_QUALITY_URL');
+assert(agroApiSrc.includes('OPEN_METEO_AIR_QUALITY_URL'), 'api/agro.js must read OPEN_METEO_AIR_QUALITY_URL from env');
 assert(agroApiSrc.includes("type === 'environment'"), 'api/agro.js must handle type=environment');
 assert(agroApiSrc.includes('fetchSisaketEnvironment'), 'api/agro.js must export fetchSisaketEnvironment');
 

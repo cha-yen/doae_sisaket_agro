@@ -68,7 +68,8 @@ console.log('✓ buildWeatherPayload 22-district aggregation and 7-day forecast 
 const agroApiPath = path.join(ROOT, 'api', 'agro.js');
 assert(fs.existsSync(agroApiPath), 'api/agro.js must exist');
 const agroApiSrc = fs.readFileSync(agroApiPath, 'utf-8');
-assert(agroApiSrc.includes('https://api.open-meteo.com/v1/forecast'), 'api/agro.js must call Open-Meteo Forecast API');
+assert(!agroApiSrc.includes('https://api.open-meteo.com'), 'api/agro.js must NOT hardcode Open-Meteo Weather URL — read via OPEN_METEO_WEATHER_URL');
+assert(agroApiSrc.includes('OPEN_METEO_WEATHER_URL') && agroApiSrc.includes('OPEN_METEO_API_KEY'), 'api/agro.js must read OPEN_METEO_WEATHER_URL and optional OPEN_METEO_API_KEY from env');
 assert(agroApiSrc.includes('s-maxage=900'), 'api/agro.js must configure 15-min CDN Cache-Control');
 assert(agroApiSrc.includes('AbortController'), 'api/agro.js must enforce fetch timeout via AbortController');
 assert(!/^\s*\/\/|^\s*\/\*|\*\//m.test(agroApiSrc), 'api/agro.js must obey Zero Comments rule');
