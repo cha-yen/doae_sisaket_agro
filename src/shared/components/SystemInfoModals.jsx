@@ -155,13 +155,13 @@ export default function SystemInfoModals({
 
                   <dl className="space-y-2.5">
                     {SYSTEM_OVERVIEW.items.map(item => (
-                      <div key={item.label} className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-0.5 sm:gap-x-5">
+                      <div key={item.label} className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
                         <dt className="font-semibold text-slate-500">{item.label}</dt>
                         <dd className="text-slate-800">{item.text}</dd>
                       </div>
                     ))}
                     {SYSTEM_OVERVIEW.links.map(link => (
-                      <div key={link.href} className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-0.5 sm:gap-x-5">
+                      <div key={link.href} className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
                         <dt className="font-semibold text-slate-500">{link.topic}</dt>
                         <dd>
                           <a
@@ -204,26 +204,26 @@ export default function SystemInfoModals({
                   </div>
 
                   <dl className="space-y-2.5">
-                    <div className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-0.5 sm:gap-x-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
                       <dt className="font-semibold text-slate-500">รุ่นระบบเว็บ (Frontend)</dt>
                       <dd className="font-semibold text-slate-900 tabular-nums">{SYSTEM_RELEASE.version}</dd>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-0.5 sm:gap-x-5">
-                      <dt className="font-semibold text-slate-500">รุ่นระบบหลังบ้าน (GAS Backend)</dt>
+                    <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
+                      <dt className="font-semibold text-slate-500">รุ่นระบบหลังบ้าน (Backend)</dt>
                       <dd className="text-slate-800 tabular-nums">{SYSTEM_RELEASE.gasVersion} (Decoupled)</dd>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-0.5 sm:gap-x-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
                       <dt className="font-semibold text-slate-500">วันที่เผยแพร่รุ่นล่าสุด</dt>
                       <dd className="text-slate-800">{SYSTEM_RELEASE.releasedThai} ({SYSTEM_RELEASE.environmentLabel})</dd>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-0.5 sm:gap-x-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
                       <dt className="font-semibold text-slate-500">ลิขสิทธิ์ซอร์สโค้ด</dt>
                       <dd className="space-y-1">
                         <div className="font-semibold text-slate-900">{SYSTEM_RELEASE.sourceCodeLicense}</div>
                         <p className="text-xs text-slate-500 leading-relaxed">{SYSTEM_RELEASE.sourceCodeNotice}</p>
                       </dd>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-1 sm:gap-x-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-1 sm:gap-x-5">
                       <dt className="font-semibold text-slate-500">สาระสำคัญของรุ่นล่าสุด</dt>
                       <dd>
                         <ul className="space-y-1.5 text-slate-700">
