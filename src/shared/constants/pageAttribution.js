@@ -1,14 +1,16 @@
 export const SYSTEM_RELEASE = {
-  version: 'v2.43.0',
+  version: 'v2.44.0',
   gasVersion: 'v2.25.0',
   releasedThai: '9 ธ.ค. 2569',
-  gitTag: 'v2.43.0',
+  gitTag: 'v2.44.0',
   publicRepoUrl: 'https://github.com/cha-yen/doae_sisaket_agro',
   environmentLabel: 'Production',
+  sourceCodeLicense: 'สงวนลิขสิทธิ์ (All Rights Reserved — Source-Available)',
+  sourceCodeNotice: 'เผยแพร่บน GitHub เพื่อความโปร่งใส การตรวจสอบทางเทคนิค และการนำเสนอประวัติการพัฒนาเท่านั้น ห้ามคัดลอก ดัดแปลง หรือนำไปใช้งาน/เผยแพร่ต่อโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร',
   highlights: [
-    'แก้ปัญหาจอขาวและโหลดไม่สำเร็จถาวรด้วย base "/", no-cache HTML บน Vercel, RouteErrorBoundary, vite:preloadError และ Null-Safe Formatting ในตัวเลือกทุกโมดูล',
-    'ปรับ Web Footer ให้กลมกลืนเป็นสีเดียวกับพื้นหลัง (#F4F6FA) ไร้แถบขาวตัด พร้อมคงเส้นแบ่งจางภายใน 1 เส้นอย่างลงตัว',
-    'ขยายไอคอนหน้าหัวข้อ Modal เป็น 24px ตามมาตรฐานระบบ พร้อมเพิ่ม Soft Scroll-Edge Fade ให้เลื่อนดูข้อมูลได้นุ่มนวลไร้เส้นตัด'
+    'กำหนดเอกสารลิขสิทธิ์ซอร์สโค้ดแบบสงวนสิทธิ์ทุกประการ (All Rights Reserved / UNLICENSED) อย่างเป็นทางการทั้งในไฟล์ LICENSE, package.json และ README.md',
+    'ปรับแถบ SiteFooter ท้ายเว็บให้แสดงประกาศลิขสิทธิ์ทางการครบถ้วนและแสดงเลขรุ่นเวอร์ชันเป็นข้อความธรรมดาโดยไม่ลิงก์ออกไป GitHub',
+    'แยกคำอธิบายสัญญาอนุญาตไลบรารีโอเพนซอร์สภายนอก (Third-Party OSS) ออกจากลิขสิทธิ์ซอร์สโค้ดหลักของระบบอย่างชัดเจน'
   ]
 };
 
@@ -282,11 +284,11 @@ export const MODULE_LICENSES = {
   },
   software: {
     key: 'software',
-    moduleName: 'ซอฟต์แวร์โอเพนซอร์สที่ใช้พัฒนา',
-    modalTitle: 'ใบอนุญาตซอฟต์แวร์โอเพนซอร์ส',
-    shortLicenseLabel: 'MIT / Apache-2.0 / ISC',
+    moduleName: 'ไลบรารีโอเพนซอร์สภายนอกที่ใช้พัฒนา (Third-Party OSS)',
+    modalTitle: 'ใบอนุญาตไลบรารีโอเพนซอร์สภายนอก',
+    shortLicenseLabel: 'Third-Party: MIT / Apache-2.0 / ISC',
     seal: null,
-    scopeTitle: 'องค์ประกอบซอฟต์แวร์หลัก',
+    scopeTitle: 'องค์ประกอบซอฟต์แวร์ภายนอกที่ใช้พัฒนา',
     scopeItems: [
       {
         label: 'ไลบรารีส่วนแสดงผล',
@@ -297,11 +299,11 @@ export const MODULE_LICENSES = {
         text: 'Apache ECharts 5 (Apache-2.0), ExcelJS (MIT), SheetJS (Apache-2.0)'
       }
     ],
-    licenseTitle: 'Open-Source Software Licenses (MIT / Apache-2.0 / ISC)',
+    licenseTitle: 'Third-Party Open-Source Licenses (MIT / Apache-2.0 / ISC)',
     licenseMeta: {
-      licenseType: 'สัญญาอนุญาตซอฟต์แวร์โอเพนซอร์สแบบ Permissive (MIT, Apache License 2.0, ISC)',
+      licenseType: 'สัญญาอนุญาตไลบรารีโอเพนซอร์สภายนอก (MIT, Apache License 2.0, ISC) — เฉพาะไลบรารีภายนอกเท่านั้น',
       owner: 'ผู้พัฒนาและชุมชนโอเพนซอร์สของแต่ละไลบรารี (React, Apache ECharts, Tailwind Labs, Lucide, ExcelJS)',
-      usageTerms: 'อนุญาตให้ใช้งานและเผยแพร่ในระบบสารสนเทศภาครัฐได้โดยคงประกาศลิขสิทธิ์และสัญญาอนุญาตต้นฉบับของไลบรารีแต่ละชุด',
+      usageTerms: 'สัญญาอนุญาต MIT / Apache-2.0 / ISC ครอบคลุมเฉพาะไลบรารีภายนอกที่นำมาใช้ประกอบการพัฒนาเท่านั้น มิได้ครอบคลุมถึงซอร์สโค้ดหลักของระบบศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ ซึ่งสงวนสิทธิ์ทุกประการ (All Rights Reserved)',
       attributionNotice: 'Built with React (MIT), Apache ECharts (Apache-2.0), Tailwind CSS (MIT), Lucide Icons (ISC), and ExcelJS (MIT)'
     },
     links: [
