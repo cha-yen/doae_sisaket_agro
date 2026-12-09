@@ -144,8 +144,8 @@ const {
   MODULE_LICENSES,
   PAGE_ATTRIBUTION
 } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.41.0', 'APP_VERSION must be v2.41.0');
-assert(SYSTEM_RELEASE && SYSTEM_RELEASE.version === 'v2.41.0' && SYSTEM_RELEASE.gasVersion === 'v2.25.0' && SYSTEM_RELEASE.gitTag === 'v2.41.0' && SYSTEM_RELEASE.publicRepoUrl === 'https://github.com/cha-yen/doae_sisaket_agro', 'SYSTEM_RELEASE must define v2.41.0, GAS v2.25.0, gitTag & publicRepoUrl');
+assert.strictEqual(APP_VERSION, 'v2.42.0', 'APP_VERSION must be v2.42.0');
+assert(SYSTEM_RELEASE && SYSTEM_RELEASE.version === 'v2.42.0' && SYSTEM_RELEASE.gasVersion === 'v2.25.0' && SYSTEM_RELEASE.gitTag === 'v2.42.0' && SYSTEM_RELEASE.publicRepoUrl === 'https://github.com/cha-yen/doae_sisaket_agro', 'SYSTEM_RELEASE must define v2.42.0, GAS v2.25.0, gitTag & publicRepoUrl');
 assert(SYSTEM_OVERVIEW && JSON.stringify(SYSTEM_OVERVIEW).includes('https://sisaket.doae.go.th'), 'SYSTEM_OVERVIEW must link to https://sisaket.doae.go.th');
 assert(!JSON.stringify(SYSTEM_OVERVIEW).includes('ข้าวขาวดอกมะลิ 105'), 'Overview platform info must NOT hardcode the 12-crop list');
 
@@ -435,5 +435,31 @@ assert(sysModalSrc.includes('ModalHeadingIcon'), 'SystemInfoModals must render a
 assert(!sysModalSrc.includes('border-b border-slate-200') && !sysModalSrc.includes('border-t border-slate-200'), 'SystemInfoModals must NOT render top or bottom divider border lines');
 assert(sysModalSrc.includes('© 2569 กรมส่งเสริมการเกษตร'), 'SystemInfoModals must retain clean credit line at modal bottom');
 console.log('✅ Test 18 Passed: Unified rose ModalCloseButton, leading header icons & zero top/bottom modal divider lines verified');
+
+// Test 19: Official Executive Pure-White Web Footer Across All 6 Routes (v2.42.0)
+const siteFooterPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'SiteFooter.jsx');
+assert(fs.existsSync(siteFooterPath), 'src/shared/components/SiteFooter.jsx must exist as shared official web footer');
+const siteFooterSrc = fs.readFileSync(siteFooterPath, 'utf8');
+assert(
+  siteFooterSrc.includes('<footer') && siteFooterSrc.includes('bg-white') && siteFooterSrc.includes('/doae_logo.png'),
+  'SiteFooter must render pure-white official executive footer with authentic DOAE emblem'
+);
+assert(
+  siteFooterSrc.includes('https://sisaket.doae.go.th') && siteFooterSrc.includes('SYSTEM_RELEASE') && siteFooterSrc.includes('© 2569 กรมส่งเสริมการเกษตร'),
+  'SiteFooter must include official agency website link, SYSTEM_RELEASE version tag, and DOAE copyright'
+);
+const sixRouteModules = [
+  'src/modules/overview/OverviewModule.jsx',
+  'src/modules/crops/CropsModule.jsx',
+  'src/modules/weather/WeatherModule.jsx',
+  'src/modules/environment/EnvironmentModule.jsx',
+  'src/modules/water/WaterModule.jsx',
+  'src/modules/market/MarketModule.jsx'
+];
+for (const rel of sixRouteModules) {
+  const src = fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  assert(src.includes('<SiteFooter'), `${rel} must render shared official <SiteFooter />`);
+}
+console.log('✅ Test 19 Passed: Official executive pure-white SiteFooter mounted across all 6 route modules verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');

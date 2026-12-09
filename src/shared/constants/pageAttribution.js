@@ -1,14 +1,14 @@
 export const SYSTEM_RELEASE = {
-  version: 'v2.41.0',
+  version: 'v2.42.0',
   gasVersion: 'v2.25.0',
   releasedThai: '9 ธ.ค. 2569',
-  gitTag: 'v2.41.0',
+  gitTag: 'v2.42.0',
   publicRepoUrl: 'https://github.com/cha-yen/doae_sisaket_agro',
   environmentLabel: 'Production',
   highlights: [
-    'ย้ายชื่อและเบอร์โทรผู้ดูแลระบบเข้าสู่ตัวแปรสภาพแวดล้อม (.env / Vercel) และ GAS PropertiesService เพื่อความปลอดภัยของ Public Repository',
-    'ปรับปรุง .env.example และ README.md เป็นรูปแบบ Placeholder ทั้งหมดและเปิดลิงก์ GitHub Release Tag อย่างเป็นทางการ',
-    'จัดโครงสร้าง Multi-Branch Git Flow และล้างข้อมูลอ่อนไหวออกจากประวัติ Repository อย่างสมบูรณ์'
+    'เพิ่มไอคอนนำหน้าหัวข้อ Modal ทุกหน้าต่าง รวมปุ่มปิด X สี Rose เป็นมาตรฐานเดียวกันทั้งระบบ และตัดเส้นคั่นบน–ล่างออกเพื่อความสะอาดตา',
+    'เพิ่มแถบ Web Footer ทางการพื้นขาวสะอาดพร้อมตรา DOAE ลิงก์ด่วน และเลขเวอร์ชันครอบคลุมครบทั้ง 6 โมดูล',
+    'รักษามาตรฐาน Multi-Branch Git Flow และความปลอดภัยของ Public Repository อย่างเคร่งครัด'
   ]
 };
 
