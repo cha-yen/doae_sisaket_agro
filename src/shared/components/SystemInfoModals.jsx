@@ -76,8 +76,8 @@ export default function SystemInfoModals({
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4 px-6 sm:px-7 pt-6 pb-2.5 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <ModalHeadingIcon className={`w-5 h-5 ${modalIconColor} shrink-0`} />
+          <div className="flex items-center gap-3 min-w-0">
+            <ModalHeadingIcon className={`w-6 h-6 ${modalIconColor} shrink-0`} />
             <h3 className="font-bold text-lg sm:text-[19px] text-slate-900 tracking-tight truncate">
               {modalHeading}
             </h3>

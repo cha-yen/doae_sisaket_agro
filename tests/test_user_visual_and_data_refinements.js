@@ -431,7 +431,7 @@ const sourceModalSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'module
 assert(sysModalSrc.includes('<ModalCloseButton'), 'SystemInfoModals must use canonical ModalCloseButton');
 assert(districtModalSrc.includes('<ModalCloseButton'), 'DistrictUpdateModal must use canonical ModalCloseButton');
 assert(sourceModalSrc.includes('<ModalCloseButton'), 'SourceAttributionModal must use canonical ModalCloseButton');
-assert(sysModalSrc.includes('ModalHeadingIcon'), 'SystemInfoModals must render a leading icon before the modal heading');
+assert(sysModalSrc.includes('ModalHeadingIcon') && sysModalSrc.includes('w-6 h-6 ${modalIconColor}') && sysModalSrc.includes('flex items-center gap-3 min-w-0'), 'SystemInfoModals must render a 24px (w-6 h-6) leading icon with gap-3 before the modal heading matching other system modals');
 assert(!sysModalSrc.includes('border-b border-slate-200') && !sysModalSrc.includes('border-t border-slate-200'), 'SystemInfoModals must NOT render top or bottom divider border lines');
 assert(sysModalSrc.includes('© 2569 กรมส่งเสริมการเกษตร'), 'SystemInfoModals must retain clean credit line at modal bottom');
 console.log('✅ Test 18 Passed: Unified rose ModalCloseButton, leading header icons & zero top/bottom modal divider lines verified');
