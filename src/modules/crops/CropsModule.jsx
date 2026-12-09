@@ -13,6 +13,7 @@ import DataTableSection from './components/DataTableSection';
 import SourceAttributionModal from './components/SourceAttributionModal';
 import DistrictUpdateModal, { getCurrentThaiMonthString } from './components/DistrictUpdateModal';
 import SystemInfoModals from '../../shared/components/SystemInfoModals';
+import SiteFooter from '../../shared/components/SiteFooter';
 
 const MIN_LOADER_DURATION_MS = 1000;
 
@@ -421,13 +422,13 @@ export default function CropsModule({
   const animatedHH = useAnimatedCounter(kpi.hh, 900, 0, isAnimationReady);
 
   return (
-    <div className="print-root min-h-screen pb-16 bg-[#F4F6FA] text-slate-800">
+    <div className="print-root min-h-screen bg-[#F4F6FA] text-slate-800 flex flex-col">
       <ScreenLoaderOverlay
         show={(!curtainManaged && loading) || screenLoading}
         type={screenLoadingType}
         message={screenLoadingMsg}
       />
-      <div className={`transition-opacity duration-300 ${(loading || screenLoading) ? 'pointer-events-none select-none' : ''}`}>
+      <div className={`flex-1 transition-opacity duration-300 ${(loading || screenLoading) ? 'pointer-events-none select-none' : ''}`}>
         <HeaderBar
           onBackHome={onBackHome}
           data={data}
@@ -485,6 +486,11 @@ export default function CropsModule({
           />
         </main>
       </div>
+      <SiteFooter
+        pageContext="crops"
+        sourceNote={`ฐานข้อมูลการขึ้นทะเบียนเกษตร (ทบก.) และข้อมูลสำรวจการเพาะปลูก 22 อำเภอ · ประจำเดือน${selectedMonth || data?.currentMonth || getCurrentThaiMonthString()}`}
+        onOpenModal={setModalType}
+      />
       <SystemInfoModals
         activeModal={activeModal}
         modalVisible={modalVisible}

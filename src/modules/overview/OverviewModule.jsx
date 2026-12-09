@@ -4,6 +4,7 @@ import { normalizeDataset, computeCycleInfo } from '../crops/utils/dataset';
 import { readCropsCache, writeCropsCache } from '../../shared/utils/cropsCache';
 import { formatThaiDateTimeNow } from '../../shared/utils/weatherFormat';
 import SystemInfoModals from '../../shared/components/SystemInfoModals';
+import SiteFooter from '../../shared/components/SiteFooter';
 import OverviewHeader from './components/OverviewHeader';
 import CropsOverviewCard from './components/CropsOverviewCard';
 import WeatherOverviewCard from './components/WeatherOverviewCard';
@@ -274,7 +275,7 @@ export default function OverviewModule({ onNavigate }) {
   }, []);
 
   return (
-    <div className="print-root min-h-screen pb-10 bg-[#F4F6FA] text-slate-800 flex flex-col">
+    <div className="print-root min-h-screen bg-[#F4F6FA] text-slate-800 flex flex-col">
       <OverviewHeader
         todayLabel={todayLabel}
         openDropdown={openDropdown}
@@ -287,7 +288,7 @@ export default function OverviewModule({ onNavigate }) {
         onOpenModal={setModalType}
       />
 
-      <main className="max-w-[1560px] w-full mx-auto px-4 lg:px-8 pt-2 space-y-6 flex-1 flex flex-col justify-between">
+      <main className="max-w-[1560px] w-full mx-auto px-4 lg:px-8 pt-2 space-y-6 flex-1">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           <div className="lg:col-span-7 flex">
             <CropsOverviewCard
@@ -334,15 +335,13 @@ export default function OverviewModule({ onNavigate }) {
             onRetryMarket={() => fetchMarket(true)}
           />
         </div>
-
-        <footer className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-400 font-medium">
-          <span>กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</span>
-          <span>
-            {weatherData?.fetchedAtThai ? `อัปเดตอากาศ/ฝุ่น ณ ${weatherData.fetchedAtThai} · ` : ''}
-            ฐานข้อมูล ทบก. · Open-Meteo · © 2569 กรมส่งเสริมการเกษตร
-          </span>
-        </footer>
       </main>
+
+      <SiteFooter
+        pageContext="overview"
+        sourceNote={`${weatherData?.fetchedAtThai ? `อัปเดตอากาศ/ฝุ่น ณ ${weatherData.fetchedAtThai} · ` : ''}ฐานข้อมูล ทบก. · Open-Meteo · สสน. · กรมชลประทาน · GISTDA · สศก.`}
+        onOpenModal={setModalType}
+      />
 
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 no-print flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-2xl">

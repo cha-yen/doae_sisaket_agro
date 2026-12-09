@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.join(__dirname, '..');
 
-console.log('--- Testing Feature-Sliced Architecture, <= 1,000 Line Hard Limit, Zero Comments, Domain URLs & IP Guard (v2.41.0) ---');
+console.log('--- Testing Feature-Sliced Architecture, <= 1,000 Line Hard Limit, Zero Comments, Domain URLs & IP Guard (v2.42.0) ---');
 
 function walkFiles(dir, exts) {
   if (!fs.existsSync(dir)) return [];
@@ -74,6 +74,7 @@ const requiredFeatureSlicedPaths = [
   'src/shared/components/WelcomeSplashScreen.jsx',
   'src/shared/components/LicenseSpecBlock.jsx',
   'src/shared/components/ModalCloseButton.jsx',
+  'src/shared/components/SiteFooter.jsx',
   'src/shared/components/SystemInfoModals.jsx',
   'src/shared/constants/districts22.js',
   'src/shared/constants/crops.js',
@@ -153,4 +154,4 @@ const trackedGemini = execSync('git ls-files .env .env.local .env.production GEM
 assert.strictEqual(trackedGemini, '', `Private rulebook, .env secrets, or dist-gas must NEVER be tracked by Git (found: ${trackedGemini})`);
 console.log('✓ IP & Secret Protection verified: .env*, GEMINI.md, and dist-gas/ are gitignored and untracked');
 
-console.log('\n--- ALL v2.41.0 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');
+console.log('\n--- ALL v2.42.0 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');

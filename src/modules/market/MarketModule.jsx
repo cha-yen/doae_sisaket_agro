@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import ScreenLoaderOverlay from '../../shared/components/ScreenLoaderOverlay';
 import SystemInfoModals from '../../shared/components/SystemInfoModals';
+import SiteFooter from '../../shared/components/SiteFooter';
 import MarketHeader from './components/MarketHeader';
 import MarketKpiGrid from './components/MarketKpiGrid';
 import MarketLivePricesGrid from './components/MarketLivePricesGrid';
@@ -121,7 +122,7 @@ export default function MarketModule({
   }, []);
 
   return (
-    <div className="print-root min-h-screen pb-14 bg-[#F4F6FA] text-slate-800">
+    <div className="print-root min-h-screen bg-[#F4F6FA] text-slate-800 flex flex-col">
       <ScreenLoaderOverlay
         show={!curtainManaged && loading && !marketData}
         type="main"
@@ -139,7 +140,7 @@ export default function MarketModule({
         onOpenModal={setModalType}
       />
 
-      <main className="max-w-[1560px] mx-auto px-4 lg:px-8 pt-2 space-y-6">
+      <main className="max-w-[1560px] w-full mx-auto px-4 lg:px-8 pt-2 space-y-6 flex-1">
         {errorMsg && !marketData ? (
           <div className="exec-card-light rounded-3xl p-8 text-center space-y-3">
             <div className="text-base font-bold text-slate-800">ไม่สามารถโหลดข้อมูลราคาสินค้าเกษตรได้ชั่วคราว</div>
@@ -164,14 +165,13 @@ export default function MarketModule({
           </>
         )}
 
-        <footer className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-400 font-medium">
-          <span>กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</span>
-          <span>
-            {marketData?.fetchedAtThai ? `ข้อมูล ณ ${marketData.fetchedAtThai} · ` : ''}
-            สำนักงานเศรษฐกิจการเกษตร (สศก.) · NABC · © 2569 กรมส่งเสริมการเกษตร
-          </span>
-        </footer>
       </main>
+
+      <SiteFooter
+        pageContext="market"
+        sourceNote={`${marketData?.fetchedAtThai ? `ข้อมูล ณ ${marketData.fetchedAtThai} · ` : ''}สำนักงานเศรษฐกิจการเกษตร (สศก.) · ศูนย์ข้อมูลเกษตรแห่งชาติ (NABC)`}
+        onOpenModal={setModalType}
+      />
 
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 no-print flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-2xl">
