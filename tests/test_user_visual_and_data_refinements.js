@@ -473,6 +473,8 @@ assert(mainJsxSrc.includes('vite:preloadError'), 'src/main.jsx must handle vite:
 assert(rootAppSrc.includes('<RouteErrorBoundary') && rootAppSrc.includes('retryDynamicImport'), 'src/App.jsx must wrap routes with RouteErrorBoundary and retryDynamicImport');
 const routeTransSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared', 'hooks', 'useRouteTransition.js'), 'utf8');
 assert(routeTransSrc.includes('MAX_CURTAIN_MS') && routeTransSrc.includes('dismissCurtain'), 'useRouteTransition must enforce MAX_CURTAIN_MS safety timeout and expose dismissCurtain');
+assert(rootAppSrc.includes('const [initialRoute] = useState('), 'src/App.jsx must freeze initialRoute once via useState so pushState never resets route transition timers');
+assert(!routeTransSrc.includes('[clearTimers, initialRoute]'), 'useRouteTransition must NEVER place initialRoute in the clearTimers useEffect dependency array');
 const envDistrictChartSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'environment', 'components', 'EnvironmentDistrictChartCard.jsx'), 'utf8');
 assert(envDistrictChartSrc.includes('Number.isFinite(d.pm10)'), 'EnvironmentDistrictChartCard must guard d.pm10 with Number.isFinite before formatting so GISTDA mode never crashes');
 console.log('✅ Test 20 Passed: Anti-white-screen resilience (ErrorBoundary, preloadError, curtain timeout, GISTDA null-safety) verified');

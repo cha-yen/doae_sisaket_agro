@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import OverviewModule from './modules/overview/OverviewModule';
 import RouteErrorBoundary, { retryDynamicImport } from './shared/components/RouteErrorBoundary';
 import ScreenLoaderOverlay from './shared/components/ScreenLoaderOverlay';
@@ -22,7 +22,9 @@ function BlankStage() {
 }
 
 export default function App() {
-  const initialRoute = typeof window !== 'undefined' ? resolveRoutePath(window.location.pathname) : '/';
+  const [initialRoute] = useState(() => (
+    typeof window !== 'undefined' ? resolveRoutePath(window.location.pathname) : '/'
+  ));
   const {
     route, displayedRoute, isLeaving, curtain,
     transitionTo, notifyRouteReady, dismissCurtain
