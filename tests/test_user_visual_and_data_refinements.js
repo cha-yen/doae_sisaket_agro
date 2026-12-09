@@ -144,17 +144,21 @@ const {
   MODULE_LICENSES,
   PAGE_ATTRIBUTION
 } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.44.0', 'APP_VERSION must be v2.44.0');
+assert.strictEqual(APP_VERSION, 'v2.44.1', 'APP_VERSION must be v2.44.1');
 assert(
   SYSTEM_RELEASE &&
-  SYSTEM_RELEASE.version === 'v2.44.0' &&
+  SYSTEM_RELEASE.version === 'v2.44.1' &&
   SYSTEM_RELEASE.gasVersion === 'v2.25.0' &&
-  SYSTEM_RELEASE.gitTag === 'v2.44.0' &&
+  SYSTEM_RELEASE.gitTag === 'v2.44.1' &&
   SYSTEM_RELEASE.publicRepoUrl === 'https://github.com/cha-yen/doae_sisaket_agro' &&
+  SYSTEM_RELEASE.publicRepoDisplay === 'github.com/cha-yen/doae_sisaket_agro' &&
   SYSTEM_RELEASE.sourceCodeLicense.includes('All Rights Reserved') &&
   SYSTEM_RELEASE.sourceCodeNotice.includes('ห้ามคัดลอก'),
-  'SYSTEM_RELEASE must define v2.44.0, GAS v2.25.0, gitTag, publicRepoUrl, and explicit All Rights Reserved source-code terms'
+  'SYSTEM_RELEASE must define v2.44.1, GAS v2.25.0, gitTag, publicRepoUrl, publicRepoDisplay, and explicit All Rights Reserved source-code terms'
 );
+const githubMarkPath = path.join(__dirname, '..', 'public', 'icons', 'github.svg');
+assert(fs.existsSync(githubMarkPath), 'Authentic unmodified public/icons/github.svg must exist');
+assert(fs.statSync(githubMarkPath).size > 1000, 'public/icons/github.svg must be an authentic SVG asset');
 assert(SYSTEM_OVERVIEW && JSON.stringify(SYSTEM_OVERVIEW).includes('https://sisaket.doae.go.th'), 'SYSTEM_OVERVIEW must link to https://sisaket.doae.go.th');
 assert(!JSON.stringify(SYSTEM_OVERVIEW).includes('ข้าวขาวดอกมะลิ 105'), 'Overview platform info must NOT hardcode the 12-crop list');
 
@@ -449,6 +453,13 @@ assert(sourceModalSrc.includes('<ModalCloseButton'), 'SourceAttributionModal mus
 assert(sysModalSrc.includes('ModalHeadingIcon') && sysModalSrc.includes('w-6 h-6 ${modalIconColor}') && sysModalSrc.includes('flex items-center gap-3 min-w-0'), 'SystemInfoModals must render a 24px (w-6 h-6) leading icon with gap-3 before the modal heading matching other system modals');
 assert(!sysModalSrc.includes('border-b border-slate-200') && !sysModalSrc.includes('border-t border-slate-200'), 'SystemInfoModals must NOT render top or bottom divider border lines');
 assert(sysModalSrc.includes('© 2569 กรมส่งเสริมการเกษตร') && sysModalSrc.includes('สงวนสิทธิ์ทุกประการ') && sysModalSrc.includes('ลิขสิทธิ์ซอร์สโค้ด'), 'SystemInfoModals must display All Rights Reserved source-code license row and reserved-rights credit line');
+assert(!sysModalSrc.includes('releases/tag/'), 'SystemInfoModals must NOT link Tag badge to /releases/tag/ archive page');
+assert(
+  sysModalSrc.includes('/icons/github.svg') &&
+  sysModalSrc.includes('href={SYSTEM_RELEASE.publicRepoUrl}') &&
+  sysModalSrc.includes('>GitHub</dt>'),
+  'SystemInfoModals About view must render dedicated GitHub row with authentic /icons/github.svg linking directly to repo root'
+);
 assert(sysModalSrc.includes('bg-gradient-to-b from-white to-transparent') && sysModalSrc.includes('bg-gradient-to-t from-white to-transparent'), 'SystemInfoModals must render soft white scroll-edge gradients to avoid harsh top/bottom text cut lines');
 console.log('✅ Test 18 Passed: Unified rose ModalCloseButton, 24px leading icons, zero divider lines, soft scroll-edge fades & All Rights Reserved notice verified');
 
