@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, ExternalLink, BarChart3, Sprout, Database } from 'lucide-react';
-import Tooltip from '../../../shared/components/Tooltip.jsx';
+import { ExternalLink, BarChart3, Sprout, Database } from 'lucide-react';
+import ModalCloseButton from '../../../shared/components/ModalCloseButton.jsx';
 
 export default function SourceAttributionModal({
   isOpen,
@@ -49,15 +49,7 @@ export default function SourceAttributionModal({
               </p>
             </div>
           </div>
-          <Tooltip content="ปิดหน้าต่าง" position="bottom-end">
-            <button
-              onClick={onClose}
-              className="group w-9 h-9 rounded-full bg-rose-50 border border-rose-200/80 text-rose-500 hover:bg-rose-600 hover:text-white hover:border-rose-600 flex items-center justify-center cursor-pointer transition-all duration-200 hover:shadow-[0_4px_12px_rgba(244,63,94,0.35)] active:scale-95"
-              aria-label="ปิดหน้าต่าง"
-            >
-              <X className="w-4 h-4 transition-transform duration-200 group-hover:rotate-90" />
-            </button>
-          </Tooltip>
+          <ModalCloseButton onClick={onClose} />
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 pb-6 pt-1 space-y-4 custom-scrollbar">

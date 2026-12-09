@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  X, CheckCircle2, AlertCircle, Save, User, Phone, Sprout,
+  CheckCircle2, AlertCircle, Save, User, Phone, Sprout,
   Clock, ShieldCheck, History, ChevronRight, ChevronDown, Check, MapPin, Info,
   AlertTriangle
 } from 'lucide-react';
 import { CROP_META } from '../../../shared/constants/crops';
-import Tooltip from '../../../shared/components/Tooltip.jsx';
+import ModalCloseButton from '../../../shared/components/ModalCloseButton.jsx';
 
 const REPORTERS_STORAGE_KEY = 'doae_saved_reporters_local_device_v1';
 
@@ -458,16 +458,7 @@ export default function DistrictUpdateModal({
               </p>
             </div>
           </div>
-          <Tooltip content="ปิดหน้าต่าง" position="bottom-end">
-            <button
-              type="button"
-              onClick={handleRequestClose}
-              className="group w-9 h-9 rounded-full bg-rose-50 border border-rose-200/80 text-rose-500 hover:bg-rose-600 hover:text-white hover:border-rose-600 flex items-center justify-center transition-all duration-200 hover:shadow-[0_4px_12px_rgba(244,63,94,0.35)] active:scale-95 cursor-pointer shrink-0"
-              aria-label="ปิดหน้าต่าง"
-            >
-              <X className="w-4 h-4 transition-transform duration-200 group-hover:rotate-90" />
-            </button>
-          </Tooltip>
+          <ModalCloseButton onClick={handleRequestClose} />
         </div>
 
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">

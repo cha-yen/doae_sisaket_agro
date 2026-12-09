@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ClipboardList, ExternalLink, PhoneCall, X } from 'lucide-react';
-import Tooltip from './Tooltip.jsx';
+import { ChevronDown, ClipboardList, Clock, ExternalLink, Info, PhoneCall, ShieldCheck } from 'lucide-react';
+import ModalCloseButton from './ModalCloseButton.jsx';
 import LicenseSpecBlock, { renderOfficialSeal } from './LicenseSpecBlock.jsx';
 import {
   LICENSE_ACCORDION_ORDER,
@@ -44,6 +44,24 @@ export default function SystemInfoModals({
           ? (isOverview ? SYSTEM_OVERVIEW.modalTitle : moduleLicense.modalTitle)
           : 'ติดต่อผู้ดูแลระบบ';
 
+  const ModalHeadingIcon =
+    activeModal === 'manual'
+      ? Clock
+      : activeModal === 'licenses'
+        ? ShieldCheck
+        : activeModal === 'about'
+          ? (isOverview ? Info : ShieldCheck)
+          : PhoneCall;
+
+  const modalIconColor =
+    activeModal === 'manual'
+      ? 'text-violet-600'
+      : activeModal === 'licenses'
+        ? 'text-teal-600'
+        : activeModal === 'about'
+          ? (isOverview ? 'text-sky-600' : 'text-emerald-600')
+          : 'text-emerald-600';
+
   return (
     <div
       onClick={onClose}
@@ -57,23 +75,17 @@ export default function SystemInfoModals({
         }`}
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 sm:px-7 py-4.5 border-b border-slate-200/80 shrink-0">
-          <h3 className="font-bold text-lg sm:text-[19px] text-slate-900 tracking-tight">
-            {modalHeading}
-          </h3>
-          <Tooltip content="ปิดหน้าต่าง" position="bottom-end">
-            <button
-              type="button"
-              onClick={onClose}
-              className="group w-8 h-8 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-800 flex items-center justify-center transition-colors duration-200 cursor-pointer"
-              aria-label="ปิดหน้าต่าง"
-            >
-              <X className="w-4.5 h-4.5 transition-transform duration-200 group-hover:rotate-90" />
-            </button>
-          </Tooltip>
+        <div className="flex items-center justify-between gap-4 px-6 sm:px-7 pt-6 pb-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <ModalHeadingIcon className={`w-5 h-5 ${modalIconColor} shrink-0`} />
+            <h3 className="font-bold text-lg sm:text-[19px] text-slate-900 tracking-tight truncate">
+              {modalHeading}
+            </h3>
+          </div>
+          <ModalCloseButton onClick={onClose} />
         </div>
 
-        <div className="flex-1 overflow-y-auto custom-scrollbar px-6 sm:px-7 py-5">
+        <div className="flex-1 overflow-y-auto custom-scrollbar px-6 sm:px-7 py-3">
           {activeModal === 'manual' ? (
             <div className="divide-y divide-slate-200/80 text-xs sm:text-[14px] leading-relaxed text-slate-700">
               <section className="pb-5 space-y-3">
@@ -248,7 +260,7 @@ export default function SystemInfoModals({
                 เอกสารใบอนุญาตข้อมูลราชการ ข้อมูลเปิดภาครัฐ และซอฟต์แวร์โอเพนซอร์สของทุกโมดูลในระบบ คลิกที่แต่ละรายการเพื่อเปิดดูรายละเอียดและแหล่งตรวจสอบต้นทาง
               </p>
 
-              <div className="divide-y divide-slate-200/80 border-t border-b border-slate-200/80">
+              <div className="divide-y divide-slate-200/80">
                 {LICENSE_ACCORDION_ORDER.map(key => {
                   const entry = MODULE_LICENSES[key];
                   if (!entry) return null;
@@ -329,7 +341,7 @@ export default function SystemInfoModals({
         </div>
 
         {activeModal !== 'contact' && (
-          <div className="px-6 sm:px-7 py-3.5 border-t border-slate-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs text-slate-400 font-medium shrink-0">
+          <div className="px-6 sm:px-7 pt-2.5 pb-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs text-slate-400 font-medium shrink-0">
             <span>กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</span>
             <span>© 2569 กรมส่งเสริมการเกษตร</span>
           </div>

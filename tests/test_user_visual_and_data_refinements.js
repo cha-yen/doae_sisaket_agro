@@ -418,4 +418,22 @@ assert(sysModalSrc.includes('flex flex-col overflow-hidden rounded-2xl'), 'Syste
 assert(sysModalSrc.includes('flex-1 overflow-y-auto custom-scrollbar'), 'SystemInfoModals must scroll inner body while keeping header pinned');
 console.log('✅ Test 17 Passed: Arrow-free slate pill scrollbar & pinned-header inner-scroll modal architecture verified');
 
+// Test 18: Unified Rose ModalCloseButton, Leading Header Icons & Seamless No-Divider Modal Chrome (v2.42.0)
+const closeBtnPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'ModalCloseButton.jsx');
+assert(fs.existsSync(closeBtnPath), 'src/shared/components/ModalCloseButton.jsx must exist as canonical close button');
+const closeBtnSrc = fs.readFileSync(closeBtnPath, 'utf8');
+assert(
+  closeBtnSrc.includes('bg-rose-50') && closeBtnSrc.includes('hover:bg-rose-600') && closeBtnSrc.includes('group-hover:rotate-90'),
+  'ModalCloseButton must use canonical rose circle close style with 90-deg hover rotation'
+);
+const districtModalSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DistrictUpdateModal.jsx'), 'utf8');
+const sourceModalSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'SourceAttributionModal.jsx'), 'utf8');
+assert(sysModalSrc.includes('<ModalCloseButton'), 'SystemInfoModals must use canonical ModalCloseButton');
+assert(districtModalSrc.includes('<ModalCloseButton'), 'DistrictUpdateModal must use canonical ModalCloseButton');
+assert(sourceModalSrc.includes('<ModalCloseButton'), 'SourceAttributionModal must use canonical ModalCloseButton');
+assert(sysModalSrc.includes('ModalHeadingIcon'), 'SystemInfoModals must render a leading icon before the modal heading');
+assert(!sysModalSrc.includes('border-b border-slate-200') && !sysModalSrc.includes('border-t border-slate-200'), 'SystemInfoModals must NOT render top or bottom divider border lines');
+assert(sysModalSrc.includes('© 2569 กรมส่งเสริมการเกษตร'), 'SystemInfoModals must retain clean credit line at modal bottom');
+console.log('✅ Test 18 Passed: Unified rose ModalCloseButton, leading header icons & zero top/bottom modal divider lines verified');
+
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');

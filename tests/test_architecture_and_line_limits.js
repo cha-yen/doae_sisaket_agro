@@ -73,6 +73,7 @@ const requiredFeatureSlicedPaths = [
   'src/shared/components/WelcomeCloudsCanvas.jsx',
   'src/shared/components/WelcomeSplashScreen.jsx',
   'src/shared/components/LicenseSpecBlock.jsx',
+  'src/shared/components/ModalCloseButton.jsx',
   'src/shared/components/SystemInfoModals.jsx',
   'src/shared/constants/districts22.js',
   'src/shared/constants/crops.js',
