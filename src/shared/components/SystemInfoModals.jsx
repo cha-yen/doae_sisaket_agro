@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronDown, ClipboardList, Clock, ExternalLink, Info, PhoneCall, ShieldCheck } from 'lucide-react';
 import ModalCloseButton from './ModalCloseButton.jsx';
 import LicenseSpecBlock, { renderOfficialSeal } from './LicenseSpecBlock.jsx';
+import githubMarkUrl from '../assets/github.svg';
 import {
   LICENSE_ACCORDION_ORDER,
   MODULE_LICENSES,
@@ -154,13 +155,13 @@ export default function SystemInfoModals({
 
                   <dl className="space-y-2.5">
                     {SYSTEM_OVERVIEW.items.map(item => (
-                      <div key={item.label} className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
+                      <div key={item.label} className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-0.5 sm:gap-x-5">
                         <dt className="font-semibold text-slate-500">{item.label}</dt>
                         <dd className="text-slate-800">{item.text}</dd>
                       </div>
                     ))}
                     {SYSTEM_OVERVIEW.links.map(link => (
-                      <div key={link.href} className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
+                      <div key={link.href} className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-0.5 sm:gap-x-5">
                         <dt className="font-semibold text-slate-500">{link.topic}</dt>
                         <dd>
                           <a
@@ -183,54 +184,46 @@ export default function SystemInfoModals({
                     <h4 className="font-bold text-slate-900 text-sm sm:text-[15px]">
                       ข้อมูลรุ่นเวอร์ชันและการเผยแพร่
                     </h4>
-                    <span className="text-xs font-semibold text-slate-500 tabular-nums">
-                      Tag {SYSTEM_RELEASE.gitTag}
-                    </span>
+                    {SYSTEM_RELEASE.publicRepoUrl && (
+                      <a
+                        href={SYSTEM_RELEASE.publicRepoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:underline underline-offset-2 transition"
+                      >
+                        <img
+                          src={githubMarkUrl}
+                          alt=""
+                          aria-hidden="true"
+                          className="w-4 h-4 object-contain shrink-0 select-none"
+                        />
+                        <span>GitHub</span>
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                      </a>
+                    )}
                   </div>
 
                   <dl className="space-y-2.5">
-                    <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-0.5 sm:gap-x-5">
                       <dt className="font-semibold text-slate-500">รุ่นระบบเว็บ (Frontend)</dt>
                       <dd className="font-semibold text-slate-900 tabular-nums">{SYSTEM_RELEASE.version}</dd>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
-                      <dt className="font-semibold text-slate-500">รุ่นฐานข้อมูล (GAS Backend)</dt>
-                      <dd className="text-slate-800 tabular-nums">{SYSTEM_RELEASE.gasVersion} (แยกเวอร์ชันอิสระ)</dd>
+                    <div className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-0.5 sm:gap-x-5">
+                      <dt className="font-semibold text-slate-500">รุ่นระบบหลังบ้าน (GAS Backend)</dt>
+                      <dd className="text-slate-800 tabular-nums">{SYSTEM_RELEASE.gasVersion} (Decoupled)</dd>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-0.5 sm:gap-x-5">
                       <dt className="font-semibold text-slate-500">วันที่เผยแพร่รุ่นล่าสุด</dt>
                       <dd className="text-slate-800">{SYSTEM_RELEASE.releasedThai} ({SYSTEM_RELEASE.environmentLabel})</dd>
                     </div>
-                    {SYSTEM_RELEASE.publicRepoUrl && (
-                      <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
-                        <dt className="font-semibold text-slate-500">GitHub</dt>
-                        <dd>
-                          <a
-                            href={SYSTEM_RELEASE.publicRepoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 font-medium text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 transition"
-                          >
-                            <img
-                              src="/icons/github.svg"
-                              alt=""
-                              aria-hidden="true"
-                              className="w-4 h-4 object-contain shrink-0 select-none"
-                            />
-                            <span>{SYSTEM_RELEASE.publicRepoDisplay}</span>
-                            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                          </a>
-                        </dd>
-                      </div>
-                    )}
-                    <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-0.5 sm:gap-x-5">
                       <dt className="font-semibold text-slate-500">ลิขสิทธิ์ซอร์สโค้ด</dt>
                       <dd className="space-y-1">
                         <div className="font-semibold text-slate-900">{SYSTEM_RELEASE.sourceCodeLicense}</div>
                         <p className="text-xs text-slate-500 leading-relaxed">{SYSTEM_RELEASE.sourceCodeNotice}</p>
                       </dd>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-1 sm:gap-x-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-[205px_1fr] gap-y-1 sm:gap-x-5">
                       <dt className="font-semibold text-slate-500">สาระสำคัญของรุ่นล่าสุด</dt>
                       <dd>
                         <ul className="space-y-1.5 text-slate-700">

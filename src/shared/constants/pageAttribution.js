@@ -1,15 +1,14 @@
 export const SYSTEM_RELEASE = {
-  version: 'v2.44.1',
+  version: 'v2.44.2',
   gasVersion: 'v2.25.0',
   releasedThai: '9 ธ.ค. 2569',
-  gitTag: 'v2.44.1',
+  gitTag: 'v2.44.2',
   publicRepoUrl: 'https://github.com/cha-yen/doae_sisaket_agro',
-  publicRepoDisplay: 'github.com/cha-yen/doae_sisaket_agro',
   environmentLabel: 'Production',
   sourceCodeLicense: 'สงวนลิขสิทธิ์ (All Rights Reserved — Source-Available)',
   sourceCodeNotice: 'เผยแพร่บน GitHub เพื่อความโปร่งใส การตรวจสอบทางเทคนิค และการนำเสนอประวัติการพัฒนาเท่านั้น ห้ามคัดลอก ดัดแปลง หรือนำไปใช้งาน/เผยแพร่ต่อโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร',
   highlights: [
-    'ปรับป้าย Tag รุ่นเวอร์ชันในหน้าต่างเกี่ยวกับระบบเป็นข้อความธรรมดา และเพิ่มแถว GitHub พร้อมโลโก้ทางการชี้ตรงสู่หน้าแรกคลังซอร์สโค้ดคู่กับประกาศลิขสิทธิ์ All Rights Reserved',
+    'ปรับหน้าต่างเกี่ยวกับระบบให้แสดงลิงก์ GitHub พร้อมโลโก้ทางการแทนป้าย Tag เดิม และปรับชื่อรุ่นระบบหลังบ้าน (GAS Backend · Decoupled) ให้ถูกต้องตามสถาปัตยกรรม',
     'กำหนดเอกสารลิขสิทธิ์ซอร์สโค้ดแบบสงวนสิทธิ์ทุกประการ (All Rights Reserved / UNLICENSED) อย่างเป็นทางการทั้งในไฟล์ LICENSE, package.json และ README.md',
     'แยกคำอธิบายสัญญาอนุญาตไลบรารีโอเพนซอร์สภายนอก (Third-Party OSS) ออกจากลิขสิทธิ์ซอร์สโค้ดหลักของระบบอย่างชัดเจน'
   ]
