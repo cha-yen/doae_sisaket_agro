@@ -144,16 +144,16 @@ const {
   MODULE_LICENSES,
   PAGE_ATTRIBUTION
 } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.44.2', 'APP_VERSION must be v2.44.2');
+assert.strictEqual(APP_VERSION, 'v2.44.3', 'APP_VERSION must be v2.44.3');
 assert(
   SYSTEM_RELEASE &&
-  SYSTEM_RELEASE.version === 'v2.44.2' &&
+  SYSTEM_RELEASE.version === 'v2.44.3' &&
   SYSTEM_RELEASE.gasVersion === 'v2.25.0' &&
-  SYSTEM_RELEASE.gitTag === 'v2.44.2' &&
+  SYSTEM_RELEASE.gitTag === 'v2.44.3' &&
   SYSTEM_RELEASE.publicRepoUrl === 'https://github.com/cha-yen/doae_sisaket_agro' &&
   SYSTEM_RELEASE.sourceCodeLicense.includes('All Rights Reserved') &&
   SYSTEM_RELEASE.sourceCodeNotice.includes('ห้ามคัดลอก'),
-  'SYSTEM_RELEASE must define v2.44.2, GAS v2.25.0, gitTag, publicRepoUrl, and explicit All Rights Reserved source-code terms'
+  'SYSTEM_RELEASE must define v2.44.3, GAS v2.25.0, gitTag, publicRepoUrl, and explicit All Rights Reserved source-code terms'
 );
 const githubMarkPath = path.join(__dirname, '..', 'src', 'shared', 'assets', 'github.svg');
 assert(fs.existsSync(githubMarkPath), 'Authentic unmodified src/shared/assets/github.svg must exist');
@@ -457,17 +457,18 @@ assert(
   !sysModalSrc.includes('Tag {SYSTEM_RELEASE.gitTag}') &&
   !sysModalSrc.includes('>GitHub</dt>') &&
   !sysModalSrc.includes('รุ่นฐานข้อมูล') &&
+  !sysModalSrc.includes('GAS Backend') &&
   !sysModalSrc.includes('แยกเวอร์ชันอิสระ'),
-  'SystemInfoModals About view must omit Tag badge, omit separate GitHub dl row, and use accurate non-database GAS Backend wording in English'
+  'SystemInfoModals About view must omit Tag badge, omit separate GitHub dl row, and display concise รุ่นระบบหลังบ้าน (Backend) without GAS prefix'
 );
 assert(
   sysModalSrc.includes("from '../assets/github.svg'") &&
   sysModalSrc.includes('src={githubMarkUrl}') &&
   sysModalSrc.includes('href={SYSTEM_RELEASE.publicRepoUrl}') &&
   sysModalSrc.includes('<span>GitHub</span>') &&
-  sysModalSrc.includes('รุ่นระบบหลังบ้าน (GAS Backend)') &&
+  sysModalSrc.includes('รุ่นระบบหลังบ้าน (Backend)') &&
   sysModalSrc.includes('(Decoupled)'),
-  'SystemInfoModals About view must bundle authentic GitHub SVG + GitHub link in section header and display รุ่นระบบหลังบ้าน (GAS Backend) with (Decoupled)'
+  'SystemInfoModals About view must bundle authentic GitHub SVG + GitHub link in section header and display รุ่นระบบหลังบ้าน (Backend) with (Decoupled)'
 );
 assert(sysModalSrc.includes('bg-gradient-to-b from-white to-transparent') && sysModalSrc.includes('bg-gradient-to-t from-white to-transparent'), 'SystemInfoModals must render soft white scroll-edge gradients to avoid harsh top/bottom text cut lines');
 console.log('✅ Test 18 Passed: Unified rose ModalCloseButton, 24px leading icons, zero divider lines, soft scroll-edge fades & All Rights Reserved notice verified');
