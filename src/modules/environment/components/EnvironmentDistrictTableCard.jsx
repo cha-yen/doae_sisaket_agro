@@ -122,16 +122,16 @@ export default function EnvironmentDistrictTableCard({
                     )}
                   </td>
                   <td className="px-4 py-3 text-right font-bold tabular-nums" style={{ color: d.level?.color || '#0f172a' }}>
-                    {d.pm25.toFixed(1)}
+                    {Number.isFinite(d.pm25) ? d.pm25.toFixed(1) : '-'}
                   </td>
                   {isGistda ? (
                     <td className="px-4 py-3 text-right text-slate-700 font-semibold tabular-nums">
-                      {(d.pm25Avg24hr ?? d.pm25).toFixed(1)}
+                      {Number.isFinite(d.pm25Avg24hr ?? d.pm25) ? (d.pm25Avg24hr ?? d.pm25).toFixed(1) : '-'}
                     </td>
                   ) : (
                     <>
-                      <td className="px-4 py-3 text-right text-slate-700 tabular-nums">{d.pm10.toFixed(1)}</td>
-                      <td className="px-4 py-3 text-right text-slate-600 tabular-nums">{d.usAqi}</td>
+                      <td className="px-4 py-3 text-right text-slate-700 tabular-nums">{Number.isFinite(d.pm10) ? d.pm10.toFixed(1) : '-'}</td>
+                      <td className="px-4 py-3 text-right text-slate-600 tabular-nums">{d.usAqi ?? '-'}</td>
                     </>
                   )}
                   <td className="px-4 py-3 whitespace-nowrap">

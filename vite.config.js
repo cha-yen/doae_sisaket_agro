@@ -145,7 +145,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
   return {
-    base: './',
+    base: '/',
     define: {
       'import.meta.env.DEFAULT_FORM_URL': JSON.stringify(env.DEFAULT_FORM_URL || ''),
       'import.meta.env.ADMIN_CONTACT_NAME': JSON.stringify(env.ADMIN_CONTACT_NAME || ''),

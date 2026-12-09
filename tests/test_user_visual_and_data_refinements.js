@@ -462,4 +462,18 @@ for (const rel of sixRouteModules) {
 }
 console.log('✅ Test 19 Passed: Official executive pure-white SiteFooter mounted across all 6 route modules verified');
 
+// Test 20: Anti-White-Screen Resilience (RouteErrorBoundary, vite:preloadError, Curtain Safety Timeout & GISTDA Null-Safe Formatting) (v2.43.0)
+const errBoundaryPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'RouteErrorBoundary.jsx');
+assert(fs.existsSync(errBoundaryPath), 'RouteErrorBoundary.jsx must exist to prevent blank white screens');
+const errBoundarySrc = fs.readFileSync(errBoundaryPath, 'utf8');
+assert(errBoundarySrc.includes('getDerivedStateFromError') && errBoundarySrc.includes('retryDynamicImport'), 'RouteErrorBoundary.jsx must implement React ErrorBoundary and retryDynamicImport');
+const mainJsxSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.jsx'), 'utf8');
+assert(mainJsxSrc.includes('vite:preloadError'), 'src/main.jsx must handle vite:preloadError for seamless post-deploy chunk recovery');
+assert(rootAppSrc.includes('<RouteErrorBoundary') && rootAppSrc.includes('retryDynamicImport'), 'src/App.jsx must wrap routes with RouteErrorBoundary and retryDynamicImport');
+const routeTransSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared', 'hooks', 'useRouteTransition.js'), 'utf8');
+assert(routeTransSrc.includes('MAX_CURTAIN_MS') && routeTransSrc.includes('dismissCurtain'), 'useRouteTransition must enforce MAX_CURTAIN_MS safety timeout and expose dismissCurtain');
+const envDistrictChartSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'environment', 'components', 'EnvironmentDistrictChartCard.jsx'), 'utf8');
+assert(envDistrictChartSrc.includes('Number.isFinite(d.pm10)'), 'EnvironmentDistrictChartCard must guard d.pm10 with Number.isFinite before formatting so GISTDA mode never crashes');
+console.log('✅ Test 20 Passed: Anti-white-screen resilience (ErrorBoundary, preloadError, curtain timeout, GISTDA null-safety) verified');
+
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');

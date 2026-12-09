@@ -4,13 +4,14 @@ import KpiStatCard from '../../../shared/components/KpiStatCard.jsx';
 
 export default function EnvironmentKpiGrid({ province }) {
   if (!province) return null;
+  const fmt1 = v => (Number.isFinite(v) ? v.toFixed(1) : '-');
 
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
       <KpiStatCard title="PM2.5 เฉลี่ยทั้งจังหวัด" tone="teal" size="default" icon={Wind}>
         <div className="flex items-baseline gap-2">
           <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900 tabular-nums tracking-tight whitespace-nowrap">
-            {province.avgPm25.toFixed(1)}
+            {fmt1(province.avgPm25)}
           </span>
           <span className="text-sm font-semibold text-slate-400">µg/m³</span>
           {province.level && (
@@ -28,8 +29,8 @@ export default function EnvironmentKpiGrid({ province }) {
         </div>
         <div className="text-[11.5px] font-medium text-slate-400 mt-1 truncate tabular-nums">
           {province.isGistda
-            ? `เฉลี่ย 24 ชม. ${(province.avgPm25_24h ?? province.avgPm25).toFixed(1)} µg/m³ · ดาวเทียม GISTDA (เช็คฝุ่น)`
-            : `PM10 เฉลี่ย ${province.avgPm10.toFixed(1)} µg/m³ · US AQI ${province.avgUsAqi}`}
+            ? `เฉลี่ย 24 ชม. ${fmt1(province.avgPm25_24h ?? province.avgPm25)} µg/m³ · ดาวเทียม GISTDA (เช็คฝุ่น)`
+            : `PM10 เฉลี่ย ${fmt1(province.avgPm10)} µg/m³ · US AQI ${province.avgUsAqi ?? '-'}`}
         </div>
       </KpiStatCard>
 
