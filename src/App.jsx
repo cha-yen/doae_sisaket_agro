@@ -1,5 +1,6 @@
-import React, { Suspense, lazy, useCallback, useEffect } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import OverviewModule from './modules/overview/OverviewModule';
+import RouteErrorBoundary, { retryDynamicImport } from './shared/components/RouteErrorBoundary';
 import ScreenLoaderOverlay from './shared/components/ScreenLoaderOverlay';
 import WelcomeSplashScreen from './shared/components/WelcomeSplashScreen';
 import {
@@ -9,11 +10,11 @@ import {
 } from './shared/hooks/useRouteTransition';
 
 const ROUTE_MODULES = {
-  '/crops': lazy(() => import('./modules/crops/CropsModule')),
-  '/weather': lazy(() => import('./modules/weather/WeatherModule')),
-  '/environment': lazy(() => import('./modules/environment/EnvironmentModule')),
-  '/water': lazy(() => import('./modules/water/WaterModule')),
-  '/market': lazy(() => import('./modules/market/MarketModule'))
+  '/crops': lazy(() => retryDynamicImport(() => import('./modules/crops/CropsModule'))),
+  '/weather': lazy(() => retryDynamicImport(() => import('./modules/weather/WeatherModule'))),
+  '/environment': lazy(() => retryDynamicImport(() => import('./modules/environment/EnvironmentModule'))),
+  '/water': lazy(() => retryDynamicImport(() => import('./modules/water/WaterModule'))),
+  '/market': lazy(() => retryDynamicImport(() => import('./modules/market/MarketModule')))
 };
 
 function BlankStage() {
@@ -21,14 +22,12 @@ function BlankStage() {
 }
 
 export default function App() {
-  const initialRoute = typeof window !== 'undefined' ? resolveRoutePath(window.location.pathname) : '/';
+  const [initialRoute] = useState(() => (
+    typeof window !== 'undefined' ? resolveRoutePath(window.location.pathname) : '/'
+  ));
   const {
-    route,
-    displayedRoute,
-    isLeaving,
-    curtain,
-    transitionTo,
-    notifyRouteReady
+    route, displayedRoute, isLeaving, curtain,
+    transitionTo, notifyRouteReady, dismissCurtain
   } = useRouteTransition(initialRoute);
 
   const navigate = useCallback(targetPath => {
@@ -76,7 +75,13 @@ export default function App() {
         key={displayedRoute}
         className={`page-enter transition-opacity duration-150 ease-out ${isLeaving ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       >
-        {pageNode}
+        <RouteErrorBoundary
+          resetKey={displayedRoute}
+          onError={dismissCurtain}
+          onBackHome={() => navigate('/')}
+        >
+          {pageNode}
+        </RouteErrorBoundary>
       </div>
     </>
   );

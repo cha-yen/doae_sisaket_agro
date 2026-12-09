@@ -144,8 +144,8 @@ const {
   MODULE_LICENSES,
   PAGE_ATTRIBUTION
 } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.42.0', 'APP_VERSION must be v2.42.0');
-assert(SYSTEM_RELEASE && SYSTEM_RELEASE.version === 'v2.42.0' && SYSTEM_RELEASE.gasVersion === 'v2.25.0' && SYSTEM_RELEASE.gitTag === 'v2.42.0' && SYSTEM_RELEASE.publicRepoUrl === 'https://github.com/cha-yen/doae_sisaket_agro', 'SYSTEM_RELEASE must define v2.42.0, GAS v2.25.0, gitTag & publicRepoUrl');
+assert.strictEqual(APP_VERSION, 'v2.43.0', 'APP_VERSION must be v2.43.0');
+assert(SYSTEM_RELEASE && SYSTEM_RELEASE.version === 'v2.43.0' && SYSTEM_RELEASE.gasVersion === 'v2.25.0' && SYSTEM_RELEASE.gitTag === 'v2.43.0' && SYSTEM_RELEASE.publicRepoUrl === 'https://github.com/cha-yen/doae_sisaket_agro', 'SYSTEM_RELEASE must define v2.43.0, GAS v2.25.0, gitTag & publicRepoUrl');
 assert(SYSTEM_OVERVIEW && JSON.stringify(SYSTEM_OVERVIEW).includes('https://sisaket.doae.go.th'), 'SYSTEM_OVERVIEW must link to https://sisaket.doae.go.th');
 assert(!JSON.stringify(SYSTEM_OVERVIEW).includes('ข้าวขาวดอกมะลิ 105'), 'Overview platform info must NOT hardcode the 12-crop list');
 
@@ -431,18 +431,19 @@ const sourceModalSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'module
 assert(sysModalSrc.includes('<ModalCloseButton'), 'SystemInfoModals must use canonical ModalCloseButton');
 assert(districtModalSrc.includes('<ModalCloseButton'), 'DistrictUpdateModal must use canonical ModalCloseButton');
 assert(sourceModalSrc.includes('<ModalCloseButton'), 'SourceAttributionModal must use canonical ModalCloseButton');
-assert(sysModalSrc.includes('ModalHeadingIcon'), 'SystemInfoModals must render a leading icon before the modal heading');
+assert(sysModalSrc.includes('ModalHeadingIcon') && sysModalSrc.includes('w-6 h-6 ${modalIconColor}') && sysModalSrc.includes('flex items-center gap-3 min-w-0'), 'SystemInfoModals must render a 24px (w-6 h-6) leading icon with gap-3 before the modal heading matching other system modals');
 assert(!sysModalSrc.includes('border-b border-slate-200') && !sysModalSrc.includes('border-t border-slate-200'), 'SystemInfoModals must NOT render top or bottom divider border lines');
 assert(sysModalSrc.includes('© 2569 กรมส่งเสริมการเกษตร'), 'SystemInfoModals must retain clean credit line at modal bottom');
-console.log('✅ Test 18 Passed: Unified rose ModalCloseButton, leading header icons & zero top/bottom modal divider lines verified');
+assert(sysModalSrc.includes('bg-gradient-to-b from-white to-transparent') && sysModalSrc.includes('bg-gradient-to-t from-white to-transparent'), 'SystemInfoModals must render soft white scroll-edge gradients to avoid harsh top/bottom text cut lines');
+console.log('✅ Test 18 Passed: Unified rose ModalCloseButton, 24px leading icons, zero divider lines & soft scroll-edge fades verified');
 
-// Test 19: Official Executive Pure-White Web Footer Across All 6 Routes (v2.42.0)
+// Test 19: Seamless Ground-Matched Official Web Footer Across All 6 Routes (v2.43.0)
 const siteFooterPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'SiteFooter.jsx');
 assert(fs.existsSync(siteFooterPath), 'src/shared/components/SiteFooter.jsx must exist as shared official web footer');
 const siteFooterSrc = fs.readFileSync(siteFooterPath, 'utf8');
 assert(
-  siteFooterSrc.includes('<footer') && siteFooterSrc.includes('bg-white') && siteFooterSrc.includes('/doae_logo.png'),
-  'SiteFooter must render pure-white official executive footer with authentic DOAE emblem'
+  siteFooterSrc.includes('<footer') && siteFooterSrc.includes('bg-transparent') && !siteFooterSrc.includes('bg-white') && siteFooterSrc.includes('border-slate-200/50') && siteFooterSrc.includes('/doae_logo.png'),
+  'SiteFooter must blend seamlessly into #F4F6FA ground (bg-transparent, no white band, faint inner divider, authentic DOAE emblem)'
 );
 assert(
   siteFooterSrc.includes('https://sisaket.doae.go.th') && siteFooterSrc.includes('SYSTEM_RELEASE') && siteFooterSrc.includes('© 2569 กรมส่งเสริมการเกษตร'),
@@ -461,5 +462,21 @@ for (const rel of sixRouteModules) {
   assert(src.includes('<SiteFooter'), `${rel} must render shared official <SiteFooter />`);
 }
 console.log('✅ Test 19 Passed: Official executive pure-white SiteFooter mounted across all 6 route modules verified');
+
+// Test 20: Anti-White-Screen Resilience (RouteErrorBoundary, vite:preloadError, Curtain Safety Timeout & GISTDA Null-Safe Formatting) (v2.43.0)
+const errBoundaryPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'RouteErrorBoundary.jsx');
+assert(fs.existsSync(errBoundaryPath), 'RouteErrorBoundary.jsx must exist to prevent blank white screens');
+const errBoundarySrc = fs.readFileSync(errBoundaryPath, 'utf8');
+assert(errBoundarySrc.includes('getDerivedStateFromError') && errBoundarySrc.includes('retryDynamicImport'), 'RouteErrorBoundary.jsx must implement React ErrorBoundary and retryDynamicImport');
+const mainJsxSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.jsx'), 'utf8');
+assert(mainJsxSrc.includes('vite:preloadError'), 'src/main.jsx must handle vite:preloadError for seamless post-deploy chunk recovery');
+assert(rootAppSrc.includes('<RouteErrorBoundary') && rootAppSrc.includes('retryDynamicImport'), 'src/App.jsx must wrap routes with RouteErrorBoundary and retryDynamicImport');
+const routeTransSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared', 'hooks', 'useRouteTransition.js'), 'utf8');
+assert(routeTransSrc.includes('MAX_CURTAIN_MS') && routeTransSrc.includes('dismissCurtain'), 'useRouteTransition must enforce MAX_CURTAIN_MS safety timeout and expose dismissCurtain');
+assert(rootAppSrc.includes('const [initialRoute] = useState('), 'src/App.jsx must freeze initialRoute once via useState so pushState never resets route transition timers');
+assert(!routeTransSrc.includes('[clearTimers, initialRoute]'), 'useRouteTransition must NEVER place initialRoute in the clearTimers useEffect dependency array');
+const envDistrictChartSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'environment', 'components', 'EnvironmentDistrictChartCard.jsx'), 'utf8');
+assert(envDistrictChartSrc.includes('Number.isFinite(d.pm10)'), 'EnvironmentDistrictChartCard must guard d.pm10 with Number.isFinite before formatting so GISTDA mode never crashes');
+console.log('✅ Test 20 Passed: Anti-white-screen resilience (ErrorBoundary, preloadError, curtain timeout, GISTDA null-safety) verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');

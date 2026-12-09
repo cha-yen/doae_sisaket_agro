@@ -114,7 +114,7 @@ export default function EnvironmentHeader({
                       >
                         <span>อำเภอ{d.name}</span>
                         <span className={`text-xs tabular-nums ${active ? 'text-teal-100' : 'text-slate-400'}`}>
-                          {d.pm25.toFixed(1)} µg/m³
+                          {Number.isFinite(d.pm25) ? d.pm25.toFixed(1) : '-'} µg/m³
                         </span>
                       </button>
                     );

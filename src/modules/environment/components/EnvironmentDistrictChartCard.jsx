@@ -37,11 +37,15 @@ export default function EnvironmentDistrictChartCard({ districts, selectedDistri
           const idx = params?.[0]?.dataIndex ?? 0;
           const d = ordered[idx];
           if (!d) return '';
+          const pm25Txt = Number.isFinite(d.pm25) ? d.pm25.toFixed(1) : '-';
+          const subLine = Number.isFinite(d.pm10)
+            ? `PM10: ${d.pm10.toFixed(1)} µg/m³ · US AQI: ${d.usAqi ?? '-'}`
+            : `เฉลี่ย 24 ชม.: ${Number.isFinite(d.pm25Avg24hr) ? d.pm25Avg24hr.toFixed(1) : pm25Txt} µg/m³ (GISTDA)`;
           return `
             <div style="font-family:'Noto Sans Thai',sans-serif;min-width:185px;">
               <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">อำเภอ${d.name}</div>
-              <div style="font-size:12.5px;color:${d.level?.color || '#0f172a'};font-weight:700;">PM2.5: ${d.pm25.toFixed(1)} µg/m³ (${d.level?.label || ''})</div>
-              <div style="font-size:12px;color:#475569;margin-top:2px;">PM10: ${d.pm10.toFixed(1)} µg/m³ · US AQI: ${d.usAqi}</div>
+              <div style="font-size:12.5px;color:${d.level?.color || '#0f172a'};font-weight:700;">PM2.5: ${pm25Txt} µg/m³ (${d.level?.label || ''})</div>
+              <div style="font-size:12px;color:#475569;margin-top:2px;">${subLine}</div>
             </div>
           `;
         }

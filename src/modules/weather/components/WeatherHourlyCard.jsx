@@ -37,15 +37,15 @@ export default function WeatherHourlyCard({ districtName, hourly24, isReady }) {
               <div style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#334155;">
                 <div style="display:flex;justify-content:space-between;gap:12px;">
                   <span>อุณหภูมิ</span>
-                  <strong style="color:#d97706;">${h.temp.toFixed(1)}°C</strong>
+                  <strong style="color:#d97706;">${Number.isFinite(h.temp) ? h.temp.toFixed(1) : '-'}°C</strong>
                 </div>
                 <div style="display:flex;justify-content:space-between;gap:12px;">
                   <span>โอกาสเกิดฝน</span>
-                  <strong style="color:#0284c7;">${h.rainProb}%</strong>
+                  <strong style="color:#0284c7;">${h.rainProb ?? '-'}%</strong>
                 </div>
                 <div style="display:flex;justify-content:space-between;gap:12px;">
                   <span>ปริมาณฝน</span>
-                  <strong style="color:#0f766e;">${h.rainMm.toFixed(1)} มม.</strong>
+                  <strong style="color:#0f766e;">${Number.isFinite(h.rainMm) ? h.rainMm.toFixed(1) : '-'} มม.</strong>
                 </div>
               </div>
             </div>
