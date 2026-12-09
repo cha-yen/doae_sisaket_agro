@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CheckCircle2 } from 'lucide-react';
 import ScreenLoaderOverlay from '../../shared/components/ScreenLoaderOverlay';
 import SystemInfoModals from '../../shared/components/SystemInfoModals';
+import SiteFooter from '../../shared/components/SiteFooter';
 import EnvironmentHeader from './components/EnvironmentHeader';
 import EnvironmentKpiGrid from './components/EnvironmentKpiGrid';
 import EnvironmentTrendCard from './components/EnvironmentTrendCard';
@@ -178,7 +179,7 @@ export default function EnvironmentModule({
   const isReady = !activeLoading && Boolean(activePayload) && !curtainActive;
 
   return (
-    <div className="print-root min-h-screen pb-14 bg-[#F4F6FA] text-slate-800">
+    <div className="print-root min-h-screen bg-[#F4F6FA] text-slate-800 flex flex-col">
       <ScreenLoaderOverlay
         show={!curtainManaged && loading && !envData}
         type="main"
@@ -201,7 +202,7 @@ export default function EnvironmentModule({
         onOpenModal={setModalType}
       />
 
-      <main className="max-w-[1560px] mx-auto px-4 lg:px-8 pt-2 space-y-6">
+      <main className="max-w-[1560px] w-full mx-auto px-4 lg:px-8 pt-2 space-y-6 flex-1">
         {isGistda && gistdaErrorMsg && !gistdaData ? (
           <div className="exec-card-light rounded-3xl p-8 text-center space-y-3">
             <div className="text-base font-bold text-slate-800">ไม่สามารถโหลดข้อมูลดาวเทียม GISTDA (เช็คฝุ่น) ได้</div>
@@ -273,14 +274,13 @@ export default function EnvironmentModule({
           </>
         )}
 
-        <footer className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-400 font-medium">
-          <span>กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ</span>
-          <span>
-            {activePayload?.fetchedAtThai ? `ข้อมูล ณ ${activePayload.fetchedAtThai} · ` : ''}
-            {isGistda ? 'GISTDA เช็คฝุ่น (ดาวเทียมระดับอำเภอ)' : 'Open-Meteo Air Quality API'} · เกณฑ์กรมควบคุมมลพิษ 37.5 µg/m³ · © 2569 กรมส่งเสริมการเกษตร
-          </span>
-        </footer>
       </main>
+
+      <SiteFooter
+        pageContext="environment"
+        sourceNote={`${activePayload?.fetchedAtThai ? `ข้อมูล ณ ${activePayload.fetchedAtThai} · ` : ''}${isGistda ? 'GISTDA เช็คฝุ่น (ดาวเทียมระดับอำเภอ)' : 'Open-Meteo Air Quality API'} · เกณฑ์กรมควบคุมมลพิษ 37.5 µg/m³`}
+        onOpenModal={setModalType}
+      />
 
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 no-print flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-2xl">
