@@ -9,9 +9,6 @@ export default function SiteFooter({
 }) {
   const isOverview = pageContext === 'overview';
   const isCrops = pageContext === 'crops';
-  const releaseTagHref = SYSTEM_RELEASE.publicRepoUrl
-    ? `${SYSTEM_RELEASE.publicRepoUrl.replace(/\/+$/, '')}/releases/tag/${SYSTEM_RELEASE.gitTag}`
-    : '';
 
   return (
     <footer className="mt-8 w-full bg-transparent text-slate-600">
@@ -98,21 +95,12 @@ export default function SiteFooter({
           <span className="leading-relaxed">
             {sourceNote || 'เผยแพร่เฉพาะข้อมูลสถิติระดับอำเภอตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562'}
           </span>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 shrink-0 tabular-nums">
-            {releaseTagHref ? (
-              <a
-                href={releaseTagHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-slate-500 hover:text-emerald-700 hover:underline underline-offset-2 transition-colors"
-              >
-                {SYSTEM_RELEASE.version}
-              </a>
-            ) : (
-              <span className="text-slate-500">{SYSTEM_RELEASE.version}</span>
-            )}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 shrink-0 tabular-nums">
+            <span>© 2569 สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร</span>
             <span aria-hidden="true">·</span>
-            <span>© 2569 กรมส่งเสริมการเกษตร</span>
+            <span>สงวนสิทธิ์ทุกประการ</span>
+            <span aria-hidden="true">·</span>
+            <span className="text-slate-500">{SYSTEM_RELEASE.version}</span>
           </div>
         </div>
       </div>
