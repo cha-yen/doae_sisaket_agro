@@ -1,7 +1,8 @@
 {
   "name": "doae_sisaket_agro",
   "private": true,
-  "version": "2.43.0",
+  "license": "UNLICENSED",
+  "version": "2.44.0",
   "description": "ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ สำนักงานเกษตรจังหวัดศรีสะเกษ (DOAE Sisaket Agro Data Center)",
   "type": "module",
   "scripts": {

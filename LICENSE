@@ -1,0 +1,45 @@
+Copyright (c) 2026 Sisaket Provincial Agricultural Extension Office,
+Department of Agricultural Extension (DOAE), Thailand.
+All Rights Reserved.
+
+ลิขสิทธิ์ © 2569 สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร
+สงวนสิทธิ์ทุกประการ (All Rights Reserved — Source-Available)
+
+================================================================================
+TERMS OF USE (ENGLISH)
+================================================================================
+
+This repository is made publicly visible on GitHub strictly for transparency,
+technical review, version history verification, and portfolio showcase.
+
+NO LICENSE IS GRANTED. Except as expressly permitted under the GitHub Terms of
+Service (viewing and forking on GitHub), no person or organization may copy,
+modify, adapt, merge, publish, distribute, sublicense, deploy, host, or use
+this source code, in whole or in part, for commercial or non-commercial
+purposes, without prior written permission from the copyright holder.
+
+Third-Party Open-Source Software:
+External open-source libraries used in building this system (such as React,
+Vite, Tailwind CSS, Apache ECharts, Lucide Icons, ExcelJS, and SheetJS) remain
+the intellectual property of their respective authors and are governed solely
+by their original licenses (MIT, Apache-2.0, ISC). Those third-party licenses
+do NOT apply to the proprietary source code of this application.
+
+================================================================================
+เงื่อนไขด้านลิขสิทธิ์ (ภาษาไทย)
+================================================================================
+
+คลังซอร์สโค้ดนี้เปิดเผยเป็นสาธารณะบน GitHub เพื่อความโปร่งใส การตรวจสอบทางเทคนิค
+การอ้างอิงประวัติรุ่นเวอร์ชัน และการแสดงผลงานเท่านั้น มิใช่ซอฟต์แวร์โอเพนซอร์ส (ไม่ใช่ MIT)
+
+สงวนสิทธิ์ทุกประการ: ห้ามมิให้บุคคลหรือหน่วยงานใดคัดลอก ดัดแปลง แก้ไข เผยแพร่ต่อ
+แจกจ่าย นำไปติดตั้งใช้งานจริง (Deploy) หรือใช้ประโยชน์ไม่ว่าทั้งหมดหรือบางส่วน
+ทั้งในเชิงพาณิชย์และไม่ใช่เชิงพาณิชย์ โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษรล่วงหน้าจาก
+เจ้าของลิขสิทธิ์
+
+ซอฟต์แวร์โอเพนซอร์สภายนอก (Third-Party OSS):
+ไลบรารีภายนอกที่นำมาใช้ประกอบการพัฒนา (เช่น React, Vite, Tailwind CSS,
+Apache ECharts, Lucide Icons, ExcelJS, SheetJS) ยังคงอยู่ภายใต้สัญญาอนุญาตต้นฉบับ
+(MIT / Apache-2.0 / ISC) ของผู้พัฒนาแต่ละโครงการ ซึ่งไม่ครอบคลุมถึงซอร์สโค้ดหลักของระบบนี้
+
+Official Agency Website: https://sisaket.doae.go.th
