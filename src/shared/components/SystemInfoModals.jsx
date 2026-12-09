@@ -31,9 +31,6 @@ export default function SystemInfoModals({
 
   const isOverview = pageContext === 'overview' || !MODULE_LICENSES[pageContext];
   const moduleLicense = MODULE_LICENSES[pageContext] || MODULE_LICENSES.crops;
-  const releaseTagHref = SYSTEM_RELEASE.publicRepoUrl
-    ? `${SYSTEM_RELEASE.publicRepoUrl.replace(/\/+$/, '')}/releases/tag/${SYSTEM_RELEASE.gitTag}`
-    : '';
 
   const modalHeading =
     activeModal === 'manual'
@@ -186,21 +183,9 @@ export default function SystemInfoModals({
                     <h4 className="font-bold text-slate-900 text-sm sm:text-[15px]">
                       ข้อมูลรุ่นเวอร์ชันและการเผยแพร่
                     </h4>
-                    {releaseTagHref ? (
-                      <a
-                        href={releaseTagHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 tabular-nums"
-                      >
-                        <span>Tag {SYSTEM_RELEASE.gitTag}</span>
-                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                      </a>
-                    ) : (
-                      <span className="text-xs font-semibold text-slate-500 tabular-nums">
-                        Release Tag {SYSTEM_RELEASE.gitTag}
-                      </span>
-                    )}
+                    <span className="text-xs font-semibold text-slate-500 tabular-nums">
+                      Tag {SYSTEM_RELEASE.gitTag}
+                    </span>
                   </div>
 
                   <dl className="space-y-2.5">
@@ -216,6 +201,28 @@ export default function SystemInfoModals({
                       <dt className="font-semibold text-slate-500">วันที่เผยแพร่รุ่นล่าสุด</dt>
                       <dd className="text-slate-800">{SYSTEM_RELEASE.releasedThai} ({SYSTEM_RELEASE.environmentLabel})</dd>
                     </div>
+                    {SYSTEM_RELEASE.publicRepoUrl && (
+                      <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
+                        <dt className="font-semibold text-slate-500">GitHub</dt>
+                        <dd>
+                          <a
+                            href={SYSTEM_RELEASE.publicRepoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 font-medium text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 transition"
+                          >
+                            <img
+                              src="/icons/github.svg"
+                              alt=""
+                              aria-hidden="true"
+                              className="w-4 h-4 object-contain shrink-0 select-none"
+                            />
+                            <span>{SYSTEM_RELEASE.publicRepoDisplay}</span>
+                            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                          </a>
+                        </dd>
+                      </div>
+                    )}
                     <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
                       <dt className="font-semibold text-slate-500">ลิขสิทธิ์ซอร์สโค้ด</dt>
                       <dd className="space-y-1">
