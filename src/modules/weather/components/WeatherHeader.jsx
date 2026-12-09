@@ -85,7 +85,7 @@ export default function WeatherHeader({
                       >
                         <span>อำเภอ{d.name}</span>
                         <span className={`text-xs tabular-nums ${active ? 'text-sky-100' : 'text-slate-400'}`}>
-                          {d.temp.toFixed(1)}°
+                          {Number.isFinite(d.temp) ? `${d.temp.toFixed(1)}°` : '-'}
                         </span>
                       </button>
                     );

@@ -41,15 +41,15 @@ export default function WeatherSevenDayCard({ districtName, forecast7d, isReady 
               <div style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#334155;">
                 <div style="display:flex;justify-content:space-between;gap:12px;">
                   <span>อุณหภูมิสูงสุด / ต่ำสุด</span>
-                  <strong style="color:#0f172a;">${d.tempMax.toFixed(1)}° / ${d.tempMin.toFixed(1)}°C</strong>
+                  <strong style="color:#0f172a;">${Number.isFinite(d.tempMax) ? d.tempMax.toFixed(1) : '-'}° / ${Number.isFinite(d.tempMin) ? d.tempMin.toFixed(1) : '-'}°C</strong>
                 </div>
                 <div style="display:flex;justify-content:space-between;gap:12px;">
                   <span>ปริมาณฝนคาดการณ์</span>
-                  <strong style="color:#0284c7;">${d.rainMm.toFixed(1)} มม.</strong>
+                  <strong style="color:#0284c7;">${Number.isFinite(d.rainMm) ? d.rainMm.toFixed(1) : '-'} มม.</strong>
                 </div>
                 <div style="display:flex;justify-content:space-between;gap:12px;">
                   <span>โอกาสเกิดฝน</span>
-                  <strong style="color:#0f766e;">${d.rainProb}%</strong>
+                  <strong style="color:#0f766e;">${d.rainProb ?? '-'}%</strong>
                 </div>
               </div>
             </div>

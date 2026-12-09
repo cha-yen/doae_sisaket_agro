@@ -126,11 +126,16 @@ assert(codeGs.includes('extractFormIdFromUrl_'), 'Code.gs must provide extractFo
 console.log('✓ Code.gs has dimension protection, formId auto-extraction, and dynamically accepts spreadsheetId');
 
 const vercelJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf-8'));
-assert(Array.isArray(vercelJson.headers) && vercelJson.headers.length > 0, 'vercel.json must define security headers');
-assert(Array.isArray(vercelJson.rewrites) && vercelJson.rewrites.length >= 2, 'vercel.json must define /api rewrites');
-console.log('✓ vercel.json contains security headers and API rewrites');
+assert(Array.isArray(vercelJson.headers) && vercelJson.headers.length >= 3, 'vercel.json must define security headers and cache-control headers for HTML and immutable assets');
+const vercelHeadersText = JSON.stringify(vercelJson.headers);
+assert(vercelHeadersText.includes('no-cache') && vercelHeadersText.includes('immutable'), 'vercel.json must disable stale HTML caching (no-cache) and enable immutable caching for hashed /assets/');
+assert(Array.isArray(vercelJson.rewrites) && vercelJson.rewrites.length >= 4, 'vercel.json must define /api rewrites and SPA fallback rewrite');
+const spaRewrite = vercelJson.rewrites.find(r => r.destination === '/index.html');
+assert(spaRewrite && spaRewrite.source.includes('assets/'), 'vercel.json SPA fallback rewrite must exclude /assets/ so missing JS chunks never return text/html');
+console.log('✓ vercel.json contains security headers, no-cache HTML / immutable assets headers, and safe SPA rewrites');
 
 const viteConfig = fs.readFileSync(path.join(__dirname, '..', 'vite.config.js'), 'utf-8');
+assert(viteConfig.includes("base: '/'"), "vite.config.js must use absolute root base: '/' so SPA sub-routes never break relative chunk imports");
 assert(viteConfig.includes('sourcemap: false'), 'vite.config.js must disable sourcemap in production');
 assert(viteConfig.includes('loadEnv'), 'vite.config.js must use loadEnv to load .env dynamically');
 assert(!HARDCODED_GAS_ID_RE.test(viteConfig),
@@ -145,6 +150,7 @@ const srcFiles = [
   'shared/constants/pageAttribution.js',
   'shared/components/EChartBox.jsx',
   'shared/components/LicenseSpecBlock.jsx',
+  'shared/components/RouteErrorBoundary.jsx',
   'shared/components/SystemInfoModals.jsx',
   'shared/components/Tooltip.jsx',
   'modules/crops/CropsModule.jsx',

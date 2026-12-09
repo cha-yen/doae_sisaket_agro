@@ -146,9 +146,10 @@ export default function EnvironmentModule({
   const handleChangeSourceMode = useCallback(mode => {
     setSourceMode(mode);
     if (mode === 'gistda') {
+      if (!gistdaData) setGistdaLoading(true);
       fetchGistda(false);
     }
-  }, [fetchGistda]);
+  }, [fetchGistda, gistdaData]);
 
   const handleRefresh = useCallback(() => {
     if (cooldown > 0) return;

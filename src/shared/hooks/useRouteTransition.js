@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 export const MIN_CURTAIN_MS = 1000;
 export const CURTAIN_COVER_MS = 220;
 export const BACK_FADE_MS = 150;
+export const MAX_CURTAIN_MS = 10000;
 
 export const VALID_ROUTES = new Set(['/', '/crops', '/weather', '/environment', '/water', '/market']);
 
@@ -42,6 +43,7 @@ export function useRouteTransition(initialRoute) {
   const curtainStartRef = useRef(Date.now());
   const swapTimerRef = useRef(null);
   const liftTimerRef = useRef(null);
+  const safetyTimerRef = useRef(null);
 
   const clearTimers = useCallback(() => {
     if (swapTimerRef.current) {
@@ -52,9 +54,25 @@ export function useRouteTransition(initialRoute) {
       clearTimeout(liftTimerRef.current);
       liftTimerRef.current = null;
     }
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
   }, []);
 
-  useEffect(() => clearTimers, [clearTimers]);
+  const dismissCurtain = useCallback(() => {
+    clearTimers();
+    setCurtain(prev => (prev.active ? { ...prev, active: false, immediate: false } : prev));
+  }, [clearTimers]);
+
+  useEffect(() => {
+    if (initialRoute !== '/') {
+      safetyTimerRef.current = setTimeout(() => {
+        setCurtain(prev => (prev.active ? { ...prev, active: false, immediate: false } : prev));
+      }, MAX_CURTAIN_MS);
+    }
+    return clearTimers;
+  }, [clearTimers, initialRoute]);
 
   const transitionTo = useCallback(nextRoute => {
     setRoute(nextRoute);
@@ -89,6 +107,11 @@ export function useRouteTransition(initialRoute) {
       setDisplayedRoute(nextRoute);
       if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'instant' });
     }, CURTAIN_COVER_MS);
+
+    safetyTimerRef.current = setTimeout(() => {
+      if (navIdRef.current !== currentNavId) return;
+      setCurtain(prev => (prev.active ? { ...prev, active: false, immediate: false } : prev));
+    }, MAX_CURTAIN_MS);
   }, [clearTimers, displayedRoute]);
 
   const notifyRouteReady = useCallback(() => {
@@ -97,6 +120,10 @@ export function useRouteTransition(initialRoute) {
     const remaining = Math.max(0, MIN_CURTAIN_MS - elapsed);
 
     if (liftTimerRef.current) clearTimeout(liftTimerRef.current);
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
     liftTimerRef.current = setTimeout(() => {
       if (navIdRef.current !== currentNavId) return;
       setCurtain(prev => ({ ...prev, active: false, immediate: false }));
@@ -109,6 +136,7 @@ export function useRouteTransition(initialRoute) {
     isLeaving,
     curtain,
     transitionTo,
-    notifyRouteReady
+    notifyRouteReady,
+    dismissCurtain
   };
 }

@@ -74,6 +74,7 @@ const requiredFeatureSlicedPaths = [
   'src/shared/components/WelcomeSplashScreen.jsx',
   'src/shared/components/LicenseSpecBlock.jsx',
   'src/shared/components/ModalCloseButton.jsx',
+  'src/shared/components/RouteErrorBoundary.jsx',
   'src/shared/components/SiteFooter.jsx',
   'src/shared/components/SystemInfoModals.jsx',
   'src/shared/constants/districts22.js',

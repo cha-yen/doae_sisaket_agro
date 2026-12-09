@@ -76,8 +76,8 @@ assert(!/^\s*\/\/|^\s*\/\*|\*\//m.test(agroApiSrc), 'api/agro.js must obey Zero 
 
 const vercelCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf-8'));
 const agroRewriteIdx = vercelCfg.rewrites.findIndex(r => r.source === '/api/agro');
-const catchAllIdx = vercelCfg.rewrites.findIndex(r => r.source === '/(.*)');
-assert(agroRewriteIdx !== -1 && agroRewriteIdx < catchAllIdx, 'vercel.json must route /api/agro before catch-all rewrite');
+const catchAllIdx = vercelCfg.rewrites.findIndex(r => r.destination === '/index.html');
+assert(agroRewriteIdx !== -1 && catchAllIdx !== -1 && agroRewriteIdx < catchAllIdx, 'vercel.json must route /api/agro before SPA catch-all rewrite');
 
 const viteCfgSrc = fs.readFileSync(path.join(ROOT, 'vite.config.js'), 'utf-8');
 assert(viteCfgSrc.includes('/api/agro'), 'vite.config.js devApiMiddleware must mirror /api/agro locally');
