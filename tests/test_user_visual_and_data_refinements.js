@@ -144,8 +144,17 @@ const {
   MODULE_LICENSES,
   PAGE_ATTRIBUTION
 } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.43.0', 'APP_VERSION must be v2.43.0');
-assert(SYSTEM_RELEASE && SYSTEM_RELEASE.version === 'v2.43.0' && SYSTEM_RELEASE.gasVersion === 'v2.25.0' && SYSTEM_RELEASE.gitTag === 'v2.43.0' && SYSTEM_RELEASE.publicRepoUrl === 'https://github.com/cha-yen/doae_sisaket_agro', 'SYSTEM_RELEASE must define v2.43.0, GAS v2.25.0, gitTag & publicRepoUrl');
+assert.strictEqual(APP_VERSION, 'v2.44.0', 'APP_VERSION must be v2.44.0');
+assert(
+  SYSTEM_RELEASE &&
+  SYSTEM_RELEASE.version === 'v2.44.0' &&
+  SYSTEM_RELEASE.gasVersion === 'v2.25.0' &&
+  SYSTEM_RELEASE.gitTag === 'v2.44.0' &&
+  SYSTEM_RELEASE.publicRepoUrl === 'https://github.com/cha-yen/doae_sisaket_agro' &&
+  SYSTEM_RELEASE.sourceCodeLicense.includes('All Rights Reserved') &&
+  SYSTEM_RELEASE.sourceCodeNotice.includes('ห้ามคัดลอก'),
+  'SYSTEM_RELEASE must define v2.44.0, GAS v2.25.0, gitTag, publicRepoUrl, and explicit All Rights Reserved source-code terms'
+);
 assert(SYSTEM_OVERVIEW && JSON.stringify(SYSTEM_OVERVIEW).includes('https://sisaket.doae.go.th'), 'SYSTEM_OVERVIEW must link to https://sisaket.doae.go.th');
 assert(!JSON.stringify(SYSTEM_OVERVIEW).includes('ข้าวขาวดอกมะลิ 105'), 'Overview platform info must NOT hardcode the 12-crop list');
 
@@ -166,7 +175,13 @@ assert(!MODULE_LICENSES.water.seal && !MODULE_LICENSES.market.seal && !MODULE_LI
 assert(JSON.stringify(MODULE_LICENSES.crops).includes('https://tinyurl.com/ssk-crop'), 'Crops license must link to official planting survey reference');
 assert(JSON.stringify(MODULE_LICENSES.weather).includes('https://open-meteo.com/en/licence'), 'Weather license must cite Open-Meteo licence');
 assert(JSON.stringify(MODULE_LICENSES.environment).includes('https://www.pcd.go.th/') && JSON.stringify(MODULE_LICENSES.environment).includes('GISTDA'), 'Environment license must cite Thai PCD and GISTDA');
-assert(JSON.stringify(MODULE_LICENSES.software).includes('React') && JSON.stringify(MODULE_LICENSES.software).includes('Apache ECharts'), 'Software license entry must cover Open-Source Software dependencies');
+assert(
+  JSON.stringify(MODULE_LICENSES.software).includes('React') &&
+  JSON.stringify(MODULE_LICENSES.software).includes('Apache ECharts') &&
+  MODULE_LICENSES.software.moduleName.includes('Third-Party OSS') &&
+  MODULE_LICENSES.software.licenseMeta.usageTerms.includes('All Rights Reserved'),
+  'Software license entry must cover Third-Party OSS dependencies while explicitly clarifying that application source code is All Rights Reserved'
+);
 assert(PAGE_ATTRIBUTION.overview && PAGE_ATTRIBUTION.crops && PAGE_ATTRIBUTION.weather && PAGE_ATTRIBUTION.environment && PAGE_ATTRIBUTION.water && PAGE_ATTRIBUTION.market, 'PAGE_ATTRIBUTION must stay mapped for all 6 routes');
 
 const sysModalSrcCheck = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared', 'components', 'SystemInfoModals.jsx'), 'utf8');
@@ -433,11 +448,11 @@ assert(districtModalSrc.includes('<ModalCloseButton'), 'DistrictUpdateModal must
 assert(sourceModalSrc.includes('<ModalCloseButton'), 'SourceAttributionModal must use canonical ModalCloseButton');
 assert(sysModalSrc.includes('ModalHeadingIcon') && sysModalSrc.includes('w-6 h-6 ${modalIconColor}') && sysModalSrc.includes('flex items-center gap-3 min-w-0'), 'SystemInfoModals must render a 24px (w-6 h-6) leading icon with gap-3 before the modal heading matching other system modals');
 assert(!sysModalSrc.includes('border-b border-slate-200') && !sysModalSrc.includes('border-t border-slate-200'), 'SystemInfoModals must NOT render top or bottom divider border lines');
-assert(sysModalSrc.includes('© 2569 กรมส่งเสริมการเกษตร'), 'SystemInfoModals must retain clean credit line at modal bottom');
+assert(sysModalSrc.includes('© 2569 กรมส่งเสริมการเกษตร') && sysModalSrc.includes('สงวนสิทธิ์ทุกประการ') && sysModalSrc.includes('ลิขสิทธิ์ซอร์สโค้ด'), 'SystemInfoModals must display All Rights Reserved source-code license row and reserved-rights credit line');
 assert(sysModalSrc.includes('bg-gradient-to-b from-white to-transparent') && sysModalSrc.includes('bg-gradient-to-t from-white to-transparent'), 'SystemInfoModals must render soft white scroll-edge gradients to avoid harsh top/bottom text cut lines');
-console.log('✅ Test 18 Passed: Unified rose ModalCloseButton, 24px leading icons, zero divider lines & soft scroll-edge fades verified');
+console.log('✅ Test 18 Passed: Unified rose ModalCloseButton, 24px leading icons, zero divider lines, soft scroll-edge fades & All Rights Reserved notice verified');
 
-// Test 19: Seamless Ground-Matched Official Web Footer Across All 6 Routes (v2.43.0)
+// Test 19: Seamless Ground-Matched Official Web Footer Across All 6 Routes (v2.44.0)
 const siteFooterPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'SiteFooter.jsx');
 assert(fs.existsSync(siteFooterPath), 'src/shared/components/SiteFooter.jsx must exist as shared official web footer');
 const siteFooterSrc = fs.readFileSync(siteFooterPath, 'utf8');
@@ -446,8 +461,12 @@ assert(
   'SiteFooter must blend seamlessly into #F4F6FA ground (bg-transparent, no white band, faint inner divider, authentic DOAE emblem)'
 );
 assert(
-  siteFooterSrc.includes('https://sisaket.doae.go.th') && siteFooterSrc.includes('SYSTEM_RELEASE') && siteFooterSrc.includes('© 2569 กรมส่งเสริมการเกษตร'),
-  'SiteFooter must include official agency website link, SYSTEM_RELEASE version tag, and DOAE copyright'
+  siteFooterSrc.includes('https://sisaket.doae.go.th') &&
+  siteFooterSrc.includes('SYSTEM_RELEASE') &&
+  siteFooterSrc.includes('© 2569 สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร') &&
+  siteFooterSrc.includes('สงวนสิทธิ์ทุกประการ') &&
+  !siteFooterSrc.includes('releases/tag/'),
+  'SiteFooter must show formal DOAE Sisaket All Rights Reserved copyright with plain version text (no external GitHub releases link)'
 );
 const sixRouteModules = [
   'src/modules/overview/OverviewModule.jsx',

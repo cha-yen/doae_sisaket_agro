@@ -73,6 +73,21 @@ for (const docInfo of [
 }
 console.log('✓ .env.example and README.md use clean placeholders with zero live API URLs or personal phones');
 
+const licensePath = path.join(__dirname, '..', 'LICENSE');
+assert(fs.existsSync(licensePath), 'Repository root must contain formal LICENSE file (All Rights Reserved)');
+const licenseText = fs.readFileSync(licensePath, 'utf-8');
+assert(
+  licenseText.includes('All Rights Reserved') && licenseText.includes('สงวนสิทธิ์ทุกประการ'),
+  'LICENSE must explicitly declare All Rights Reserved in English and Thai'
+);
+const pkgJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf-8'));
+assert(pkgJson.private === true && pkgJson.license === 'UNLICENSED', 'package.json must set private: true and license: UNLICENSED');
+assert(
+  readmeContent.includes('All Rights Reserved') && readmeContent.includes('สงวนสิทธิ์ทุกประการ'),
+  'README.md must clearly declare All Rights Reserved source-code copyright notice'
+);
+console.log('✓ Formal All Rights Reserved LICENSE, UNLICENSED package.json, and README copyright notice verified');
+
 const { ENV_KEYS, requireEnv, getPublicApiRegistry } = await import('../api/_envConfig.js');
 assert(ENV_KEYS.OPEN_METEO_WEATHER_URL === 'OPEN_METEO_WEATHER_URL', 'ENV_KEYS must export OPEN_METEO_WEATHER_URL');
 assert.throws(
