@@ -40,6 +40,7 @@ export function useRouteTransition(initialRoute) {
   );
 
   const navIdRef = useRef(0);
+  const initialRouteRef = useRef(initialRoute);
   const curtainStartRef = useRef(Date.now());
   const swapTimerRef = useRef(null);
   const liftTimerRef = useRef(null);
@@ -62,21 +63,27 @@ export function useRouteTransition(initialRoute) {
 
   const dismissCurtain = useCallback(() => {
     clearTimers();
+    setIsLeaving(false);
     setCurtain(prev => (prev.active ? { ...prev, active: false, immediate: false } : prev));
   }, [clearTimers]);
 
   useEffect(() => {
-    if (initialRoute !== '/') {
+    if (initialRouteRef.current !== '/') {
       safetyTimerRef.current = setTimeout(() => {
         setCurtain(prev => (prev.active ? { ...prev, active: false, immediate: false } : prev));
       }, MAX_CURTAIN_MS);
     }
     return clearTimers;
-  }, [clearTimers, initialRoute]);
+  }, [clearTimers]);
 
   const transitionTo = useCallback(nextRoute => {
     setRoute(nextRoute);
-    if (nextRoute === displayedRoute) return;
+    if (nextRoute === displayedRoute) {
+      clearTimers();
+      setIsLeaving(false);
+      setCurtain(prev => (prev.active ? { ...prev, active: false, immediate: false } : prev));
+      return;
+    }
 
     clearTimers();
     navIdRef.current += 1;
