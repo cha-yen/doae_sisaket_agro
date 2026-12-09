@@ -14,8 +14,8 @@ export default function SiteFooter({
     : '';
 
   return (
-    <footer className="mt-10 w-full bg-white border-t border-slate-200/70 text-slate-600">
-      <div className="max-w-[1560px] mx-auto px-4 lg:px-8 py-6">
+    <footer className="mt-8 w-full bg-transparent text-slate-600">
+      <div className="max-w-[1560px] mx-auto px-4 lg:px-8 pt-4 pb-8">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex items-center gap-3.5 min-w-0">
             <img
@@ -94,7 +94,7 @@ export default function SiteFooter({
           </nav>
         </div>
 
-        <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400 font-medium">
+        <div className="mt-4 pt-3.5 border-t border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400 font-medium">
           <span className="leading-relaxed">
             {sourceNote || 'เผยแพร่เฉพาะข้อมูลสถิติระดับอำเภอตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562'}
           </span>

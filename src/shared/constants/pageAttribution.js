@@ -1,14 +1,14 @@
 export const SYSTEM_RELEASE = {
-  version: 'v2.42.0',
+  version: 'v2.43.0',
   gasVersion: 'v2.25.0',
   releasedThai: '9 ธ.ค. 2569',
-  gitTag: 'v2.42.0',
+  gitTag: 'v2.43.0',
   publicRepoUrl: 'https://github.com/cha-yen/doae_sisaket_agro',
   environmentLabel: 'Production',
   highlights: [
-    'เพิ่มไอคอนนำหน้าหัวข้อ Modal ทุกหน้าต่าง รวมปุ่มปิด X สี Rose เป็นมาตรฐานเดียวกันทั้งระบบ และตัดเส้นคั่นบน–ล่างออกเพื่อความสะอาดตา',
-    'เพิ่มแถบ Web Footer ทางการพื้นขาวสะอาดพร้อมตรา DOAE ลิงก์ด่วน และเลขเวอร์ชันครอบคลุมครบทั้ง 6 โมดูล',
-    'รักษามาตรฐาน Multi-Branch Git Flow และความปลอดภัยของ Public Repository อย่างเคร่งครัด'
+    'แก้ปัญหาจอขาวและโหลดไม่สำเร็จถาวรด้วย base "/", no-cache HTML บน Vercel, RouteErrorBoundary, vite:preloadError และ Null-Safe Formatting ในตัวเลือกทุกโมดูล',
+    'ปรับ Web Footer ให้กลมกลืนเป็นสีเดียวกับพื้นหลัง (#F4F6FA) ไร้แถบขาวตัด พร้อมคงเส้นแบ่งจางภายใน 1 เส้นอย่างลงตัว',
+    'ขยายไอคอนหน้าหัวข้อ Modal เป็น 24px ตามมาตรฐานระบบ พร้อมเพิ่ม Soft Scroll-Edge Fade ให้เลื่อนดูข้อมูลได้นุ่มนวลไร้เส้นตัด'
   ]
 };
 
