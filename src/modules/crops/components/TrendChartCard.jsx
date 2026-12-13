@@ -10,13 +10,16 @@ import {
   USERS_SVG,
   WHITE_TOOLTIP_BASE
 } from '../../../shared/constants/crops';
+import { createTrendXAxis } from '../utils/trendChartAxis';
+import { selectTrendHistory } from '../utils/trendChartHistory';
 
-export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls, subTextColor, gridLineColor, isReady }) {
+export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls, textColor, subTextColor, gridLineColor, isReady }) {
   const [trendMetric, setTrendMetric] = useState('all');
 
   const cumulativeSeries = useMemo(() => {
-    const hist = data?.history || [];
+    const hist = selectTrendHistory(data?.history);
     const labels = hist.map(h => h.month);
+    const xPositions = hist.map(h => h.xPosition);
     const areaPoints = [], hhPoints = [];
     let prevArea = 0, prevHH = 0;
     hist.forEach((h, idx) => {
@@ -31,7 +34,7 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
       prevArea = curArea;
       prevHH = curHH;
     });
-    return { labels, areaPoints, hhPoints };
+    return { labels, xPositions, areaPoints, hhPoints };
   }, [data, selectedDistrict, isAll]);
 
   const cumulativeLineOption = useMemo(() => {
@@ -51,21 +54,23 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
       return { min, max, interval: step };
     };
 
-    const buildWaveCurveData = (vals, stepsPerSegment = 48) => {
+    const buildWaveCurveData = (vals, positions, stepsPerSegment = 48) => {
       if (!vals || vals.length === 0) return [];
-      if (vals.length === 1) return [[-0.35, vals[0]], [0, vals[0]], [0.35, vals[0]]];
+      if (vals.length === 1) return [[positions[0] - 0.125, vals[0]], [positions[0], vals[0]], [positions[0] + 0.125, vals[0]]];
       const pts = [];
       for (let i = 0; i < vals.length - 1; i++) {
         const y0 = vals[i];
         const y1 = vals[i + 1];
+        const x0 = positions[i];
+        const x1 = positions[i + 1];
         for (let s = 0; s < stepsPerSegment; s++) {
           const t = s / stepsPerSegment;
           const u = (1 - Math.cos(Math.PI * t)) / 2;
           const wave = (1 - Math.cos(Math.PI * u)) / 2;
-          pts.push([Number((i + t).toFixed(4)), Number((y0 + (y1 - y0) * wave).toFixed(2))]);
+          pts.push([Number((x0 + (x1 - x0) * t).toFixed(4)), Number((y0 + (y1 - y0) * wave).toFixed(2))]);
         }
       }
-      pts.push([vals.length - 1, vals[vals.length - 1]]);
+      pts.push([positions[positions.length - 1], vals[vals.length - 1]]);
       return pts;
     };
 
@@ -129,7 +134,7 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
           tooltip: { show: false },
           lineStyle: { width: 4, color: '#10b981', cap: 'round', join: 'round' },
           areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(16, 185, 129, 0.28)' }, { offset: 1, color: 'rgba(16, 185, 129, 0.02)' }]) },
-          data: buildWaveCurveData(areaVals)
+          data: buildWaveCurveData(areaVals, cumulativeSeries.xPositions)
         });
       }
 
@@ -168,7 +173,7 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
         data: areaVals.map((v, idx) => {
           const isHigher = !(showArea && showHH) || getAreaRatio(idx) >= getHHRatio(idx);
           return {
-            value: [idx, v],
+            value: [cumulativeSeries.xPositions[idx], v],
             label: {
               position: isHigher ? 'top' : 'bottom',
               distance: isHigher ? 14 : 12
@@ -197,7 +202,7 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
               { offset: 1, color: 'rgba(245, 158, 11, 0.03)' }
             ])
           },
-          data: buildWaveCurveData(hhVals)
+          data: buildWaveCurveData(hhVals, cumulativeSeries.xPositions)
         });
       }
 
@@ -236,7 +241,7 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
         data: hhVals.map((v, idx) => {
           const isHigher = !(showArea && showHH) || getHHRatio(idx) > getAreaRatio(idx);
           return {
-            value: [idx, v],
+            value: [cumulativeSeries.xPositions[idx], v],
             label: {
               position: isHigher ? 'top' : 'bottom',
               distance: isHigher ? 14 : 12
@@ -246,17 +251,6 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
       });
     }
 
-    const monthCount = Math.max(1, cumulativeSeries.labels.length);
-    const xPad = monthCount === 1 ? 0.5 : Math.max(0.14, (monthCount - 1) * 0.14);
-    const xMin = -xPad;
-    const xMax = (monthCount - 1) + xPad;
-    const manyMonths = cumulativeSeries.labels.length > 6;
-    const shortMonthMap = {
-      'มกราคม': 'ม.ค.', 'กุมภาพันธ์': 'ก.พ.', 'มีนาคม': 'มี.ค.', 'เมษายน': 'เม.ย.',
-      'พฤษภาคม': 'พ.ค.', 'มิถุนายน': 'มิ.ย.', 'กรกฎาคม': 'ก.ค.', 'สิงหาคม': 'ส.ค.',
-      'กันยายน': 'ก.ย.', 'ตุลาคม': 'ต.ค.', 'พฤศจิกายน': 'พ.ย.', 'ธันวาคม': 'ธ.ค.'
-    };
-
     return {
       tooltip: {
         ...WHITE_TOOLTIP_BASE,
@@ -265,7 +259,9 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
         formatter: params => {
           const ptParam = params.find(p => p.seriesName === 'พื้นที่เพาะปลูก (ไร่)' || p.seriesName === 'เกษตรกร (ครัวเรือน)');
           if (!ptParam) return '';
-          const idx = Math.round(Array.isArray(ptParam.value) ? ptParam.value[0] : ptParam.dataIndex);
+          const xPosition = Math.round(Array.isArray(ptParam.value) ? ptParam.value[0] : cumulativeSeries.xPositions[ptParam.dataIndex]);
+          const idx = cumulativeSeries.xPositions.indexOf(xPosition);
+          if (idx < 0) return '';
           const month = cumulativeSeries.labels[idx] || '';
           const aVal = cumulativeSeries.areaPoints[idx]?.value || 0;
           const hVal = cumulativeSeries.hhPoints[idx]?.value || 0;
@@ -280,40 +276,13 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
         }
       },
       legend: { show: false },
-      grid: { left: 26, right: 26, top: 46, bottom: hasLowBottomLabel ? 42 : 28, containLabel: true },
-      xAxis: [
-        {
-          type: 'value',
-          min: xMin,
-          max: xMax,
-          interval: 1,
-          splitLine: { show: false },
-          axisLabel: {
-            color: subTextColor,
-            fontFamily: "'Noto Sans Thai', sans-serif",
-            fontWeight: 700,
-            margin: hasLowBottomLabel ? 36 : 14,
-            hideOverlap: true,
-            formatter: val => {
-              const idx = Math.round(val);
-              if (Math.abs(val - idx) > 0.01 || idx < 0 || idx >= cumulativeSeries.labels.length) return '';
-              const raw = cumulativeSeries.labels[idx];
-              if (!manyMonths) return raw;
-              const [m, y] = String(raw).split(/\s+/);
-              return `${shortMonthMap[m] || m} ${y ? y.slice(-2) : ''}`;
-            }
-          },
-          axisLine: { show: false },
-          axisTick: { show: false }
-        },
-        {
-          type: 'value',
-          min: xMin,
-          max: xMax,
-          show: false,
-          axisPointer: { show: false }
-        }
-      ],
+      grid: { left: 26, right: 26, top: 40, bottom: 40, containLabel: true },
+      xAxis: createTrendXAxis(
+        cumulativeSeries.labels,
+        cumulativeSeries.xPositions,
+        textColor,
+        hasLowBottomLabel ? 36 : 18
+      ),
       yAxis: [
         {
           type: 'value',
@@ -341,7 +310,7 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
       ],
       series: activeSeries
     };
-  }, [cumulativeSeries, trendMetric, subTextColor, gridLineColor]);
+  }, [cumulativeSeries, trendMetric, textColor, subTextColor, gridLineColor]);
 
   return (
     <div id="sec-cumulative" className={`rounded-3xl p-6 ${cardCls}`}>
@@ -387,7 +356,7 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
           </div>
         )}
       </div>
-      <EChartBox option={cumulativeLineOption} height="340px" isReady={isReady} />
+      <EChartBox option={cumulativeLineOption} height="420px" isReady={isReady} />
     </div>
   );
 }

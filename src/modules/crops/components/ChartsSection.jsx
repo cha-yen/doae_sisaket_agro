@@ -57,6 +57,7 @@ const ChartsSection = memo(function ChartsSection({ data, selectedDistrict, sele
         selectedDistrict={selectedDistrict}
         isAll={isAll}
         cardCls={cardCls}
+        textColor={textColor}
         subTextColor={subTextColor}
         gridLineColor={gridLineColor}
         isReady={isReady}
