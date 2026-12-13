@@ -12,7 +12,7 @@ const CONFIG = {
   get DEFAULT_FORM_URL() { return getScriptProp_('DEFAULT_FORM_URL', ''); },
   get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', 'https://doae-sisaket-agro.vercel.app/'); },
   TOTAL_DISTRICTS: 22,
-  SCRIPT_VERSION: 'v2.25.0',
+  SCRIPT_VERSION: 'v2.25.1',
   PLANTING_SURVEY_SHEET: 'ข้อมูลสำรวจการเพาะปลูก',
   get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', ''); },
   get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', ''); },
@@ -240,9 +240,11 @@ function clearMonthCache_(monthName, customSpreadsheetId) {
     const cache = CacheService.getScriptCache();
     const prefix = (customSpreadsheetId || 'def');
     const months = getAvailableMonths(customSpreadsheetId);
+    cache.remove('dash_v7_' + prefix + '_' + monthName);
     cache.remove('dash_v6_' + prefix + '_' + monthName);
     cache.remove('dash_v5_' + prefix + '_' + monthName);
     months.forEach(m => {
+      cache.remove('dash_v7_' + prefix + '_' + m);
       cache.remove('dash_v6_' + prefix + '_' + m);
       cache.remove('dash_v5_' + prefix + '_' + m);
       cache.remove('dash_v4_' + prefix + '_' + m);
