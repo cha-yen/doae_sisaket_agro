@@ -48,7 +48,7 @@ function getDashboardData(targetMonth, forceRefresh, customSpreadsheetId) {
   const selectedMonth = (targetMonth && months.includes(targetMonth)) ? targetMonth : (months[0] || currentMonth);
   const cache = CacheService.getScriptCache();
   const prefix = (customSpreadsheetId || 'def');
-  const cacheKey = 'dash_v6_' + prefix + '_' + selectedMonth;
+  const cacheKey = 'dash_v7_' + prefix + '_' + selectedMonth;
   if (!forceRefresh) {
     const cached = cache.get(cacheKey);
     if (cached) return JSON.parse(cached);
@@ -74,6 +74,7 @@ function getDashboardData(targetMonth, forceRefresh, customSpreadsheetId) {
       month: mName,
       area: mParsed.totalArea,
       hh: mParsed.totalHH,
+      reportedDistricts: mParsed.reportedDistricts,
       districts: distMap
     });
   });
