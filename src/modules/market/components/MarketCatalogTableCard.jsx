@@ -3,7 +3,7 @@ import { Database, ExternalLink, Search } from 'lucide-react';
 
 export default function MarketCatalogTableCard({ catalog }) {
   const [searchTerm, setSearchTerm] = useState('');
-  const [onlySisaket, setOnlySisaket] = useState(true);
+  const [onlySisaket, setOnlySisaket] = useState(false);
 
   const list = useMemo(() => (Array.isArray(catalog) ? catalog : []), [catalog]);
 
@@ -40,7 +40,7 @@ export default function MarketCatalogTableCard({ catalog }) {
                 onlySisaket ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              พืชเศรษฐกิจศรีสะเกษ
+              สินค้าที่เกี่ยวข้องกับพืชศรีสะเกษ
             </button>
             <button
               type="button"
@@ -86,7 +86,7 @@ export default function MarketCatalogTableCard({ catalog }) {
                   <span>{item.title}</span>
                   {item.isSisaketCrop && (
                     <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                      พืชศรีสะเกษ
+                      สินค้าที่เกี่ยวข้อง
                     </span>
                   )}
                 </td>
