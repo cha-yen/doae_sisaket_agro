@@ -8,6 +8,7 @@ import {
   resolveRoutePath,
   useRouteTransition
 } from './shared/hooks/useRouteTransition';
+import useOverviewWelcomeReadiness from './shared/hooks/useOverviewWelcomeReadiness';
 
 const ROUTE_MODULES = {
   '/crops': lazy(() => retryDynamicImport(() => import('./modules/crops/CropsModule'))),
@@ -29,6 +30,7 @@ export default function App() {
     route, displayedRoute, isLeaving, curtain,
     transitionTo, notifyRouteReady, dismissCurtain
   } = useRouteTransition(initialRoute);
+  const { initialDataReady, notifyInitialOverviewReady } = useOverviewWelcomeReadiness(initialRoute);
 
   const navigate = useCallback(targetPath => {
     const nextRoute = resolveRoutePath(targetPath);
@@ -59,12 +61,12 @@ export default function App() {
       />
     </Suspense>
   ) : (
-    <OverviewModule onNavigate={navigate} />
+    <OverviewModule onNavigate={navigate} onInitialDataReady={notifyInitialOverviewReady} />
   );
 
   return (
     <>
-      <WelcomeSplashScreen initialRoute={initialRoute} />
+      <WelcomeSplashScreen initialRoute={initialRoute} initialDataReady={initialDataReady} />
       <ScreenLoaderOverlay
         show={curtain.active}
         immediate={curtain.immediate}

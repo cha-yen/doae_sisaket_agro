@@ -3,31 +3,41 @@ import DiamondLoader from './DiamondLoader';
 import WelcomeCloudsCanvas from './WelcomeCloudsCanvas';
 import {
   WELCOME_DISPLAY_MS,
+  WELCOME_MAX_WAIT_MS,
   WELCOME_FADE_MS,
+  canDismissWelcomeSplash,
   markWelcomeSplashSeen,
   shouldShowWelcomeSplash
 } from '../utils/welcomeSplash';
 
-export default function WelcomeSplashScreen({ initialRoute = '/' }) {
+export default function WelcomeSplashScreen({ initialRoute = '/', initialDataReady = true }) {
   const [phase, setPhase] = useState(() =>
     shouldShowWelcomeSplash(initialRoute) ? 'visible' : 'gone'
   );
+  const [animationElapsed, setAnimationElapsed] = useState(false);
+  const [deadlineElapsed, setDeadlineElapsed] = useState(false);
+  const canLeave = canDismissWelcomeSplash(animationElapsed, initialDataReady, deadlineElapsed);
 
   useEffect(() => {
     if (phase !== 'visible') return undefined;
     markWelcomeSplashSeen();
 
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const holdMs = prefersReduced ? 600 : WELCOME_DISPLAY_MS;
-
     const fadeTimer = setTimeout(() => {
-      setPhase('leaving');
-    }, holdMs);
+      setAnimationElapsed(true);
+    }, WELCOME_DISPLAY_MS);
+    const deadlineTimer = setTimeout(() => {
+      setDeadlineElapsed(true);
+    }, WELCOME_MAX_WAIT_MS);
 
-    return () => clearTimeout(fadeTimer);
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(deadlineTimer);
+    };
   }, [phase]);
+
+  useEffect(() => {
+    if (phase === 'visible' && canLeave) setPhase('leaving');
+  }, [phase, canLeave]);
 
   useEffect(() => {
     if (phase !== 'leaving') return undefined;

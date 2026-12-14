@@ -383,11 +383,15 @@ assert(!fs.existsSync(legacyBirdsPath), 'Legacy WelcomeBirdsCanvas.jsx must be d
 const {
   WELCOME_SPLASH_KEY,
   WELCOME_DISPLAY_MS,
+  WELCOME_MAX_WAIT_MS,
   WELCOME_FADE_MS,
+  canDismissWelcomeSplash,
+  waitForInitialOverviewRequests,
   shouldShowWelcomeSplash,
   markWelcomeSplashSeen
 } = await import('../src/shared/utils/welcomeSplash.js');
 assert.strictEqual(WELCOME_DISPLAY_MS, 5000, 'WELCOME_DISPLAY_MS must be 5000ms (5.0s)');
+assert.strictEqual(WELCOME_MAX_WAIT_MS, 15000, 'WELCOME_MAX_WAIT_MS must be 15s total from splash start');
 assert.strictEqual(WELCOME_FADE_MS, 500, 'WELCOME_FADE_MS must be 500ms Soft Dissolve');
 
 const sessMap = new Map();
@@ -396,13 +400,54 @@ const mockSess = {
   setItem: (k, v) => sessMap.set(k, String(v))
 };
 assert.strictEqual(shouldShowWelcomeSplash('/', mockSess), true, 'Welcome splash must show on fresh first entry to /');
-assert.strictEqual(shouldShowWelcomeSplash('/crops', mockSess), false, 'Welcome splash must NOT interrupt direct sub-page routes');
+assert.strictEqual(shouldShowWelcomeSplash('/crops', mockSess), false, 'Welcome splash remains limited to the home route');
+assert.strictEqual(shouldShowWelcomeSplash('/weather', mockSess), false, 'Welcome splash must not show on unrelated direct routes');
+const { resolveRoutePath } = await import('../src/shared/hooks/useRouteTransition.js');
+assert.strictEqual(resolveRoutePath('/crops'), '/crops', 'Direct /crops must remain on the same SPA route');
+assert(rootAppSrc.includes('resolveRoutePath(window.location.pathname)') && !rootAppSrc.includes('window.location.replace'), 'Direct entry must resolve the existing URL path without redirecting');
+const vercelRoutes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
+assert(vercelRoutes.rewrites.some(rule => rule.source === '/((?!api/|assets/).*)' && rule.destination === '/index.html'), 'Vercel must serve the shared SPA entry for direct /crops loads');
 markWelcomeSplashSeen(mockSess);
 assert.strictEqual(mockSess.getItem(WELCOME_SPLASH_KEY), '1', 'markWelcomeSplashSeen must persist flag in sessionStorage');
 assert.strictEqual(shouldShowWelcomeSplash('/', mockSess), false, 'Welcome splash must NOT repeat within the same tab session');
 
+let finishSlowRequest;
+let slowRequestsSettled = false;
+const slowRequest = new Promise(resolve => {
+  finishSlowRequest = resolve;
+});
+const slowReadiness = waitForInitialOverviewRequests([slowRequest]).then(results => {
+  slowRequestsSettled = true;
+  return results;
+});
+assert.strictEqual(canDismissWelcomeSplash(false, slowRequestsSettled), false, 'pending data keeps Welcome visible before the animation minimum');
+assert.strictEqual(canDismissWelcomeSplash(true, slowRequestsSettled), false, 'elapsed animation must not hide Welcome while initial data is still pending');
+finishSlowRequest({ ok: true });
+await slowReadiness;
+assert.strictEqual(canDismissWelcomeSplash(true, slowRequestsSettled), true, 'Welcome may leave once data settles after the animation');
+
+const fastResults = await waitForInitialOverviewRequests([Promise.resolve({ ok: true })]);
+assert.strictEqual(fastResults[0].status, 'fulfilled');
+assert.strictEqual(canDismissWelcomeSplash(false, true), false, 'data ready at 3s must not shorten the 5-second minimum');
+assert.strictEqual(canDismissWelcomeSplash(true, true), true, 'data ready before 5s allows entry exactly when the animation minimum ends');
+assert.strictEqual(canDismissWelcomeSplash(true, true, false), true, 'data ready between 5s and 15s allows immediate entry');
+assert.strictEqual(canDismissWelcomeSplash(true, false, false), false, 'pending data before the 15s deadline keeps the splash visible');
+assert.strictEqual(canDismissWelcomeSplash(true, false, true), true, 'still-pending requests cannot hold the splash past 15s total');
+
+const failureResults = await waitForInitialOverviewRequests([
+  Promise.resolve({ ok: true }),
+  Promise.reject(new Error('source unavailable'))
+]);
+assert.deepStrictEqual(failureResults.map(result => result.status), ['fulfilled', 'rejected']);
+assert.strictEqual(canDismissWelcomeSplash(true, true), true, 'a settled source failure must not block entry after the minimum animation');
+
 const welcomeSrc = fs.readFileSync(welcomeCompPath, 'utf8');
 assert(welcomeSrc.includes('no-print'), 'WelcomeSplashScreen must carry no-print');
+assert(welcomeSrc.includes('canDismissWelcomeSplash(animationElapsed, initialDataReady, deadlineElapsed)'), 'WelcomeSplash must gate dismissal on animation, request readiness, and absolute deadline');
+assert(welcomeSrc.includes('}, WELCOME_DISPLAY_MS)') && welcomeSrc.includes('}, WELCOME_MAX_WAIT_MS)'), 'WelcomeSplash must use independent minimum-animation and maximum-total timers');
+assert(rootAppSrc.includes('initialDataReady={initialDataReady}') && rootAppSrc.includes('onInitialDataReady={notifyInitialOverviewReady}'), 'App must connect Overview request readiness to the Welcome splash');
+const overviewSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'overview', 'OverviewModule.jsx'), 'utf8');
+assert(overviewSrc.includes('waitForInitialOverviewRequests([') && overviewSrc.includes('fetchCropsSummary(false)') && overviewSrc.includes('fetchWeather(false)') && overviewSrc.includes('fetchEnvironment(false)') && overviewSrc.includes('fetchWater(false)') && overviewSrc.includes('fetchMarket(false)'), 'Overview must start and await all five initial source requests before signaling readiness');
 assert(welcomeSrc.includes('/doae_logo.png') && welcomeSrc.includes('sm:w-36'), 'WelcomeSplashScreen must render enlarged DOAE emblem');
 assert(welcomeSrc.includes('lg:text-[44px]'), 'WelcomeSplashScreen must use commanding enlarged executive heading');
 assert(welcomeSrc.includes('ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ'), 'WelcomeSplashScreen must display system name');

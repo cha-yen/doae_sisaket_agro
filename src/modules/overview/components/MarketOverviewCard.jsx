@@ -1,7 +1,8 @@
 import React from 'react';
-import { ArrowUpRight, Database, Sprout, Store, TrendingUp } from 'lucide-react';
+import { ArrowUpRight, Database, Layers3, Store, TrendingUp } from 'lucide-react';
 import KpiStatCard from '../../../shared/components/KpiStatCard.jsx';
 import Tooltip from '../../../shared/components/Tooltip.jsx';
+import { formatMarketSourceDate, getMarketFreshness } from '../../../shared/utils/marketFormat.js';
 
 function formatPrice(val) {
   const n = Number(val) || 0;
@@ -20,6 +21,7 @@ export default function MarketOverviewCard({
   const summary = marketData?.summary || null;
   const topLive = Array.isArray(marketData?.livePrices) ? marketData.livePrices.slice(0, 3) : [];
   const heroItem = topLive[0] || null;
+  const heroFreshness = heroItem ? getMarketFreshness(heroItem, heroItem.frequencyKey) : null;
 
   return (
     <article className="exec-card-light rounded-3xl p-6 flex flex-col justify-between gap-4">
@@ -31,7 +33,7 @@ export default function MarketOverviewCard({
               ราคาสินค้าเกษตร (สศก. / NABC)
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              ราคาตลาดกลางและเกษตรกรขายได้จริง · คลังข้อมูลเปิด สศก.
+              ราคาอ้างอิงและข้อมูลเปิดจาก OAE/NABC ตามชุดข้อมูลต้นทาง
             </p>
           </div>
         </div>
@@ -86,8 +88,17 @@ export default function MarketOverviewCard({
                   </span>
                   <span className="text-xs sm:text-sm font-bold text-amber-600">{heroItem.unit}</span>
                 </div>
-                <div className="text-[11.5px] text-slate-400 font-medium mt-1 truncate tabular-nums">
-                  ช่วง {formatPrice(heroItem.minPrice)}–{formatPrice(heroItem.maxPrice)} · อัปเดต ณ {heroItem.dataDateThai} ({heroItem.frequency})
+                <div className="text-[11.5px] text-slate-400 font-medium mt-1 tabular-nums">
+                  ช่วง {formatPrice(heroItem.minPrice)}–{formatPrice(heroItem.maxPrice)}
+                </div>
+                <div className="text-[11px] text-slate-500 mt-1 break-words">
+                  ข้อมูลต้นทาง: {formatMarketSourceDate(heroItem)} · {heroItem.frequency}
+                </div>
+                <div className="text-[11px] text-slate-500 mt-1">
+                  อายุข้อมูล: {heroFreshness.ageLabel} · {heroFreshness.statusLabel}
+                </div>
+                <div className="text-[11px] text-slate-500 mt-1 truncate" title={heroItem.geographicScope}>
+                  พื้นที่ตามต้นทาง: {heroItem.geographicScope}
                 </div>
               </>
             ) : (
@@ -107,10 +118,10 @@ export default function MarketOverviewCard({
               </div>
             </KpiStatCard>
 
-            <KpiStatCard title="ตรงพืชศรีสะเกษ" tone="emerald" size="mini" icon={Sprout}>
+            <KpiStatCard title="ชุดข้อมูลในรอบนี้" tone="emerald" size="mini" icon={Layers3}>
               <div className="flex items-baseline gap-1">
                 <span className="text-base sm:text-lg font-extrabold text-slate-900 tabular-nums">
-                  {summary?.sisaketMatchedCount ?? 0}
+                  {summary?.priceFeedCount ?? 0}
                 </span>
                 <span className="text-[11px] font-semibold text-slate-400">ชุด</span>
               </div>
