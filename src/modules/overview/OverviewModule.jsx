@@ -11,30 +11,33 @@ import WeatherOverviewCard from './components/WeatherOverviewCard';
 import EnvironmentOverviewCard from './components/EnvironmentOverviewCard';
 import WaterOverviewCard from './components/WaterOverviewCard';
 import MarketOverviewCard from './components/MarketOverviewCard';
+import { MARKET_CACHE_TTL_SECONDS } from '../../shared/utils/marketFormat.js';
+import { waitForInitialOverviewRequests } from '../../shared/utils/welcomeSplash.js';
 
 const WEATHER_CACHE_KEY = 'doae_sisaket_weather_v2';
 const ENV_CACHE_KEY = 'doae_sisaket_env_v1';
 const WATER_CACHE_KEY = 'doae_sisaket_water_v1';
-const MARKET_CACHE_KEY = 'doae_sisaket_market_v1';
+const MARKET_CACHE_KEY = 'doae_sisaket_market_v2';
 const AGRO_CACHE_TTL_MS = 15 * 60 * 1000;
+const MARKET_CACHE_TTL_MS = MARKET_CACHE_TTL_SECONDS.daily * 1000;
 
 function readCachedCrops() {
   return readCropsCache('', Date.now(), null, normalizeDataset).data;
 }
 
-function readSessionCache(key) {
+function readSessionCache(key, ttlMs = AGRO_CACHE_TTL_MS) {
   try {
     const raw = sessionStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (parsed && parsed.ts && Date.now() - parsed.ts < AGRO_CACHE_TTL_MS && parsed.data) {
+    if (parsed && parsed.ts && Date.now() - parsed.ts < ttlMs && parsed.data) {
       return parsed.data;
     }
   } catch {}
   return null;
 }
 
-export default function OverviewModule({ onNavigate }) {
+export default function OverviewModule({ onNavigate, onInitialDataReady }) {
   const [cropsData, setCropsData] = useState(() => readCachedCrops());
   const [cropsLoading, setCropsLoading] = useState(() => !readCachedCrops());
   const [cropsError, setCropsError] = useState(false);
@@ -51,8 +54,8 @@ export default function OverviewModule({ onNavigate }) {
   const [waterLoading, setWaterLoading] = useState(() => !readSessionCache(WATER_CACHE_KEY));
   const [waterError, setWaterError] = useState(false);
 
-  const [marketData, setMarketData] = useState(() => readSessionCache(MARKET_CACHE_KEY));
-  const [marketLoading, setMarketLoading] = useState(() => !readSessionCache(MARKET_CACHE_KEY));
+  const [marketData, setMarketData] = useState(() => readSessionCache(MARKET_CACHE_KEY, MARKET_CACHE_TTL_MS));
+  const [marketLoading, setMarketLoading] = useState(() => !readSessionCache(MARKET_CACHE_KEY, MARKET_CACHE_TTL_MS));
   const [marketError, setMarketError] = useState(false);
 
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -211,7 +214,7 @@ export default function OverviewModule({ onNavigate }) {
 
   const fetchMarket = useCallback(async (force = false) => {
     if (!force) {
-      const cached = readSessionCache(MARKET_CACHE_KEY);
+      const cached = readSessionCache(MARKET_CACHE_KEY, MARKET_CACHE_TTL_MS);
       if (cached) {
         setMarketData(cached);
         setMarketLoading(false);
@@ -221,7 +224,12 @@ export default function OverviewModule({ onNavigate }) {
     setMarketLoading(true);
     setMarketError(false);
     try {
-      const res = await fetch('/api/agro?type=market', { headers: { Accept: 'application/json' } });
+      const query = new URLSearchParams({ type: 'market', frequency: 'daily' });
+      if (force) query.set('refresh', '1');
+      const res = await fetch(`/api/agro?${query.toString()}`, {
+        headers: { Accept: 'application/json' },
+        cache: force ? 'no-store' : 'default'
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
       if (json?.error) throw new Error(json.error);
@@ -237,12 +245,14 @@ export default function OverviewModule({ onNavigate }) {
   }, []);
 
   useEffect(() => {
-    fetchCropsSummary(false);
-    fetchWeather(false);
-    fetchEnvironment(false);
-    fetchWater(false);
-    fetchMarket(false);
-  }, [fetchCropsSummary, fetchWeather, fetchEnvironment, fetchWater, fetchMarket]);
+    waitForInitialOverviewRequests([
+      fetchCropsSummary(false),
+      fetchWeather(false),
+      fetchEnvironment(false),
+      fetchWater(false),
+      fetchMarket(false)
+    ]).then(() => onInitialDataReady?.());
+  }, [fetchCropsSummary, fetchWeather, fetchEnvironment, fetchWater, fetchMarket, onInitialDataReady]);
 
   const handleRefresh = useCallback(() => {
     if (cooldown > 0) return;

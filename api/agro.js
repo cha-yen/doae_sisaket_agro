@@ -4,6 +4,7 @@ import { buildAirQualityPayload, buildGistdaAirQualityPayload } from '../src/sha
 import { ENV_KEYS, readOptionalEnv, requireEnv } from './_envConfig.js';
 import { fetchSisaketWater } from './_agroWater.js';
 import { fetchSisaketMarket } from './_agroMarket.js';
+import { getMarketCachePolicy, MARKET_FREQUENCIES } from '../src/shared/utils/marketFormat.js';
 
 export const SUPPORTED_AGRO_TYPES = new Set(['weather', 'environment', 'gistda', 'water', 'market']);
 
@@ -78,11 +79,11 @@ export async function fetchSisaketGistdaPm25(env = null) {
   return buildGistdaAirQualityPayload(raw, SISAKET_DISTRICTS_22, new Date());
 }
 
-export async function fetchAgroByType(type, env = null) {
+export async function fetchAgroByType(type, env = null, options = {}) {
   if (type === 'environment') return fetchSisaketEnvironment(env);
   if (type === 'gistda') return fetchSisaketGistdaPm25(env);
   if (type === 'water') return fetchSisaketWater(env);
-  if (type === 'market') return fetchSisaketMarket(env);
+  if (type === 'market') return fetchSisaketMarket(env, options.frequency);
   return fetchSisaketWeather(env);
 }
 
@@ -95,10 +96,24 @@ export default async function handler(req, res) {
   if (!SUPPORTED_AGRO_TYPES.has(type)) {
     return res.status(400).json({ error: 'Unsupported agro data type' });
   }
+  const frequency = String(req.query?.frequency || 'daily').trim().toLowerCase();
+  if (type === 'market' && !MARKET_FREQUENCIES.includes(frequency)) {
+    return res.status(400).json({ error: 'Unsupported market frequency' });
+  }
+  const forceRefresh = type === 'market' && String(req.query?.refresh || '') === '1';
 
   try {
-    const payload = await fetchAgroByType(type, process.env);
-    res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
+    const payload = await fetchAgroByType(type, process.env, { frequency });
+    if (type === 'market') {
+      const cachePolicy = getMarketCachePolicy(frequency, forceRefresh);
+      res.setHeader('Cache-Control', cachePolicy.browser);
+      if (cachePolicy.cdn) {
+        res.setHeader('CDN-Cache-Control', cachePolicy.cdn);
+        res.setHeader('Vercel-CDN-Cache-Control', cachePolicy.cdn);
+      }
+    } else {
+      res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
+    }
     return res.status(200).json(payload);
   } catch (err) {
     if (err?.code === 'ENV_MISSING') {

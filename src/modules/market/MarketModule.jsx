@@ -7,16 +7,17 @@ import MarketHeader from './components/MarketHeader';
 import MarketKpiGrid from './components/MarketKpiGrid';
 import MarketLivePricesGrid from './components/MarketLivePricesGrid';
 import MarketCatalogTableCard from './components/MarketCatalogTableCard';
+import { MARKET_CACHE_TTL_SECONDS } from '../../shared/utils/marketFormat.js';
 
-const MARKET_CACHE_KEY = 'doae_sisaket_market_v1';
-const MARKET_CACHE_TTL_MS = 15 * 60 * 1000;
+const MARKET_CACHE_KEY = 'doae_sisaket_market_v2';
 
-function readCachedMarket() {
+function readCachedMarket(frequency) {
   try {
-    const raw = sessionStorage.getItem(MARKET_CACHE_KEY);
+    const raw = sessionStorage.getItem(`${MARKET_CACHE_KEY}_${frequency}`);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (parsed && parsed.ts && Date.now() - parsed.ts < MARKET_CACHE_TTL_MS && parsed.data) {
+    const ttlMs = (MARKET_CACHE_TTL_SECONDS[frequency] || MARKET_CACHE_TTL_SECONDS.unknown) * 1000;
+    if (parsed && parsed.ts && Date.now() - parsed.ts < ttlMs && parsed.data?.frequency === frequency) {
       return parsed.data;
     }
   } catch {}
@@ -28,8 +29,9 @@ export default function MarketModule({
   curtainManaged = false,
   onInitialReady = null
 }) {
-  const [marketData, setMarketData] = useState(() => readCachedMarket());
-  const [loading, setLoading] = useState(() => !readCachedMarket());
+  const [frequency, setFrequency] = useState('daily');
+  const [marketData, setMarketData] = useState(() => readCachedMarket('daily'));
+  const [loading, setLoading] = useState(() => !readCachedMarket('daily'));
   const [errorMsg, setErrorMsg] = useState('');
 
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -40,6 +42,7 @@ export default function MarketModule({
   const [modalVisible, setModalVisible] = useState(false);
   const navActionsRef = useRef(null);
   const initialReadySentRef = useRef(false);
+  const requestSequenceRef = useRef(0);
 
   const showToast = useCallback(msg => {
     setToastMsg(msg);
@@ -73,48 +76,60 @@ export default function MarketModule({
     return () => clearTimeout(t);
   }, [cooldown]);
 
-  const fetchMarket = useCallback(async (force = false) => {
+  const fetchMarket = useCallback(async (force = false, targetFrequency = 'daily') => {
+    const requestId = ++requestSequenceRef.current;
     if (!force) {
-      const cached = readCachedMarket();
+      const cached = readCachedMarket(targetFrequency);
       if (cached) {
-        setMarketData(cached);
-        setLoading(false);
+        if (requestId === requestSequenceRef.current) {
+          setMarketData(cached);
+          setLoading(false);
+          setErrorMsg('');
+        }
         return;
       }
     }
+    setMarketData(null);
     setLoading(true);
     setErrorMsg('');
     try {
-      const res = await fetch('/api/agro?type=market', { headers: { Accept: 'application/json' } });
+      const query = new URLSearchParams({ type: 'market', frequency: targetFrequency });
+      if (force) query.set('refresh', '1');
+      const res = await fetch(`/api/agro?${query.toString()}`, {
+        headers: { Accept: 'application/json' },
+        cache: force ? 'no-store' : 'default'
+      });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json?.error) throw new Error(json?.error || `HTTP ${res.status}`);
-      setMarketData(json);
+      if (requestId === requestSequenceRef.current) setMarketData(json);
       try {
-        sessionStorage.setItem(MARKET_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: json }));
+        sessionStorage.setItem(`${MARKET_CACHE_KEY}_${targetFrequency}`, JSON.stringify({ ts: Date.now(), data: json }));
       } catch {}
     } catch (err) {
-      setErrorMsg(err?.message || 'ไม่สามารถโหลดข้อมูลราคาสินค้าเกษตรได้ชั่วคราว');
+      if (requestId === requestSequenceRef.current) {
+        setErrorMsg(err?.message || 'ไม่สามารถโหลดข้อมูลราคาสินค้าเกษตรได้ชั่วคราว');
+      }
     } finally {
-      setLoading(false);
+      if (requestId === requestSequenceRef.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchMarket(false).finally(() => {
+    fetchMarket(false, frequency).finally(() => {
       if (!initialReadySentRef.current) {
         initialReadySentRef.current = true;
         onInitialReady?.();
       }
     });
-  }, [fetchMarket, onInitialReady]);
+  }, [fetchMarket, frequency, onInitialReady]);
 
   const handleRefresh = useCallback(() => {
     if (cooldown > 0) return;
     setOpenDropdown(null);
     setCooldown(15);
-    fetchMarket(true);
+    fetchMarket(true, frequency);
     showToast('กำลังอัปเดตข้อมูลราคาสินค้าเกษตรล่าสุดจาก สศก.');
-  }, [cooldown, fetchMarket, showToast]);
+  }, [cooldown, fetchMarket, frequency, showToast]);
 
   const handlePrintPDF = useCallback(() => {
     setOpenDropdown(null);
@@ -151,7 +166,7 @@ export default function MarketModule({
             </p>
             <button
               type="button"
-              onClick={() => fetchMarket(true)}
+              onClick={() => fetchMarket(true, frequency)}
               className="px-5 py-2.5 rounded-full text-sm font-bold bg-amber-600 text-white hover:bg-amber-500 cursor-pointer"
             >
               ลองโหลดใหม่อีกครั้ง
@@ -159,8 +174,13 @@ export default function MarketModule({
           </div>
         ) : (
           <>
-            <MarketKpiGrid summary={marketData?.summary} />
-            <MarketLivePricesGrid livePrices={marketData?.livePrices} />
+            <MarketKpiGrid summary={marketData?.summary} frequency={frequency} />
+            <MarketLivePricesGrid
+              livePrices={marketData?.livePrices}
+              dateIssues={marketData?.dateIssues}
+              frequency={frequency}
+              onFrequencyChange={setFrequency}
+            />
             <MarketCatalogTableCard catalog={marketData?.catalog} />
           </>
         )}
@@ -169,7 +189,7 @@ export default function MarketModule({
 
       <SiteFooter
         pageContext="market"
-        sourceNote={`${marketData?.fetchedAtThai ? `ข้อมูล ณ ${marketData.fetchedAtThai} · ` : ''}สำนักงานเศรษฐกิจการเกษตร (สศก.) · ศูนย์ข้อมูลเกษตรแห่งชาติ (NABC)`}
+        sourceNote={`${marketData?.fetchedAtThai ? `ระบบดึงข้อมูลจากต้นทาง ณ ${marketData.fetchedAtThai} · ` : ''}วันที่/รอบข้อมูลราคาแสดงตามข้อมูลต้นทาง · สำนักงานเศรษฐกิจการเกษตร (สศก.) · ศูนย์ข้อมูลเกษตรแห่งชาติ (NABC)`}
         onOpenModal={setModalType}
       />
 
