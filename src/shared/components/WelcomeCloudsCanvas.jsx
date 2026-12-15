@@ -8,7 +8,11 @@ void main() {
 `;
 
 const FRAGMENT_SHADER_SRC = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
+#else
+precision mediump float;
+#endif
 
 uniform vec2 iResolution;
 uniform vec2 iMouse;
@@ -149,10 +153,17 @@ export default function WelcomeCloudsCanvas() {
     if (!vs || !fs) {
       if (vs) gl.deleteShader(vs);
       if (fs) gl.deleteShader(fs);
+      canvas.style.display = 'none';
       return undefined;
     }
 
     const program = gl.createProgram();
+    if (!program) {
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      canvas.style.display = 'none';
+      return undefined;
+    }
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
     gl.linkProgram(program);
@@ -160,6 +171,7 @@ export default function WelcomeCloudsCanvas() {
       gl.deleteProgram(program);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
+      canvas.style.display = 'none';
       return undefined;
     }
 
@@ -210,10 +222,6 @@ export default function WelcomeCloudsCanvas() {
       targetMouse.y = t.clientY / Math.max(1, window.innerHeight);
     };
 
-    window.addEventListener('resize', resize);
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: true });
-
     const startTime = performance.now();
     let rafId = 0;
 
@@ -232,13 +240,28 @@ export default function WelcomeCloudsCanvas() {
       }
     };
 
+    const handleResize = () => {
+      resize();
+      if (prefersReduced) {
+        renderFrame(performance.now());
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    if (!prefersReduced) {
+      window.addEventListener('mousemove', handleMouseMove, { passive: true });
+      window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    }
+
     rafId = requestAnimationFrame(renderFrame);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('resize', handleResize);
+      if (!prefersReduced) {
+        window.removeEventListener('mousemove', handleMouseMove);
+        window.removeEventListener('touchmove', handleTouchMove);
+      }
       gl.deleteTexture(noiseTex);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
