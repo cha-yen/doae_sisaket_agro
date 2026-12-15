@@ -3,11 +3,7 @@ import OverviewModule from './modules/overview/OverviewModule';
 import RouteErrorBoundary, { retryDynamicImport } from './shared/components/RouteErrorBoundary';
 import ScreenLoaderOverlay from './shared/components/ScreenLoaderOverlay';
 import WelcomeSplashScreen from './shared/components/WelcomeSplashScreen';
-import {
-  ROUTE_TITLES,
-  resolveRoutePath,
-  useRouteTransition
-} from './shared/hooks/useRouteTransition';
+import { ROUTE_TITLES, resolveRoutePath, useRouteTransition } from './shared/hooks/useRouteTransition';
 import useOverviewWelcomeReadiness from './shared/hooks/useOverviewWelcomeReadiness';
 
 const ROUTE_MODULES = {
@@ -30,7 +26,10 @@ export default function App() {
     route, displayedRoute, isLeaving, curtain,
     transitionTo, notifyRouteReady, dismissCurtain
   } = useRouteTransition(initialRoute);
-  const { initialDataReady, notifyInitialOverviewReady } = useOverviewWelcomeReadiness(initialRoute);
+  const {
+    initialDataReady, welcomeBlocking, setWelcomeBlocking,
+    notifyInitialOverviewReady, handleRouteError
+  } = useOverviewWelcomeReadiness(initialRoute, dismissCurtain);
 
   const navigate = useCallback(targetPath => {
     const nextRoute = resolveRoutePath(targetPath);
@@ -66,22 +65,18 @@ export default function App() {
 
   return (
     <>
-      <WelcomeSplashScreen initialRoute={initialRoute} initialDataReady={initialDataReady} />
-      <ScreenLoaderOverlay
-        show={curtain.active}
-        immediate={curtain.immediate}
-        type="main"
-        message={curtain.message}
+      <WelcomeSplashScreen
+        initialRoute={initialRoute}
+        initialDataReady={initialDataReady}
+        onBlockingChange={setWelcomeBlocking}
       />
+      <ScreenLoaderOverlay show={curtain.active} immediate={curtain.immediate} type="main" message={curtain.message} />
       <div
         key={displayedRoute}
+        inert={welcomeBlocking ? '' : undefined}
         className={`page-enter transition-opacity duration-150 ease-out ${isLeaving ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       >
-        <RouteErrorBoundary
-          resetKey={displayedRoute}
-          onError={dismissCurtain}
-          onBackHome={() => navigate('/')}
-        >
+        <RouteErrorBoundary resetKey={displayedRoute} onError={handleRouteError} onBackHome={() => navigate('/')}>
           {pageNode}
         </RouteErrorBoundary>
       </div>

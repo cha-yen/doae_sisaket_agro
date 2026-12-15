@@ -7,9 +7,9 @@ import { createTrendXAxis } from '../src/modules/crops/utils/trendChartAxis.js';
 
 echarts.use([LineChart, GridComponent, SVGRenderer]);
 
-function renderTrendAxis(labels, positions = labels.map((_, index) => index), textColor = '#1e293b') {
+function renderTrendAxis(labels, positions = labels.map((_, index) => index), textColor = '#1e293b', width = 527) {
   const xAxis = createTrendXAxis(labels, positions, textColor);
-  const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width: 527, height: 420 });
+  const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width, height: 420 });
   chart.setOption({
     animation: false,
     grid: { left: 98.48, right: 88.4, top: 40, bottom: 40, containLabel: true },
@@ -31,6 +31,7 @@ assert.equal(twoMonthChart.getOption().grid[0].top, 40);
 assert.equal(twoMonthChart.getOption().grid[0].bottom, 40);
 assert.equal(twoMonthAxes[0].type, 'value');
 assert.equal(twoMonthAxes[0].axisLabel.color, '#1e293b');
+assert.equal(twoMonthAxes[0].axisLabel.hideOverlap, true);
 assert.equal(twoMonthAxes[0].axisLabel.rotate, 0);
 assert.equal(twoMonthAxes[0].axisLabel.margin, 18);
 assert.equal(twoMonthAxes[0].axisLabel.formatter(0), 'พ.ย. 69');
@@ -77,8 +78,9 @@ const sixMonths = [
   'มิถุนายน 2569'
 ];
 const sixMonthPositions = [0, 1, 3, 4, 5, 6];
-const sixMonthChart = renderTrendAxis(sixMonths, sixMonthPositions);
+const sixMonthChart = renderTrendAxis(sixMonths, sixMonthPositions, '#1e293b', 720);
 const sixMonthAxis = sixMonthChart.getOption().xAxis[0];
+assert.equal(sixMonthAxis.axisLabel.hideOverlap, true);
 assert.equal(sixMonthAxis.axisLabel.rotate, 0);
 assert.equal(sixMonthAxis.axisLabel.formatter(0), 'ม.ค. 69');
 assert.equal(sixMonthAxis.axisLabel.formatter(1), 'ก.พ. 69');
@@ -93,9 +95,20 @@ for (let index = 0; index < sixMonths.length; index += 1) {
 }
 const sixMonthSvg = sixMonthChart.renderToSVGString();
 for (let index = 0; index < sixMonths.length; index += 1) {
-  assert.ok(sixMonthSvg.includes(sixMonthAxis.axisLabel.formatter(sixMonthPositions[index])), `SVG must render observed month ${index + 1}`);
+  assert.ok(sixMonthSvg.includes(sixMonthAxis.axisLabel.formatter(sixMonthPositions[index])), `SVG must render observed month ${index + 1} at desktop width`);
 }
 sixMonthChart.dispose();
+
+const narrowSixMonthChart = renderTrendAxis(sixMonths, sixMonthPositions, '#1e293b', 527);
+const narrowSixMonthSvg = narrowSixMonthChart.renderToSVGString();
+const narrowRenderedMonths = sixMonths
+  .map((_, index) => sixMonthAxis.axisLabel.formatter(sixMonthPositions[index]))
+  .filter(label => narrowSixMonthSvg.includes(label));
+assert.ok(
+  narrowRenderedMonths.length > 0 && narrowRenderedMonths.length < sixMonths.length,
+  'hideOverlap must suppress colliding month labels on narrow viewports'
+);
+narrowSixMonthChart.dispose();
 
 const sevenMonthLabels = [...sixMonths, 'กรกฎาคม 2569'];
 const sevenMonthChart = renderTrendAxis(sevenMonthLabels);

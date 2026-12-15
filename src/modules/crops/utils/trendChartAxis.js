@@ -45,7 +45,7 @@ export function createTrendXAxis(labels, positions, textColor, labelMargin = 18)
       interval,
       splitLine: { show: false },
       axisLabel: {
-        hideOverlap: false,
+        hideOverlap: true,
         rotate: 0,
         color: textColor,
         fontFamily: "'Noto Sans Thai', sans-serif",

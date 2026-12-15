@@ -174,7 +174,7 @@ assert(!envBundle.includes('shadowBlur'), '/environment chart lines must not use
 console.log('✓ Deep-dive /weather and /environment sub-pages verified');
 
 const gasConfigSrc = fs.readFileSync(path.join(ROOT, 'gas', '01_ConfigAndHelpers.gs'), 'utf-8');
-assert(gasConfigSrc.includes("SCRIPT_VERSION: 'v2.25.1'"), 'GAS SCRIPT_VERSION must match v2.25.1 after gas/*.gs update');
-console.log('✓ Decoupled GAS versioning verified (SCRIPT_VERSION is v2.25.1)');
+assert(gasConfigSrc.includes("SCRIPT_VERSION: 'v2.25.2'"), 'GAS SCRIPT_VERSION must match v2.25.2 after gas/*.gs update');
+console.log('✓ Decoupled GAS versioning verified (SCRIPT_VERSION is v2.25.2)');
 
 console.log('\n--- ALL v2.26.0 LANDING & SUB-PAGES TESTS PASSED ---');

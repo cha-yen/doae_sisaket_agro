@@ -144,16 +144,16 @@ const {
   MODULE_LICENSES,
   PAGE_ATTRIBUTION
 } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.44.4', 'APP_VERSION must be v2.44.4');
+assert.strictEqual(APP_VERSION, 'v2.45.0', 'APP_VERSION must be v2.45.0');
 assert(
   SYSTEM_RELEASE &&
-  SYSTEM_RELEASE.version === 'v2.44.4' &&
-  SYSTEM_RELEASE.gasVersion === 'v2.25.1' &&
-  SYSTEM_RELEASE.gitTag === 'v2.44.4' &&
+  SYSTEM_RELEASE.version === 'v2.45.0' &&
+  SYSTEM_RELEASE.gasVersion === 'v2.25.2' &&
+  SYSTEM_RELEASE.gitTag === 'v2.45.0' &&
   SYSTEM_RELEASE.publicRepoUrl === 'https://github.com/cha-yen/doae_sisaket_agro' &&
   SYSTEM_RELEASE.sourceCodeLicense.includes('All Rights Reserved') &&
   SYSTEM_RELEASE.sourceCodeNotice.includes('ห้ามคัดลอก'),
-  'SYSTEM_RELEASE must define v2.44.4, GAS v2.25.1, gitTag, publicRepoUrl, and explicit All Rights Reserved source-code terms'
+  'SYSTEM_RELEASE must define v2.45.0, GAS v2.25.2, gitTag, publicRepoUrl, and explicit All Rights Reserved source-code terms'
 );
 const githubMarkPath = path.join(__dirname, '..', 'src', 'shared', 'assets', 'github.svg');
 assert(fs.existsSync(githubMarkPath), 'Authentic unmodified src/shared/assets/github.svg must exist');
@@ -383,16 +383,21 @@ assert(!fs.existsSync(legacyBirdsPath), 'Legacy WelcomeBirdsCanvas.jsx must be d
 const {
   WELCOME_SPLASH_KEY,
   WELCOME_DISPLAY_MS,
+  WELCOME_REDUCED_DISPLAY_MS,
   WELCOME_MAX_WAIT_MS,
   WELCOME_FADE_MS,
+  getWelcomeHoldMs,
   canDismissWelcomeSplash,
   waitForInitialOverviewRequests,
   shouldShowWelcomeSplash,
   markWelcomeSplashSeen
 } = await import('../src/shared/utils/welcomeSplash.js');
 assert.strictEqual(WELCOME_DISPLAY_MS, 5000, 'WELCOME_DISPLAY_MS must be 5000ms (5.0s)');
-assert.strictEqual(WELCOME_MAX_WAIT_MS, 15000, 'WELCOME_MAX_WAIT_MS must be 15s total from splash start');
+assert.strictEqual(WELCOME_REDUCED_DISPLAY_MS, 600, 'WELCOME_REDUCED_DISPLAY_MS must be 600ms');
+assert.strictEqual(WELCOME_MAX_WAIT_MS, 10000, 'WELCOME_MAX_WAIT_MS must be 10000ms (10s total from splash start)');
 assert.strictEqual(WELCOME_FADE_MS, 500, 'WELCOME_FADE_MS must be 500ms Soft Dissolve');
+assert.strictEqual(getWelcomeHoldMs(true), 600, 'getWelcomeHoldMs(true) must return 600ms for reduced motion');
+assert.strictEqual(getWelcomeHoldMs(false), 5000, 'getWelcomeHoldMs(false) must return 5000ms for full motion');
 
 const sessMap = new Map();
 const mockSess = {
@@ -430,9 +435,9 @@ const fastResults = await waitForInitialOverviewRequests([Promise.resolve({ ok: 
 assert.strictEqual(fastResults[0].status, 'fulfilled');
 assert.strictEqual(canDismissWelcomeSplash(false, true), false, 'data ready at 3s must not shorten the 5-second minimum');
 assert.strictEqual(canDismissWelcomeSplash(true, true), true, 'data ready before 5s allows entry exactly when the animation minimum ends');
-assert.strictEqual(canDismissWelcomeSplash(true, true, false), true, 'data ready between 5s and 15s allows immediate entry');
-assert.strictEqual(canDismissWelcomeSplash(true, false, false), false, 'pending data before the 15s deadline keeps the splash visible');
-assert.strictEqual(canDismissWelcomeSplash(true, false, true), true, 'still-pending requests cannot hold the splash past 15s total');
+assert.strictEqual(canDismissWelcomeSplash(true, true, false), true, 'data ready between 5s and 10s allows immediate entry');
+assert.strictEqual(canDismissWelcomeSplash(true, false, false), false, 'pending data before the 10s deadline keeps the splash visible');
+assert.strictEqual(canDismissWelcomeSplash(true, false, true), true, 'still-pending requests cannot hold the splash past 10s total');
 
 const failureResults = await waitForInitialOverviewRequests([
   Promise.resolve({ ok: true }),
@@ -444,10 +449,37 @@ assert.strictEqual(canDismissWelcomeSplash(true, true), true, 'a settled source 
 const welcomeSrc = fs.readFileSync(welcomeCompPath, 'utf8');
 assert(welcomeSrc.includes('no-print'), 'WelcomeSplashScreen must carry no-print');
 assert(welcomeSrc.includes('canDismissWelcomeSplash(animationElapsed, initialDataReady, deadlineElapsed)'), 'WelcomeSplash must gate dismissal on animation, request readiness, and absolute deadline');
-assert(welcomeSrc.includes('}, WELCOME_DISPLAY_MS)') && welcomeSrc.includes('}, WELCOME_MAX_WAIT_MS)'), 'WelcomeSplash must use independent minimum-animation and maximum-total timers');
-assert(rootAppSrc.includes('initialDataReady={initialDataReady}') && rootAppSrc.includes('onInitialDataReady={notifyInitialOverviewReady}'), 'App must connect Overview request readiness to the Welcome splash');
+assert(
+  welcomeSrc.includes('(prefers-reduced-motion: reduce)') &&
+  welcomeSrc.includes('getWelcomeHoldMs(prefersReduced)') &&
+  welcomeSrc.includes('WELCOME_MAX_WAIT_MS'),
+  'WelcomeSplash must honor prefers-reduced-motion via getWelcomeHoldMs and enforce WELCOME_MAX_WAIT_MS'
+);
+assert(welcomeSrc.includes('motion-reduce:transition-none'), 'WelcomeSplashScreen must apply motion-reduce:transition-none on overlay container');
+assert(welcomeSrc.includes('onBlockingChange'), 'WelcomeSplashScreen must accept optional onBlockingChange callback');
+assert(welcomeSrc.includes('scrollLockCount'), 'WelcomeSplashScreen must guard document.body.style.overflow via scrollLockCount so it never clobbers another overlay lock');
+const welcomeReadinessHookSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared', 'hooks', 'useOverviewWelcomeReadiness.js'), 'utf8');
+assert(
+  welcomeReadinessHookSrc.includes('welcomeBlocking') &&
+  welcomeReadinessHookSrc.includes('setWelcomeBlocking') &&
+  welcomeReadinessHookSrc.includes('handleRouteError') &&
+  welcomeReadinessHookSrc.includes('dismissCurtain') &&
+  welcomeReadinessHookSrc.includes('notifyInitialOverviewReady'),
+  'useOverviewWelcomeReadiness must track welcomeBlocking and expose handleRouteError releasing both curtain and welcome readiness'
+);
+assert(
+  rootAppSrc.includes('useOverviewWelcomeReadiness(initialRoute, dismissCurtain)') &&
+  rootAppSrc.includes('initialDataReady={initialDataReady}') &&
+  rootAppSrc.includes('onBlockingChange={setWelcomeBlocking}') &&
+  rootAppSrc.includes("inert={welcomeBlocking ? '' : undefined}") &&
+  rootAppSrc.includes('onError={handleRouteError}') &&
+  rootAppSrc.includes('onInitialDataReady={notifyInitialOverviewReady}'),
+  'App must wire Welcome readiness, inert blocking, and RouteErrorBoundary readiness release'
+);
 const overviewSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'overview', 'OverviewModule.jsx'), 'utf8');
 assert(overviewSrc.includes('waitForInitialOverviewRequests([') && overviewSrc.includes('fetchCropsSummary(false)') && overviewSrc.includes('fetchWeather(false)') && overviewSrc.includes('fetchEnvironment(false)') && overviewSrc.includes('fetchWater(false)') && overviewSrc.includes('fetchMarket(false)'), 'Overview must start and await all five initial source requests before signaling readiness');
+assert(overviewSrc.includes('let cancelled = false') && overviewSrc.includes('if (!cancelled) onInitialDataReady?.()') && overviewSrc.includes('cancelled = true'), 'OverviewModule must guard initial request readiness callback against unmount');
+assert(!indexCssContent.includes('welcomeBarFill') && !indexCssContent.includes('.welcome-bar'), 'index.css must remove dead welcomeBarFill keyframes and .welcome-bar selectors');
 assert(welcomeSrc.includes('/doae_logo.png') && welcomeSrc.includes('sm:w-36'), 'WelcomeSplashScreen must render enlarged DOAE emblem');
 assert(welcomeSrc.includes('lg:text-[44px]'), 'WelcomeSplashScreen must use commanding enlarged executive heading');
 assert(welcomeSrc.includes('ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ'), 'WelcomeSplashScreen must display system name');
@@ -465,6 +497,9 @@ assert(diamondCss.includes('--hs: 160') && diamondCss.includes('clip-path: polyg
 
 const cloudsSrc = fs.readFileSync(cloudsCompPath, 'utf8');
 assert(!cloudsSrc.includes('three') && !cloudsSrc.includes('vanta'), 'WelcomeCloudsCanvas must be lightweight native WebGL GLSL without three.js/vanta bloat');
+assert(cloudsSrc.includes('#ifdef GL_FRAGMENT_PRECISION_HIGH') && cloudsSrc.includes('precision mediump float;'), 'WelcomeCloudsCanvas must guard fragment shader precision with GL_FRAGMENT_PRECISION_HIGH fallback');
+assert(cloudsSrc.includes("canvas.style.display = 'none'"), 'WelcomeCloudsCanvas must hide canvas on shader compile or program link failure');
+assert(cloudsSrc.includes('handleResize') && cloudsSrc.includes('if (!prefersReduced)'), 'WelcomeCloudsCanvas must skip pointer listeners and redraw on resize when prefers-reduced-motion is active');
 assert(cloudsSrc.includes('gl_FragColor') && cloudsSrc.includes('texture2D(iTex') && cloudsSrc.includes('MAX_ITER = 100.0'), 'WelcomeCloudsCanvas must run authentic Vanta CLOUDS2 100-step raymarching shader with iTex noise texture');
 assert(cloudsSrc.includes('mousemove') && cloudsSrc.includes('cancelAnimationFrame'), 'WelcomeCloudsCanvas must support smooth mouse parallax and clean RAF teardown');
 assert(rootAppSrc.includes('<WelcomeSplashScreen'), 'src/App.jsx must mount WelcomeSplashScreen at root');

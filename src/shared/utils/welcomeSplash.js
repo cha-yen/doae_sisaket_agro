@@ -1,7 +1,12 @@
 export const WELCOME_SPLASH_KEY = 'doae_sisaket_welcome_seen_v1';
 export const WELCOME_DISPLAY_MS = 5000;
-export const WELCOME_MAX_WAIT_MS = 15000;
+export const WELCOME_REDUCED_DISPLAY_MS = 600;
+export const WELCOME_MAX_WAIT_MS = 10000;
 export const WELCOME_FADE_MS = 500;
+
+export function getWelcomeHoldMs(prefersReduced = false) {
+  return prefersReduced ? WELCOME_REDUCED_DISPLAY_MS : WELCOME_DISPLAY_MS;
+}
 
 export function canDismissWelcomeSplash(animationElapsed, initialRequestsSettled, deadlineElapsed = false) {
   return animationElapsed && (initialRequestsSettled || deadlineElapsed);

@@ -2,15 +2,19 @@ import React, { useEffect, useState } from 'react';
 import DiamondLoader from './DiamondLoader';
 import WelcomeCloudsCanvas from './WelcomeCloudsCanvas';
 import {
-  WELCOME_DISPLAY_MS,
   WELCOME_MAX_WAIT_MS,
   WELCOME_FADE_MS,
+  getWelcomeHoldMs,
   canDismissWelcomeSplash,
   markWelcomeSplashSeen,
   shouldShowWelcomeSplash
 } from '../utils/welcomeSplash';
 
-export default function WelcomeSplashScreen({ initialRoute = '/', initialDataReady = true }) {
+export default function WelcomeSplashScreen({
+  initialRoute = '/',
+  initialDataReady = true,
+  onBlockingChange
+}) {
   const [phase, setPhase] = useState(() =>
     shouldShowWelcomeSplash(initialRoute) ? 'visible' : 'gone'
   );
@@ -19,12 +23,24 @@ export default function WelcomeSplashScreen({ initialRoute = '/', initialDataRea
   const canLeave = canDismissWelcomeSplash(animationElapsed, initialDataReady, deadlineElapsed);
 
   useEffect(() => {
+    const blocking = phase === 'visible';
+    onBlockingChange?.(blocking);
+    return () => {
+      if (blocking) onBlockingChange?.(false);
+    };
+  }, [phase, onBlockingChange]);
+
+  useEffect(() => {
     if (phase !== 'visible') return undefined;
     markWelcomeSplashSeen();
 
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
     const fadeTimer = setTimeout(() => {
       setAnimationElapsed(true);
-    }, WELCOME_DISPLAY_MS);
+    }, getWelcomeHoldMs(prefersReduced));
     const deadlineTimer = setTimeout(() => {
       setDeadlineElapsed(true);
     }, WELCOME_MAX_WAIT_MS);
@@ -49,10 +65,24 @@ export default function WelcomeSplashScreen({ initialRoute = '/', initialDataRea
 
   useEffect(() => {
     if (phase !== 'visible') return undefined;
-    const prevOverflow = document.body.style.overflow;
+    const prevCount = Number(document.body.dataset.scrollLockCount || 0);
+    if (prevCount === 0) {
+      document.body.dataset.scrollLockPrevOverflow = document.body.style.overflow;
+    }
+    document.body.dataset.scrollLockCount = String(prevCount + 1);
     document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = prevOverflow;
+      const nextCount = Math.max(0, Number(document.body.dataset.scrollLockCount || 1) - 1);
+      if (nextCount === 0) {
+        const prevOverflow = document.body.dataset.scrollLockPrevOverflow ?? '';
+        delete document.body.dataset.scrollLockCount;
+        delete document.body.dataset.scrollLockPrevOverflow;
+        if (document.body.style.overflow === 'hidden') {
+          document.body.style.overflow = prevOverflow;
+        }
+      } else {
+        document.body.dataset.scrollLockCount = String(nextCount);
+      }
     };
   }, [phase]);
 
@@ -65,7 +95,7 @@ export default function WelcomeSplashScreen({ initialRoute = '/', initialDataRea
       role="status"
       aria-live="polite"
       aria-label="ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ"
-      className={`no-print fixed inset-0 z-[10000] flex items-center justify-center bg-[#EAF5F4] select-none overflow-hidden px-6 transition-all duration-500 ease-out ${
+      className={`no-print fixed inset-0 z-[10000] flex items-center justify-center bg-[#EAF5F4] select-none overflow-hidden px-6 transition-all duration-500 ease-out motion-reduce:transition-none ${
         isLeaving ? 'opacity-0 scale-[1.02] pointer-events-none' : 'opacity-100 scale-100 pointer-events-auto'
       }`}
     >
