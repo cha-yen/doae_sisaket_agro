@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import assert from 'assert';
+import vm from 'node:vm';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -63,5 +64,195 @@ console.log('✓ Code.gs strictly locks Google Forms with custom Thai status mes
 const appJsx = readAppBundle();
 assert(appJsx.includes('{isCurrentMonth && cycleInfo.isOpen && ('), 'App.jsx must condition update button on cycleInfo.isOpen');
 console.log('✓ App.jsx strictly hides "+ บันทึก/อัปเดตข้อมูล" when cycleInfo.isOpen is false');
+
+const updateApiModule = await import('../api/update.js');
+assert.strictEqual(typeof updateApiModule.evaluateUpdateCycleGuard, 'function', 'api/update.js must export evaluateUpdateCycleGuard');
+const { evaluateUpdateCycleGuard, resolveGasUpdateResponse } = updateApiModule;
+const updateHandler = updateApiModule.default;
+
+const day1Open = evaluateUpdateCycleGuard('ธันวาคม 2569', new Date('2026-11-30T17:00:00Z'));
+assert.strictEqual(day1Open.allowed, true, 'Day 1 00:00 Asia/Bangkok must be OPEN');
+assert.strictEqual(day1Open.status, 200);
+assert.strictEqual(day1Open.currentMonth, 'ธันวาคม 2569');
+
+const day25Open = evaluateUpdateCycleGuard('ธันวาคม 2569', new Date('2026-12-25T16:59:59Z'));
+assert.strictEqual(day25Open.allowed, true, 'Day 25 23:59:59 Asia/Bangkok must be OPEN');
+assert.strictEqual(day25Open.status, 200);
+
+const day26Closed = evaluateUpdateCycleGuard('ธันวาคม 2569', new Date('2026-12-25T17:00:00Z'));
+assert.strictEqual(day26Closed.allowed, false, 'Day 26 00:00 Asia/Bangkok must be CLOSED');
+assert.strictEqual(day26Closed.status, 403);
+assert.strictEqual(day26Closed.error, 'ปิดรอบการบันทึกข้อมูลประจำเดือน (เปิดทุกวันที่ 1–25 ของเดือน)');
+
+const day31Closed = evaluateUpdateCycleGuard('', new Date('2026-12-31T16:59:59Z'));
+assert.strictEqual(day31Closed.allowed, false, 'Day 31 Asia/Bangkok must be CLOSED even when month is empty');
+assert.strictEqual(day31Closed.status, 403);
+
+const pastMonthRejected = evaluateUpdateCycleGuard('พฤศจิกายน 2569', new Date('2026-12-10T03:00:00Z'));
+assert.strictEqual(pastMonthRejected.allowed, false, 'Past month must be rejected on open day');
+assert.strictEqual(pastMonthRejected.status, 403);
+assert.strictEqual(pastMonthRejected.error, 'ไม่อนุญาตให้แก้ไขข้อมูลรอบเดือนย้อนหลังหรืออนาคต');
+
+const futureMonthRejected = evaluateUpdateCycleGuard('มกราคม 2570', new Date('2026-12-10T03:00:00Z'));
+assert.strictEqual(futureMonthRejected.allowed, false, 'Future month must be rejected on open day');
+assert.strictEqual(futureMonthRejected.status, 403);
+assert.strictEqual(futureMonthRejected.error, 'ไม่อนุญาตให้แก้ไขข้อมูลรอบเดือนย้อนหลังหรืออนาคต');
+
+const emptyMonthOpen = evaluateUpdateCycleGuard('', new Date('2026-12-10T03:00:00Z'));
+assert.strictEqual(emptyMonthOpen.allowed, true, 'Empty month on open day must be accepted');
+assert.strictEqual(emptyMonthOpen.status, 200);
+
+const newYearBoundary = evaluateUpdateCycleGuard('มกราคม 2570', new Date('2026-12-31T17:00:00Z'));
+assert.strictEqual(newYearBoundary.allowed, true, 'UTC Dec 31 17:00 is Jan 1 00:00 in Asia/Bangkok (มกราคม 2570)');
+assert.strictEqual(newYearBoundary.currentMonth, 'มกราคม 2570');
+
+assert.strictEqual(typeof resolveGasUpdateResponse, 'function', 'api/update.js must export resolveGasUpdateResponse');
+const gasLockErr = resolveGasUpdateResponse(true, 200, { status: 'error', code: 403, message: 'ปิดรอบการบันทึกข้อมูลประจำเดือน (เปิดทุกวันที่ 1–25 ของเดือน)' });
+assert.strictEqual(gasLockErr.status, 403, 'GAS 403 lock error payload must map to HTTP 403');
+assert.strictEqual(gasLockErr.body.status, 'error');
+const gasGenericErr = resolveGasUpdateResponse(true, 200, { status: 'error', message: 'ไม่พบข้อมูลอำเภอ' });
+assert.strictEqual(gasGenericErr.status, 400, 'GAS generic error payload must map to HTTP 400 instead of 200');
+const gasOk = resolveGasUpdateResponse(true, 200, { status: 'success', district: 'เมืองศรีสะเกษ' });
+assert.strictEqual(gasOk.status, 200);
+
+function createMockRes() {
+  return {
+    statusCode: null,
+    payload: null,
+    status(code) { this.statusCode = code; return this; },
+    json(data) { this.payload = data; return this; }
+  };
+}
+
+const prevGasUrl = process.env.GAS_API_URL;
+const prevFetch = globalThis.fetch;
+let fetchCalled = false;
+try {
+  process.env.GAS_API_URL = 'https://example.test/gas';
+  globalThis.fetch = async () => {
+    fetchCalled = true;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ status: 'error', message: 'ไม่พบข้อมูลอำเภอ' })
+    };
+  };
+  const rejectedRes = createMockRes();
+  await updateHandler(
+    { method: 'POST', body: { district: 'เมืองศรีสะเกษ', month: 'มกราคม 2560', crops: {} } },
+    rejectedRes
+  );
+  assert.strictEqual(rejectedRes.statusCode, 403, 'handler must return HTTP 403 before calling fetch for rejected month/cycle');
+  assert.strictEqual(fetchCalled, false, 'handler must NOT invoke fetch when cycle/month guard rejects');
+  assert(rejectedRes.payload && typeof rejectedRes.payload.error === 'string', 'handler 403 response must include error message');
+
+  const todayGuard = evaluateUpdateCycleGuard('', new Date());
+  if (todayGuard.allowed) {
+    const errRes = createMockRes();
+    await updateHandler(
+      { method: 'POST', body: { district: 'เมืองศรีสะเกษ', month: todayGuard.currentMonth, crops: {} } },
+      errRes
+    );
+    assert.strictEqual(fetchCalled, true, 'handler must call fetch when cycle and month are valid');
+    assert.strictEqual(errRes.statusCode, 400, 'handler must preserve non-200 error status when GAS returns status=error');
+  }
+} finally {
+  if (prevGasUrl === undefined) delete process.env.GAS_API_URL;
+  else process.env.GAS_API_URL = prevGasUrl;
+  globalThis.fetch = prevFetch;
+}
+console.log('✓ api/update.js evaluateUpdateCycleGuard and handler 403/error propagation verified');
+
+const gasConfigSrc = fs.readFileSync(path.join(__dirname, '..', 'gas', '01_ConfigAndHelpers.gs'), 'utf-8');
+const gasApiSrc = fs.readFileSync(path.join(__dirname, '..', 'gas', '04_DashboardApi.gs'), 'utf-8');
+
+assert(gasConfigSrc.includes("SCRIPT_VERSION: 'v2.25.2'"), 'gas/01_ConfigAndHelpers.gs must bump SCRIPT_VERSION to v2.25.2');
+assert(gasConfigSrc.includes("'dash_v8_'"), 'gas/01_ConfigAndHelpers.gs clearMonthCache_ must invalidate dash_v8_ cache keys');
+assert(gasConfigSrc.includes('function getThaiMonthName_'), 'gas/01_ConfigAndHelpers.gs must define getThaiMonthName_');
+
+assert(gasApiSrc.includes('reported: Boolean(d.reported)'), 'gas/04_DashboardApi.gs history[].districts must emit reported: Boolean(d.reported)');
+assert(gasApiSrc.includes("'dash_v8_'"), 'gas/04_DashboardApi.gs must use dash_v8_ cache key prefix');
+assert(!gasApiSrc.includes("'dash_v7_'"), 'gas/04_DashboardApi.gs must not retain old dash_v7_ cache key prefix');
+const doPostMatch = gasApiSrc.match(/function doPost\(e\)[\s\S]*?function getDashboardData/);
+assert(doPostMatch, 'gas/04_DashboardApi.gs must define doPost(e)');
+assert(doPostMatch[0].includes('isSubmissionCycleOpen_'), 'doPost must enforce isSubmissionCycleOpen_()');
+assert(doPostMatch[0].includes('getThaiMonthName_'), 'doPost must enforce current month via getThaiMonthName_()');
+
+const gasVm = {};
+vm.runInNewContext(codeGs, gasVm);
+const putKeys = [];
+const mockMonthName = 'ธันวาคม 2569';
+gasVm.getCurrentMonthSheetName = () => mockMonthName;
+gasVm.getAvailableMonths = () => [mockMonthName];
+gasVm.getSpreadsheet_ = () => ({ getSheetByName: () => ({ getName: () => mockMonthName }) });
+gasVm.ensureSheetDimensions_ = () => {};
+gasVm.getPlantingSurveyForMonth_ = () => ({});
+gasVm.getFormPublishedUrl = () => '';
+gasVm.parseMonthlySheetData_ = () => ({
+  reportedDistricts: 1,
+  totalArea: 0,
+  totalHH: 0,
+  activeCropsCount: 0,
+  cropTotals: [],
+  groupTotals: {},
+  districts: [
+    { name: 'เมืองศรีสะเกษ', reported: true, totalArea: 0, totalHH: 0 },
+    { name: 'กันทรลักษ์', reported: false, totalArea: 0, totalHH: 0 }
+  ]
+});
+gasVm.CacheService = {
+  getScriptCache: () => ({
+    get: () => null,
+    put: key => { putKeys.push(key); }
+  })
+};
+
+const dashData = gasVm.getDashboardData(mockMonthName, true);
+assert.strictEqual(dashData.scriptVersion, 'v2.25.2', 'getDashboardData must return scriptVersion v2.25.2');
+assert.strictEqual(dashData.history[0].districts['เมืองศรีสะเกษ'].reported, true, 'history district must emit reported: true');
+assert.strictEqual(dashData.history[0].districts['กันทรลักษ์'].reported, false, 'history district must emit reported: false');
+assert(putKeys.some(k => k.startsWith('dash_v8_')), 'getDashboardData must write cache under dash_v8_ prefix');
+
+let handleCalled = 0;
+gasVm.logEvent_ = () => {};
+gasVm.ContentService = {
+  MimeType: { JSON: 'application/json' },
+  createTextOutput: str => ({
+    _text: str,
+    setMimeType() { return this; }
+  })
+};
+gasVm.handleDistrictUpdate_ = payload => {
+  handleCalled++;
+  return { status: 'success', district: payload.district, month: payload.month };
+};
+gasVm.getThaiMonthName_ = () => 'ธันวาคม 2569';
+
+gasVm.isSubmissionCycleOpen_ = () => false;
+const closedPost = JSON.parse(gasVm.doPost({
+  postData: { contents: JSON.stringify({ action: 'updateDistrict', district: 'เมืองศรีสะเกษ', month: 'ธันวาคม 2569' }) }
+})._text);
+assert.strictEqual(closedPost.status, 'error', 'doPost must reject when submission cycle is closed');
+assert.strictEqual(handleCalled, 0, 'doPost must not write when submission cycle is closed');
+
+gasVm.isSubmissionCycleOpen_ = () => true;
+const wrongMonthPost = JSON.parse(gasVm.doPost({
+  postData: { contents: JSON.stringify({ action: 'updateDistrict', district: 'เมืองศรีสะเกษ', month: 'พฤศจิกายน 2569' }) }
+})._text);
+assert.strictEqual(wrongMonthPost.status, 'error', 'doPost must reject non-current-month writes');
+assert.strictEqual(handleCalled, 0, 'doPost must not write for non-current month');
+
+const wrongActionPost = JSON.parse(gasVm.doPost({
+  postData: { contents: JSON.stringify({ action: 'bypass', district: 'เมืองศรีสะเกษ', month: 'พฤศจิกายน 2569' }) }
+})._text);
+assert.strictEqual(wrongActionPost.status, 'error', 'doPost must reject unsupported action');
+assert.strictEqual(handleCalled, 0, 'doPost must not execute handleDistrictUpdate_ for unsupported action');
+
+const validPost = JSON.parse(gasVm.doPost({
+  postData: { contents: JSON.stringify({ action: 'updateDistrict', district: 'เมืองศรีสะเกษ', month: 'ธันวาคม 2569' }) }
+})._text);
+assert.strictEqual(validPost.status, 'success', 'doPost must allow valid open-cycle current-month updateDistrict');
+assert.strictEqual(handleCalled, 1, 'doPost must invoke handleDistrictUpdate_ once for valid update');
+console.log('✓ GAS v2.25.2 history reported flag, dash_v8_ cache, and doPost cycle/month enforcement verified');
 
 console.log('\n--- ALL SYNCHRONIZED CYCLE LOCKING TESTS PASSED ---');

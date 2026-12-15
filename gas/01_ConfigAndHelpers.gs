@@ -12,7 +12,7 @@ const CONFIG = {
   get DEFAULT_FORM_URL() { return getScriptProp_('DEFAULT_FORM_URL', ''); },
   get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', 'https://doae-sisaket-agro.vercel.app/'); },
   TOTAL_DISTRICTS: 22,
-  SCRIPT_VERSION: 'v2.25.1',
+  SCRIPT_VERSION: 'v2.25.2',
   PLANTING_SURVEY_SHEET: 'ข้อมูลสำรวจการเพาะปลูก',
   get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', ''); },
   get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', ''); },
@@ -149,9 +149,18 @@ function normalizeThaiMonthCell_(val) {
   return str;
 }
 
+function getThaiMonthName_(dateObj) {
+  const d = dateObj || new Date();
+  if (typeof Utilities !== 'undefined' && Utilities && typeof Utilities.formatDate === 'function') {
+    const monthIndex = Number(Utilities.formatDate(d, 'Asia/Bangkok', 'M')) - 1;
+    const buddhistYear = Number(Utilities.formatDate(d, 'Asia/Bangkok', 'yyyy')) + 543;
+    return `${THAI_MONTHS[monthIndex]} ${buddhistYear}`;
+  }
+  const th = new Date(d.getTime() + 7 * 60 * 60 * 1000);
+  return `${THAI_MONTHS[th.getUTCMonth()]} ${th.getUTCFullYear() + 543}`;
+}
 function getCurrentMonthSheetName() {
-  const now = new Date();
-  return `${THAI_MONTHS[now.getMonth()]} ${now.getFullYear() + 543}`;
+  return getThaiMonthName_(new Date());
 }
 function getNextMonthSheetName() {
   const now = new Date();
@@ -240,10 +249,12 @@ function clearMonthCache_(monthName, customSpreadsheetId) {
     const cache = CacheService.getScriptCache();
     const prefix = (customSpreadsheetId || 'def');
     const months = getAvailableMonths(customSpreadsheetId);
+    cache.remove('dash_v8_' + prefix + '_' + monthName);
     cache.remove('dash_v7_' + prefix + '_' + monthName);
     cache.remove('dash_v6_' + prefix + '_' + monthName);
     cache.remove('dash_v5_' + prefix + '_' + monthName);
     months.forEach(m => {
+      cache.remove('dash_v8_' + prefix + '_' + m);
       cache.remove('dash_v7_' + prefix + '_' + m);
       cache.remove('dash_v6_' + prefix + '_' + m);
       cache.remove('dash_v5_' + prefix + '_' + m);
