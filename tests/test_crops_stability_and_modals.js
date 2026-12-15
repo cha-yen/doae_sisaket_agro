@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createTrendXAxis } from '../src/modules/crops/utils/trendChartAxis.js';
+import { selectTrendHistory } from '../src/modules/crops/utils/trendChartHistory.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.join(__dirname, '..');
+
+const sourceAttributionSrc = fs.readFileSync(
+  path.join(ROOT, 'src/modules/crops/components/SourceAttributionModal.jsx'),
+  'utf8'
+);
+assert.ok(
+  sourceAttributionSrc.includes('<Tooltip'),
+  'SourceAttributionModal uses <Tooltip in JSX'
+);
+assert.match(
+  sourceAttributionSrc,
+  /import\s+Tooltip\s+from\s+['"]\.\.\/\.\.\/\.\.\/shared\/components\/Tooltip\.jsx['"]/,
+  'SourceAttributionModal must import Tooltip to prevent ReferenceError crash'
+);
+
+const districtModalSrc = fs.readFileSync(
+  path.join(ROOT, 'src/modules/crops/components/DistrictUpdateModal.jsx'),
+  'utf8'
+);
+const backdropMatch = districtModalSrc.match(/return\s*\(\s*<div\s+onClick=\{([^}]+)\}/);
+assert.ok(backdropMatch, 'DistrictUpdateModal backdrop div must have an onClick handler');
+assert.equal(
+  backdropMatch[1].trim(),
+  'handleRequestClose',
+  'DistrictUpdateModal backdrop click must invoke handleRequestClose so unsaved changes prompt exit confirmation'
+);
+assert.match(
+  districtModalSrc,
+  /try\s*\{[\s\S]*?await\s+onSave\(payload\)[\s\S]*?\}\s*catch[\s\S]*?setSubmitError\([\s\S]*?\}\s*finally\s*\{[\s\S]*?setIsSaving\(false\)/,
+  'DistrictUpdateModal handleSubmit must wrap await onSave(payload) in try/catch/finally, preserve modal with inline error on failure, and reset isSaving in finally'
+);
+const submitBlockMatch = districtModalSrc.match(/const handleSubmit = async[\s\S]*?\n  \};/);
+assert.ok(submitBlockMatch, 'DistrictUpdateModal must define async handleSubmit');
+const submitBlock = submitBlockMatch[0];
+const awaitIdx = submitBlock.indexOf('await onSave(payload)');
+const closeIdx = submitBlock.indexOf('onClose()');
+const catchIdx = submitBlock.lastIndexOf('catch (err)');
+assert.ok(awaitIdx > 0 && closeIdx > awaitIdx && closeIdx < catchIdx, 'onClose() must only run inside try block after await onSave(payload) succeeds');
+assert.match(
+  districtModalSrc,
+  /role="alert"[\s\S]*?\{submitError\}/,
+  'DistrictUpdateModal must render inline alert for submitError'
+);
+
+const cropsModuleSrc = fs.readFileSync(
+  path.join(ROOT, 'src/modules/crops/CropsModule.jsx'),
+  'utf8'
+);
+const saveBlockMatch = cropsModuleSrc.match(/const handleSaveDistrictData = async[\s\S]*?\n  \};/);
+assert.ok(saveBlockMatch, 'CropsModule must define async handleSaveDistrictData');
+const saveBlock = saveBlockMatch[0];
+assert.match(
+  saveBlock,
+  /await\s+fetch\(['"]\/api\/update['"]/,
+  'CropsModule handleSaveDistrictData must await fetch("/api/update", ...)'
+);
+assert.match(
+  saveBlock,
+  /withSuccessHandler\([\s\S]*?withFailureHandler\([\s\S]*?updateDistrictData\(payload\)/,
+  'CropsModule handleSaveDistrictData must promisify GAS google.script.run updateDistrictData'
+);
+assert.match(
+  saveBlock,
+  /!resp\.ok/,
+  'CropsModule handleSaveDistrictData must verify resp.ok'
+);
+assert.match(
+  saveBlock,
+  /status\s*===\s*['"]error['"]/,
+  'CropsModule handleSaveDistrictData must check server error status in JSON response'
+);
+assert.match(
+  saveBlock,
+  /throw new Error\(/,
+  'CropsModule handleSaveDistrictData must throw an Error on server failure instead of swallowing'
+);
+const fetchCallIdx = saveBlock.indexOf("fetch('/api/update'");
+const cacheWriteIdx = saveBlock.indexOf('writeCropsCache(');
+const setDataIdx = saveBlock.indexOf('setData(');
+assert.ok(
+  fetchCallIdx > -1 && setDataIdx > fetchCallIdx && cacheWriteIdx > fetchCallIdx,
+  'CropsModule must await server confirmation before calling setData and writeCropsCache'
+);
+assert.match(
+  saveBlock,
+  /history:/,
+  'CropsModule handleSaveDistrictData must upsert currentMonth entry inside updatedData.history'
+);
+assert.match(
+  saveBlock,
+  /reported:\s*true[\s\S]*?area:\s*payload\.totalArea[\s\S]*?hh:\s*payload\.totalHH[\s\S]*?crops:\s*payload\.crops/,
+  'CropsModule history upsert must record { reported: true, area, hh, crops } for payload.district'
+);
+
+assert.match(
+  cropsModuleSrc,
+  /toastTimerRef/,
+  'CropsModule must track toast timeout in a ref'
+);
+assert.match(
+  cropsModuleSrc,
+  /clearTimeout\(toastTimerRef\.current\)/,
+  'CropsModule showToast must clear any prior toast timeout'
+);
+assert.match(
+  cropsModuleSrc,
+  /let\s+isMounted\s*=\s*true[\s\S]*?return\s*\(\)\s*=>\s*\{[\s\S]*?isMounted\s*=\s*false[\s\S]*?clearTimeout\(/,
+  'CropsModule initial fetch useEffect must guard against unmount and clear loader timeout'
+);
+
+const filteredHistory = selectTrendHistory([
+  {
+    month: 'ตุลาคม 2569',
+    reportedDistricts: 10,
+    area: 5000,
+    hh: 500,
+    districts: { 'ขุขันธ์': { reported: true, area: 300, hh: 30 } }
+  },
+  {
+    month: 'พฤศจิกายน 2569',
+    reportedDistricts: 10,
+    area: 5200,
+    hh: 520,
+    districts: { 'ขุขันธ์': { reported: false, area: 0, hh: 0 } }
+  },
+  {
+    month: 'ธันวาคม 2569',
+    reportedDistricts: 10,
+    area: 5500,
+    hh: 550,
+    districts: { 'ขุขันธ์': { reported: true, area: 400, hh: 40 } }
+  }
+], 'ขุขันธ์');
+assert.deepEqual(
+  filteredHistory.map(h => [h.month, h.xPosition]),
+  [['ตุลาคม 2569', 0], ['ธันวาคม 2569', 2]],
+  'selectTrendHistory must omit single-district reported:false months while preserving calendar gap'
+);
+
+const trendCardSrc = fs.readFileSync(
+  path.join(ROOT, 'src/modules/crops/components/TrendChartCard.jsx'),
+  'utf8'
+);
+assert.match(
+  trendCardSrc,
+  /selectTrendHistory\(data\?\.history,\s*selectedDistrict\)/,
+  'TrendChartCard must pass selectedDistrict into selectTrendHistory'
+);
+assert.ok(
+  trendCardSrc.includes('cumulativeSeries.labels.length === 0') &&
+  trendCardSrc.includes('ยังไม่มีข้อมูลการรายงานสำหรับแสดงแนวโน้ม'),
+  'TrendChartCard must render clean empty-state notice when no trend months exist'
+);
+assert.ok(
+  !trendCardSrc.includes('if (vals.length === 1)'),
+  'TrendChartCard must remove unreachable vals.length === 1 branch in buildWaveCurveData'
+);
+assert.ok(
+  !trendCardSrc.includes('rawDiffArea') && !trendCardSrc.includes('rawDiffHH'),
+  'TrendChartCard must remove unused diff computation'
+);
+
+const axes = createTrendXAxis(['ตุลาคม 2569', 'พฤศจิกายน 2569'], [0, 1], '#1e293b');
+assert.equal(axes[0].axisLabel.hideOverlap, true, 'createTrendXAxis must enable hideOverlap: true');
+
+console.log('PASS all /crops stability, modal safety, persistence, and trend chart tests');

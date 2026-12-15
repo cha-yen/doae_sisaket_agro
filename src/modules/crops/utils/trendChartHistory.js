@@ -14,7 +14,12 @@ function getMonthOrdinal(monthLabel) {
   return year * THAI_MONTHS.length + monthIndex;
 }
 
-function hasReportedObservation(entry) {
+function hasReportedObservation(entry, selectedDistrict) {
+  if (selectedDistrict && selectedDistrict !== 'ALL') {
+    const districtEntry = entry?.districts?.[selectedDistrict];
+    if (districtEntry?.reported === false) return false;
+    if (districtEntry?.reported === true) return true;
+  }
   const rawReportedDistricts = entry?.reportedDistricts;
   if (rawReportedDistricts !== null && rawReportedDistricts !== undefined && String(rawReportedDistricts).trim() !== '') {
     const reportedDistricts = Number(rawReportedDistricts);
@@ -25,11 +30,11 @@ function hasReportedObservation(entry) {
   return (Number.isFinite(area) && area > 0) || (Number.isFinite(households) && households > 0);
 }
 
-export function selectTrendHistory(history) {
+export function selectTrendHistory(history, selectedDistrict = 'ALL') {
   if (!Array.isArray(history)) return [];
   const observations = history
     .map((entry, index) => ({ entry, index, monthOrdinal: getMonthOrdinal(entry?.month) }))
-    .filter(item => item.monthOrdinal !== null && hasReportedObservation(item.entry))
+    .filter(item => item.monthOrdinal !== null && hasReportedObservation(item.entry, selectedDistrict))
     .sort((left, right) => left.monthOrdinal - right.monthOrdinal || left.index - right.index)
     .slice(-MAX_TREND_MONTHS);
   if (observations.length === 0) return [];

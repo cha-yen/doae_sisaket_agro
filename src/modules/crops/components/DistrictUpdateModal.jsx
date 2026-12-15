@@ -60,6 +60,7 @@ export default function DistrictUpdateModal({
   const [reporterPhone, setReporterPhone] = useState('');
   const [savedProfiles, setSavedProfiles] = useState([]);
   const [fieldErrors, setFieldErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [isDistrictDropdownOpen, setIsDistrictDropdownOpen] = useState(false);
   const [isNameDropdownOpen, setIsNameDropdownOpen] = useState(false);
@@ -104,6 +105,8 @@ export default function DistrictUpdateModal({
       setIsNameDropdownOpen(false);
       setIsPhoneDropdownOpen(false);
       setFieldErrors({});
+      setSubmitError('');
+      setIsSaving(false);
       setCropInputs({});
       setShowExitConfirm(false);
       setReporterName('');
@@ -329,6 +332,7 @@ export default function DistrictUpdateModal({
   }, [reporterName, reporterPhone, selectedDistrictName, currentDistrictObj, cropInputs]);
 
   const handleRequestClose = () => {
+    if (isSaving) return;
     if (hasUnsavedChanges) {
       setShowExitConfirm(true);
     } else {
@@ -367,6 +371,7 @@ export default function DistrictUpdateModal({
 
     setIsSaving(true);
     setFieldErrors({});
+    setSubmitError('');
 
     const formattedCrops = {};
     CROP_META.forEach(c => {
@@ -394,20 +399,25 @@ export default function DistrictUpdateModal({
     };
 
     try {
-      const newProfile = { name: cleanedReporterName, phone: reporterPhone.trim() };
-      const filtered = savedProfiles.filter(p => p.name !== newProfile.name);
-      const updatedProfiles = [newProfile, ...filtered].slice(0, 5);
-      setSavedProfiles(updatedProfiles);
-      localStorage.setItem(REPORTERS_STORAGE_KEY, JSON.stringify(updatedProfiles));
-    } catch {}
+      if (onSave) {
+        await onSave(payload);
+      }
 
-    if (onSave) {
-      await onSave(payload);
+      try {
+        const newProfile = { name: cleanedReporterName, phone: reporterPhone.trim() };
+        const filtered = savedProfiles.filter(p => p.name !== newProfile.name);
+        const updatedProfiles = [newProfile, ...filtered].slice(0, 5);
+        setSavedProfiles(updatedProfiles);
+        localStorage.setItem(REPORTERS_STORAGE_KEY, JSON.stringify(updatedProfiles));
+      } catch {}
+
+      if (onToast) onToast(`อัปเดตข้อมูล อำเภอ${selectedDistrictName} เรียบร้อย (ณ ${nowThai})`);
+      onClose();
+    } catch (err) {
+      setSubmitError(err?.message || 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง');
+    } finally {
+      setIsSaving(false);
     }
-
-    setIsSaving(false);
-    if (onToast) onToast(`อัปเดตข้อมูล อำเภอ${selectedDistrictName} เรียบร้อย (ณ ${nowThai})`);
-    onClose();
   };
 
   const [mounted, setMounted] = useState(isOpen);
@@ -429,7 +439,7 @@ export default function DistrictUpdateModal({
 
   return (
     <div
-      onClick={onClose}
+      onClick={handleRequestClose}
       className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 no-print overflow-y-auto transition-opacity duration-300 ease-out ${
         visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
@@ -779,6 +789,16 @@ export default function DistrictUpdateModal({
             </div>
           )}
         </form>
+
+        {submitError && (
+          <div
+            role="alert"
+            className="mx-6 mb-2 px-4 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2 animate-fadeIn"
+          >
+            <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+            <span>{submitError}</span>
+          </div>
+        )}
 
         <div className="px-6 py-4 bg-white flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-5 text-xs">

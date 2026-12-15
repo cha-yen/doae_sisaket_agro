@@ -83,11 +83,74 @@ assert.deepEqual(
 assert.equal(selected[0].area, 0);
 assert.equal(selected[0].reportedDistricts, 1);
 
+const singleDistrictHistory = selectTrendHistory([
+  {
+    month: 'มกราคม 2569',
+    reportedDistricts: 5,
+    area: 1000,
+    hh: 100,
+    districts: {
+      'เมืองศรีสะเกษ': { reported: true, area: 200, hh: 20 }
+    }
+  },
+  {
+    month: 'กุมภาพันธ์ 2569',
+    reportedDistricts: 5,
+    area: 1100,
+    hh: 110,
+    districts: {
+      'เมืองศรีสะเกษ': { reported: false, area: 0, hh: 0 }
+    }
+  },
+  {
+    month: 'มีนาคม 2569',
+    reportedDistricts: 5,
+    area: 1200,
+    hh: 120,
+    districts: {
+      'เมืองศรีสะเกษ': { reported: true, area: 0, hh: 0 }
+    }
+  },
+  {
+    month: 'เมษายน 2569',
+    reportedDistricts: 5,
+    area: 1300,
+    hh: 130,
+    districts: {
+      'เมืองศรีสะเกษ': { area: 250, hh: 25 }
+    }
+  }
+], 'เมืองศรีสะเกษ');
+
+assert.deepEqual(
+  singleDistrictHistory.map(entry => [entry.month, entry.xPosition]),
+  [
+    ['มกราคม 2569', 0],
+    ['มีนาคม 2569', 2],
+    ['เมษายน 2569', 3]
+  ]
+);
+
+const allUnreportedForDistrict = selectTrendHistory([
+  {
+    month: 'พฤศจิกายน 2569',
+    reportedDistricts: 3,
+    area: 500,
+    hh: 50,
+    districts: {
+      'กันทรลักษ์': { reported: false, area: 0, hh: 0 }
+    }
+  }
+], 'กันทรลักษ์');
+assert.deepEqual(allUnreportedForDistrict, []);
+
 const trendChartCard = fs.readFileSync(
   new URL('../src/modules/crops/components/TrendChartCard.jsx', import.meta.url),
   'utf8'
 );
 assert.match(trendChartCard, /height="420px"/);
 assert.match(trendChartCard, /top: 40, bottom: 40/);
+assert.match(trendChartCard, /selectTrendHistory\(data\?\.history,\s*selectedDistrict\)/);
+assert.ok(trendChartCard.includes('ยังไม่มีข้อมูลการรายงานสำหรับแสดงแนวโน้ม'));
 
-console.log('PASS trend chart history excludes empty months, keeps real zero reports, preserves gaps, limits to six months, and uses balanced 420px layout');
+console.log('PASS trend chart history excludes empty months, skips unreported single-district months, keeps real zero reports, preserves gaps, limits to six months, and uses balanced 420px layout');

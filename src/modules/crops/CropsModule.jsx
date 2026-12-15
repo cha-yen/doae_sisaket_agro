@@ -55,8 +55,18 @@ export default function CropsModule({
   const [cooldown, setCooldown] = useState(0);
   const [toast, setToast] = useState('');
   const navActionsRef = useRef(null);
+  const toastTimerRef = useRef(null);
+  const isMountedRef = useRef(true);
 
   const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -66,14 +76,18 @@ export default function CropsModule({
   }, []);
 
   const showToast = useCallback(msg => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast(msg);
-    setTimeout(() => setToast(''), 3500);
+    toastTimerRef.current = setTimeout(() => {
+      setToast('');
+      toastTimerRef.current = null;
+    }, 3500);
   }, []);
 
   const fetchData = useCallback(async (monthName = '', force = false) => {
     if (!force) {
       const cached = readCropsCache(monthName, Date.now(), null, normalizeDataset);
-      if (cached.data) {
+      if (cached.data && isMountedRef.current) {
         setData(cached.data);
         setSelectedMonth(cached.data.currentMonth);
       }
@@ -85,14 +99,18 @@ export default function CropsModule({
             .withSuccessHandler(res => {
               if (res && Array.isArray(res.districts)) {
                 const cleanData = normalizeDataset(res);
-                setData(cleanData);
-                setSelectedMonth(cleanData.currentMonth);
+                if (isMountedRef.current) {
+                  setData(cleanData);
+                  setSelectedMonth(cleanData.currentMonth);
+                }
                 writeCropsCache(monthName, cleanData);
               }
               resolve();
             })
             .withFailureHandler(() => {
-              setData(prev => prev || buildInitialCleanData(monthName));
+              if (isMountedRef.current) {
+                setData(prev => prev || buildInitialCleanData(monthName));
+              }
               resolve();
             })
             .getDashboardData(monthName || null, force);
@@ -109,16 +127,22 @@ export default function CropsModule({
       const json = await resp.json();
       if (json && Array.isArray(json.districts)) {
         const cleanData = normalizeDataset(json);
-        setData(cleanData);
-        setSelectedMonth(cleanData.currentMonth);
+        if (isMountedRef.current) {
+          setData(cleanData);
+          setSelectedMonth(cleanData.currentMonth);
+        }
         writeCropsCache(monthName, cleanData);
       } else throw new Error('Invalid API payload');
     } catch {
-      setData(prev => prev || buildInitialCleanData(monthName));
+      if (isMountedRef.current) {
+        setData(prev => prev || buildInitialCleanData(monthName));
+      }
     }
   }, []);
 
   useEffect(() => {
+    let isMounted = true;
+    let loaderTimer = null;
     const params = new URLSearchParams(window.location.search);
     const initDist = params.get('district');
     const initMonth = params.get('month') || '';
@@ -131,15 +155,21 @@ export default function CropsModule({
         setLoading(false);
         onInitialReady?.();
       } else {
-        setTimeout(() => setLoading(false), MIN_LOADER_DURATION_MS);
+        loaderTimer = setTimeout(() => {
+          if (isMounted) setLoading(false);
+        }, MIN_LOADER_DURATION_MS);
       }
       if (!cached.isFresh) {
         fetchData(initMonth, false);
       }
-      return;
+      return () => {
+        isMounted = false;
+        if (loaderTimer) clearTimeout(loaderTimer);
+      };
     }
     const startMs = Date.now();
     fetchData(initMonth, false).finally(() => {
+      if (!isMounted) return;
       if (curtainManaged) {
         setLoading(false);
         onInitialReady?.();
@@ -147,10 +177,14 @@ export default function CropsModule({
       }
       const elapsed = Date.now() - startMs;
       const remaining = Math.max(0, MIN_LOADER_DURATION_MS - elapsed);
-      setTimeout(() => {
-        setLoading(false);
+      loaderTimer = setTimeout(() => {
+        if (isMounted) setLoading(false);
       }, remaining);
     });
+    return () => {
+      isMounted = false;
+      if (loaderTimer) clearTimeout(loaderTimer);
+    };
   }, [fetchData, curtainManaged, onInitialReady]);
 
   useEffect(() => {
@@ -333,85 +367,130 @@ export default function CropsModule({
   }, [selectedMonth, data?.months, data?.currentMonth, nowMs]);
 
   const handleSaveDistrictData = async (payload) => {
-    setData(prev => {
-      if (!prev || !prev.districts) return prev;
-      let newTotalArea = 0;
-      let newTotalHH = 0;
-      const updatedDistricts = prev.districts.map(d => {
-        if (d.name === payload.district) {
-          newTotalArea += payload.totalArea;
-          newTotalHH += payload.totalHH;
-
-          let answeredCount = 0;
-          CROP_META.forEach(c => {
-            const item = payload.crops?.[c.name];
-            const hasHH = item?.hh !== null && item?.hh !== undefined && item?.hh !== '' && !isNaN(Number(item?.hh));
-            const hasArea = item?.area !== null && item?.area !== undefined && item?.area !== '' && !isNaN(Number(item?.area));
-            if (hasHH || hasArea) answeredCount++;
-          });
-          const partialInfo = answeredCount === 12 ? null : `${answeredCount}/12 พืช`;
-
-          return {
-            ...d,
-            reported: true,
-            partialInfo,
-            totalArea: payload.totalArea,
-            totalHH: payload.totalHH,
-            crops: payload.crops,
-            submittedAt: payload.submittedAt
-          };
-        }
-        newTotalArea += d.totalArea || 0;
-        newTotalHH += d.totalHH || 0;
-        return d;
+    if (typeof window !== 'undefined' && window.google?.script?.run) {
+      const res = await new Promise((resolve, reject) => {
+        window.google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(err => reject(new Error(err?.message || 'ไม่สามารถบันทึกข้อมูลได้')))
+          .updateDistrictData(payload);
       });
-
-      const cropTotals = CROP_META.map(c => ({ name: c.name, group: c.group, totalArea: 0, totalHH: 0 }));
-      updatedDistricts.forEach(d => {
-        CROP_META.forEach((c, idx) => {
-          cropTotals[idx].totalHH += d.crops?.[c.name]?.hh || 0;
-          cropTotals[idx].totalArea += d.crops?.[c.name]?.area || 0;
-        });
-      });
-      const groupTotals = {};
-      CROP_META.forEach((c, idx) => {
-        if (!groupTotals[c.group]) groupTotals[c.group] = { area: 0, hh: 0 };
-        groupTotals[c.group].area += cropTotals[idx].totalArea;
-        groupTotals[c.group].hh += cropTotals[idx].totalHH;
-      });
-
-      const updatedData = {
-        ...prev,
-        districts: updatedDistricts,
-        totalArea: newTotalArea,
-        totalHH: newTotalHH,
-        cropTotals,
-        groupTotals,
-        reportedDistricts: updatedDistricts.filter(d => d.reported && !d.partialInfo).length
-      };
-
-      writeCropsCache(prev.currentMonth || '', updatedData);
-      if (!prev.currentMonth || prev.currentMonth === prev.months?.[0]) {
-        writeCropsCache('', updatedData);
+      if (res && (res.error || res.status === 'error')) {
+        throw new Error(res.error || res.message || 'ไม่สามารถบันทึกข้อมูลได้');
       }
+    } else {
+      const resp = await fetch('/api/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      let json = null;
+      try {
+        json = await resp.json();
+      } catch {}
+      if (!resp.ok || json?.error || json?.status === 'error') {
+        throw new Error(json?.error || json?.message || `ไม่สามารถบันทึกข้อมูลได้ (HTTP ${resp.status})`);
+      }
+    }
 
-      return updatedData;
+    const prev = data;
+    if (!prev || !prev.districts) return;
+
+    let newTotalArea = 0;
+    let newTotalHH = 0;
+    const updatedDistricts = prev.districts.map(d => {
+      if (d.name === payload.district) {
+        newTotalArea += payload.totalArea;
+        newTotalHH += payload.totalHH;
+
+        let answeredCount = 0;
+        CROP_META.forEach(c => {
+          const item = payload.crops?.[c.name];
+          const hasHH = item?.hh !== null && item?.hh !== undefined && item?.hh !== '' && !isNaN(Number(item?.hh));
+          const hasArea = item?.area !== null && item?.area !== undefined && item?.area !== '' && !isNaN(Number(item?.area));
+          if (hasHH || hasArea) answeredCount++;
+        });
+        const partialInfo = answeredCount === 12 ? null : `${answeredCount}/12 พืช`;
+
+        return {
+          ...d,
+          reported: true,
+          partialInfo,
+          totalArea: payload.totalArea,
+          totalHH: payload.totalHH,
+          crops: payload.crops,
+          submittedAt: payload.submittedAt
+        };
+      }
+      newTotalArea += d.totalArea || 0;
+      newTotalHH += d.totalHH || 0;
+      return d;
     });
 
-    try {
-      if (typeof window !== 'undefined' && window.google?.script?.run) {
-        window.google.script.run
-          .withSuccessHandler(() => {})
-          .withFailureHandler(() => {})
-          .updateDistrictData(payload);
-      } else {
-        fetch('/api/update', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        }).catch(() => {});
-      }
-    } catch {}
+    const cropTotals = CROP_META.map(c => ({ name: c.name, group: c.group, totalArea: 0, totalHH: 0 }));
+    updatedDistricts.forEach(d => {
+      CROP_META.forEach((c, idx) => {
+        cropTotals[idx].totalHH += d.crops?.[c.name]?.hh || 0;
+        cropTotals[idx].totalArea += d.crops?.[c.name]?.area || 0;
+      });
+    });
+    const groupTotals = {};
+    CROP_META.forEach((c, idx) => {
+      if (!groupTotals[c.group]) groupTotals[c.group] = { area: 0, hh: 0 };
+      groupTotals[c.group].area += cropTotals[idx].totalArea;
+      groupTotals[c.group].hh += cropTotals[idx].totalHH;
+    });
+
+    const newReportedDistricts = updatedDistricts.filter(d => d.reported && !d.partialInfo).length;
+    const targetMonth = prev.currentMonth || payload.month || getCurrentThaiMonthString();
+    const prevHistory = Array.isArray(prev.history) ? prev.history : [];
+    const existingIdx = prevHistory.findIndex(h => h && h.month === targetMonth);
+    const existingEntry = existingIdx >= 0 ? prevHistory[existingIdx] : null;
+    const historyDistricts = {};
+    updatedDistricts.forEach(d => {
+      const existingDist = existingEntry?.districts?.[d.name];
+      historyDistricts[d.name] = {
+        ...(existingDist || {}),
+        reported: Boolean(d.reported),
+        area: d.totalArea || 0,
+        hh: d.totalHH || 0
+      };
+    });
+    historyDistricts[payload.district] = {
+      reported: true,
+      area: payload.totalArea,
+      hh: payload.totalHH,
+      crops: payload.crops
+    };
+    const nextHistoryEntry = {
+      ...(existingEntry || {}),
+      month: targetMonth,
+      area: newTotalArea,
+      hh: newTotalHH,
+      reportedDistricts: newReportedDistricts,
+      districts: historyDistricts
+    };
+    const nextHistory = existingIdx >= 0
+      ? prevHistory.map((h, idx) => (idx === existingIdx ? nextHistoryEntry : h))
+      : [...prevHistory, nextHistoryEntry];
+
+    const updatedData = {
+      ...prev,
+      districts: updatedDistricts,
+      totalArea: newTotalArea,
+      totalHH: newTotalHH,
+      cropTotals,
+      groupTotals,
+      reportedDistricts: newReportedDistricts,
+      history: nextHistory
+    };
+
+    if (isMountedRef.current) {
+      setData(updatedData);
+    }
+    writeCropsCache(prev.currentMonth || '', updatedData);
+    if (!prev.currentMonth || prev.currentMonth === prev.months?.[0]) {
+      writeCropsCache('', updatedData);
+    }
   };
 
   const cardCls = 'exec-card-light';
