@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ExternalLink, BarChart3, Sprout, Database } from 'lucide-react';
 import ModalCloseButton from '../../../shared/components/ModalCloseButton.jsx';
+import Tooltip from '../../../shared/components/Tooltip.jsx';
 
 export default function SourceAttributionModal({
   isOpen,

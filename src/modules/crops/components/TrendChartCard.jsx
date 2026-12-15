@@ -17,7 +17,7 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
   const [trendMetric, setTrendMetric] = useState('all');
 
   const cumulativeSeries = useMemo(() => {
-    const hist = selectTrendHistory(data?.history);
+    const hist = selectTrendHistory(data?.history, selectedDistrict);
     const labels = hist.map(h => h.month);
     const xPositions = hist.map(h => h.xPosition);
     const areaPoints = [], hhPoints = [];
@@ -25,13 +25,12 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
     hist.forEach((h, idx) => {
       const curArea = isAll ? (Number(h.area) || 0) : (Number(h.districts?.[selectedDistrict]?.area) || 0);
       const curHH = isAll ? (Number(h.hh) || 0) : (Number(h.districts?.[selectedDistrict]?.hh) || 0);
-      const rawDiffArea = idx === 0 ? 0 : Number((curArea - prevArea).toFixed(2));
-      const rawDiffHH = idx === 0 ? 0 : (curHH - prevHH);
-      const areaTrend = (idx === 0 || rawDiffArea === 0) ? 'const' : (rawDiffArea > 0 ? 'up' : 'down');
-      const hhTrend = (idx === 0 || rawDiffHH === 0) ? 'const' : (rawDiffHH > 0 ? 'up' : 'down');
-      areaPoints.push({ value: curArea, diff: Math.abs(rawDiffArea), trend: areaTrend });
-      hhPoints.push({ value: curHH, diff: Math.abs(rawDiffHH), trend: hhTrend });
-      prevArea = curArea;
+      const roundedArea = Number(curArea.toFixed(2));
+      const areaTrend = (idx === 0 || roundedArea === prevArea) ? 'const' : (roundedArea > prevArea ? 'up' : 'down');
+      const hhTrend = (idx === 0 || curHH === prevHH) ? 'const' : (curHH > prevHH ? 'up' : 'down');
+      areaPoints.push({ value: curArea, trend: areaTrend });
+      hhPoints.push({ value: curHH, trend: hhTrend });
+      prevArea = roundedArea;
       prevHH = curHH;
     });
     return { labels, xPositions, areaPoints, hhPoints };
@@ -55,8 +54,7 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
     };
 
     const buildWaveCurveData = (vals, positions, stepsPerSegment = 48) => {
-      if (!vals || vals.length === 0) return [];
-      if (vals.length === 1) return [[positions[0] - 0.125, vals[0]], [positions[0], vals[0]], [positions[0] + 0.125, vals[0]]];
+      if (!vals || vals.length < 2) return [];
       const pts = [];
       for (let i = 0; i < vals.length - 1; i++) {
         const y0 = vals[i];
@@ -356,7 +354,14 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
           </div>
         )}
       </div>
-      <EChartBox option={cumulativeLineOption} height="420px" isReady={isReady} />
+      {cumulativeSeries.labels.length === 0 ? (
+        <div className="h-[420px] flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-6">
+          <TrendingUp className="w-8 h-8 text-slate-300 mb-3" />
+          <p className="text-sm font-bold text-slate-600">ยังไม่มีข้อมูลการรายงานสำหรับแสดงแนวโน้ม</p>
+        </div>
+      ) : (
+        <EChartBox option={cumulativeLineOption} height="420px" isReady={isReady} />
+      )}
     </div>
   );
 }
