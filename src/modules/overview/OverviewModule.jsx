@@ -245,13 +245,19 @@ export default function OverviewModule({ onNavigate, onInitialDataReady }) {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     waitForInitialOverviewRequests([
       fetchCropsSummary(false),
       fetchWeather(false),
       fetchEnvironment(false),
       fetchWater(false),
       fetchMarket(false)
-    ]).then(() => onInitialDataReady?.());
+    ]).then(() => {
+      if (!cancelled) onInitialDataReady?.();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [fetchCropsSummary, fetchWeather, fetchEnvironment, fetchWater, fetchMarket, onInitialDataReady]);
 
   const handleRefresh = useCallback(() => {

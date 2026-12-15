@@ -82,6 +82,7 @@ const requiredFeatureSlicedPaths = [
   'src/shared/constants/pageAttribution.js',
   'src/shared/hooks/useAnimatedCounter.js',
   'src/shared/hooks/useRouteTransition.js',
+  'src/shared/hooks/useOverviewWelcomeReadiness.js',
   'src/shared/components/WeatherConditionIcon.jsx',
   'src/shared/utils/weatherFormat.js',
   'src/shared/utils/airQualityFormat.js',
