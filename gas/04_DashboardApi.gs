@@ -31,6 +31,34 @@ function doPost(e) {
     } else {
       payload = (e && e.parameter) ? e.parameter : {};
     }
+    const action = (payload.action || 'updateDistrict').toString().trim();
+    if (action !== 'updateDistrict') {
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'error',
+        code: 400,
+        message: 'ไม่รองรับคำสั่งที่ร้องขอ'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    const now = new Date();
+    if (!isSubmissionCycleOpen_(now)) {
+      logEvent_('WARN', 'doPost', 'ปิดรอบการบันทึกข้อมูลประจำเดือน (วันที่ 1-25)');
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'error',
+        code: 403,
+        message: 'ปิดรอบการบันทึกข้อมูลประจำเดือน (เปิดทุกวันที่ 1–25 ของเดือน)'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    const currentMonth = getThaiMonthName_(now);
+    const targetMonth = (payload.month || '').toString().trim();
+    if (targetMonth && targetMonth !== currentMonth) {
+      logEvent_('WARN', 'doPost', 'ไม่อนุญาตให้แก้ไขข้อมูลนอกรอบเดือนปัจจุบัน: ' + targetMonth);
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'error',
+        code: 403,
+        message: 'ไม่อนุญาตให้แก้ไขข้อมูลรอบเดือนย้อนหลังหรืออนาคต'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    payload.month = currentMonth;
     const result = handleDistrictUpdate_(payload);
     return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
@@ -48,7 +76,7 @@ function getDashboardData(targetMonth, forceRefresh, customSpreadsheetId) {
   const selectedMonth = (targetMonth && months.includes(targetMonth)) ? targetMonth : (months[0] || currentMonth);
   const cache = CacheService.getScriptCache();
   const prefix = (customSpreadsheetId || 'def');
-  const cacheKey = 'dash_v7_' + prefix + '_' + selectedMonth;
+  const cacheKey = 'dash_v8_' + prefix + '_' + selectedMonth;
   if (!forceRefresh) {
     const cached = cache.get(cacheKey);
     if (cached) return JSON.parse(cached);
@@ -67,7 +95,8 @@ function getDashboardData(targetMonth, forceRefresh, customSpreadsheetId) {
     mParsed.districts.forEach(d => {
       distMap[d.name] = {
         area: d.totalArea,
-        hh: d.totalHH
+        hh: d.totalHH,
+        reported: Boolean(d.reported)
       };
     });
     history.push({
