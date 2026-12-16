@@ -7,24 +7,6 @@ export function renderOfficialSeal(seal, size = 'md') {
     const cls = size === 'sm' ? 'w-6 h-6 object-contain shrink-0 select-none' : 'w-9 h-9 object-contain shrink-0 select-none';
     return <img src={seal.src} alt={seal.alt} className={cls} />;
   }
-  if (seal.kind === 'cc-by') {
-    const cls = size === 'sm' ? 'h-5 w-auto shrink-0 select-none' : 'h-7 w-auto shrink-0 select-none';
-    const img = <img src={seal.src} alt={seal.alt} className={cls} />;
-    if (seal.href && size !== 'sm') {
-      return (
-        <a
-          href={seal.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="ตรวจสอบสัญญาอนุญาต CC BY 4.0"
-          className="shrink-0 hover:opacity-85 transition-opacity"
-        >
-          {img}
-        </a>
-      );
-    }
-    return img;
-  }
   return null;
 }
 
@@ -40,6 +22,17 @@ export default function LicenseSpecBlock({ entry, showTitleRow = true }) {
           </div>
           {renderOfficialSeal(entry.seal, 'md')}
         </div>
+      )}
+
+      {entry.scopeItems?.length > 0 && (
+        <dl className="space-y-2.5 pb-3 border-b border-slate-200/70">
+          {entry.scopeItems.map(item => (
+            <div key={item.label} className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
+              <dt className="font-semibold text-slate-500">{item.label}</dt>
+              <dd className="text-slate-800">{item.text}</dd>
+            </div>
+          ))}
+        </dl>
       )}
 
       <dl className="space-y-3">

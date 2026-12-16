@@ -18,9 +18,8 @@ import SiteFooter from '../../shared/components/SiteFooter';
 const MIN_LOADER_DURATION_MS = 1000;
 
 export default function CropsModule({
-  onBackHome = null,
-  curtainManaged = false,
-  curtainActive = false,
+  splashManaged = false,
+  splashActive = false,
   onInitialReady = null
 }) {
   const [data, setData] = useState(null);
@@ -151,7 +150,7 @@ export default function CropsModule({
     if (cached.data) {
       setData(cached.data);
       setSelectedMonth(cached.data.currentMonth);
-      if (curtainManaged) {
+      if (splashManaged) {
         setLoading(false);
         onInitialReady?.();
       } else {
@@ -170,7 +169,7 @@ export default function CropsModule({
     const startMs = Date.now();
     fetchData(initMonth, false).finally(() => {
       if (!isMounted) return;
-      if (curtainManaged) {
+      if (splashManaged) {
         setLoading(false);
         onInitialReady?.();
         return;
@@ -185,7 +184,7 @@ export default function CropsModule({
       isMounted = false;
       if (loaderTimer) clearTimeout(loaderTimer);
     };
-  }, [fetchData, curtainManaged, onInitialReady]);
+  }, [fetchData, splashManaged, onInitialReady]);
 
   useEffect(() => {
     const onKeyDown = e => {
@@ -495,7 +494,7 @@ export default function CropsModule({
 
   const cardCls = 'exec-card-light';
   const pillCls = 'bg-white text-slate-700 shadow-[0_8px_25px_-6px_rgba(15,23,42,0.06)]';
-  const isAnimationReady = !loading && !screenLoading && !curtainActive;
+  const isAnimationReady = !loading && !screenLoading && !splashActive;
   const animatedReported = useAnimatedCounter(kpi.reported, 900, 0, isAnimationReady);
   const animatedArea = useAnimatedCounter(kpi.area, 900, 2, isAnimationReady);
   const animatedHH = useAnimatedCounter(kpi.hh, 900, 0, isAnimationReady);
@@ -503,13 +502,12 @@ export default function CropsModule({
   return (
     <div className="print-root min-h-screen bg-[#F4F6FA] text-slate-800 flex flex-col">
       <ScreenLoaderOverlay
-        show={(!curtainManaged && loading) || screenLoading}
+        show={(!splashManaged && loading) || screenLoading}
         type={screenLoadingType}
         message={screenLoadingMsg}
       />
       <div className={`flex-1 transition-opacity duration-300 ${(loading || screenLoading) ? 'pointer-events-none select-none' : ''}`}>
         <HeaderBar
-          onBackHome={onBackHome}
           data={data}
           selectedMonth={selectedMonth}
           selectedDistrict={selectedDistrict}

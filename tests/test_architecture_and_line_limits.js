@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.join(__dirname, '..');
 
-console.log('--- Testing Feature-Sliced Architecture, <= 1,000 Line Hard Limit, Zero Comments, Domain URLs & IP Guard (v2.45.0) ---');
+console.log('--- Testing Feature-Sliced Architecture, <= 1,000 Line Hard Limit, Zero Comments, Domain URLs & IP Guard (v2.46.0) ---');
 
 function walkFiles(dir, exts) {
   if (!fs.existsSync(dir)) return [];
@@ -81,51 +81,48 @@ const requiredFeatureSlicedPaths = [
   'src/shared/constants/crops.js',
   'src/shared/constants/pageAttribution.js',
   'src/shared/hooks/useAnimatedCounter.js',
-  'src/shared/hooks/useRouteTransition.js',
-  'src/shared/hooks/useOverviewWelcomeReadiness.js',
-  'src/shared/components/WeatherConditionIcon.jsx',
-  'src/shared/utils/weatherFormat.js',
-  'src/shared/utils/airQualityFormat.js',
-  'src/shared/utils/waterFormat.js',
-  'src/shared/utils/marketFormat.js',
   'src/shared/utils/cropsCache.js',
   'src/shared/utils/welcomeSplash.js',
   'src/shared/styles/index.css',
   'src/shared/styles/DiamondLoader.css',
-  'src/modules/overview/OverviewModule.jsx',
-  'src/modules/overview/components/OverviewHeader.jsx',
-  'src/modules/overview/components/CropsOverviewCard.jsx',
-  'src/modules/overview/components/WeatherOverviewCard.jsx',
-  'src/modules/overview/components/EnvironmentOverviewCard.jsx',
-  'src/modules/overview/components/WaterOverviewCard.jsx',
-  'src/modules/overview/components/MarketOverviewCard.jsx',
   'src/modules/crops/CropsModule.jsx',
-  'src/modules/weather/WeatherModule.jsx',
-  'src/modules/environment/EnvironmentModule.jsx',
-  'src/modules/water/WaterModule.jsx',
-  'src/modules/market/MarketModule.jsx',
-  'api/_envConfig.js',
-  'api/_agroWater.js',
-  'api/_agroMarket.js',
-  'api/agro.js',
   'src/modules/crops/components/HeaderBar.jsx',
   'src/modules/crops/components/KpiAndTimelineSection.jsx',
   'src/modules/crops/components/ChartsSection.jsx',
   'src/modules/crops/components/DataTableSection.jsx',
   'src/modules/crops/components/DistrictUpdateModal.jsx',
+  'src/modules/crops/components/SourceAttributionModal.jsx',
   'src/modules/crops/utils/dataset.js',
   'src/modules/crops/utils/plantingSurvey.js',
-  'src/modules/crops/utils/exportExcel.js'
+  'src/modules/crops/utils/exportExcel.js',
+  'api/_envConfig.js',
+  'api/dashboard.js',
+  'api/update.js'
 ];
 for (const relPath of requiredFeatureSlicedPaths) {
   assert(fs.existsSync(path.join(ROOT, relPath)), `Feature-Sliced path missing: ${relPath}`);
 }
-const removedLegacyDirs = ['src/components', 'src/constants', 'src/hooks', 'src/styles', 'src/utils'];
+const removedLegacyDirs = [
+  'src/components',
+  'src/constants',
+  'src/hooks',
+  'src/styles',
+  'src/utils',
+  'src/modules/overview',
+  'src/modules/weather',
+  'src/modules/environment',
+  'src/modules/water',
+  'src/modules/market',
+  'api/agro.js',
+  'api/_agroWater.js',
+  'api/_agroMarket.js',
+  'public/licenses/cc-by.svg'
+];
 for (const legacyDir of removedLegacyDirs) {
-  assert(!fs.existsSync(path.join(ROOT, legacyDir)), `Legacy directory must be removed: ${legacyDir}`);
+  assert(!fs.existsSync(path.join(ROOT, legacyDir)), `Legacy path must be removed: ${legacyDir}`);
 }
 const appShellLines = fs.readFileSync(path.join(ROOT, 'src', 'App.jsx'), 'utf-8').trim().split(/\r?\n/).length;
-assert(appShellLines <= 90, `src/App.jsx must remain a lightweight Root Router Shell (<= 90 lines, got ${appShellLines})`);
+assert(appShellLines <= 65, `src/App.jsx must remain a lightweight Single-Landing Root Shell (<= 65 lines, got ${appShellLines})`);
 const { SISAKET_DISTRICTS_22, DISTRICT_NAMES } = await import('../src/shared/constants/districts22.js');
 assert.strictEqual(SISAKET_DISTRICTS_22.length, 22, 'SISAKET_DISTRICTS_22 must contain exactly 22 districts');
 assert.strictEqual(DISTRICT_NAMES.length, 22, 'DISTRICT_NAMES must contain exactly 22 districts');
@@ -156,4 +153,4 @@ const trackedGemini = execSync('git ls-files .env .env.local .env.production GEM
 assert.strictEqual(trackedGemini, '', `Private rulebook, .env secrets, or dist-gas must NEVER be tracked by Git (found: ${trackedGemini})`);
 console.log('✓ IP & Secret Protection verified: .env*, GEMINI.md, and dist-gas/ are gitignored and untracked');
 
-console.log('\n--- ALL v2.45.0 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');
+console.log('\n--- ALL v2.46.0 ARCHITECTURE & LINE-LIMIT GUARD TESTS PASSED ---');

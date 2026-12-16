@@ -1,14 +1,13 @@
 import React from 'react';
 import {
-  ArrowLeft, Calendar, MapPin, RefreshCw, Printer, ExternalLink, PhoneCall,
-  Clock, Sprout, MoreVertical, FileSpreadsheet, Info, ChevronDown, BookOpen
+  Calendar, MapPin, RefreshCw, Printer, ExternalLink, PhoneCall,
+  Clock, Sprout, MoreVertical, FileSpreadsheet, Info, ChevronDown, BookOpen, ShieldCheck
 } from 'lucide-react';
 import Tooltip from '../../../shared/components/Tooltip.jsx';
 import { getCurrentThaiMonthString } from './DistrictUpdateModal.jsx';
 import { DEFAULT_FORM_URL } from '../utils/dataset.js';
 
 export default function HeaderBar({
-  onBackHome = null,
   data,
   selectedMonth,
   selectedDistrict,
@@ -35,19 +34,6 @@ export default function HeaderBar({
     <header className="sticky top-0 z-30 backdrop-blur-md bg-[#F4F6FA]/85 no-print">
       <div className="max-w-[1560px] mx-auto px-4 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          {onBackHome && (
-            <Tooltip content="กลับหน้าหลักศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ" position="bottom-start">
-              <button
-                type="button"
-                onClick={onBackHome}
-                aria-label="กลับหน้าหลักศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ"
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-slate-200/80 hover:bg-emerald-50/70 hover:text-emerald-700 hover:border-emerald-500/40 active:scale-95 transition cursor-pointer shrink-0 ${pillCls}`}
-              >
-                <ArrowLeft className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span className="hidden sm:inline">ศูนย์ข้อมูลฯ</span>
-              </button>
-            </Tooltip>
-          )}
           <img
             src="/doae_logo.png"
             alt="DOAE Logo"
@@ -184,6 +170,7 @@ export default function HeaderBar({
             {openDropdown === 'more' && (
               <div className="absolute right-0 mt-2.5 w-80 rounded-2xl bg-white shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border border-slate-100 p-2 z-50 space-y-0.5 text-sm font-semibold text-slate-700 whitespace-nowrap">
                 <button
+                  type="button"
                   onClick={handleRefresh}
                   disabled={cooldown > 0}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer disabled:opacity-50"
@@ -192,6 +179,7 @@ export default function HeaderBar({
                   <span>{cooldown > 0 ? `รอรีเฟรช (${cooldown}s)` : 'รีเฟรชข้อมูลล่าสุด'}</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handleExportExcel}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                 >
@@ -199,6 +187,7 @@ export default function HeaderBar({
                   <span>ส่งออกไฟล์ Excel (.xlsx)</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handlePrintPDF}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                 >
@@ -222,6 +211,7 @@ export default function HeaderBar({
                   <span>เปิดแบบฟอร์มเดิม (Google Forms)</span>
                 </a>
                 <button
+                  type="button"
                   onClick={() => { setOpenDropdown(null); setIsCompareModalOpen(true); }}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer text-emerald-800 font-semibold"
                 >
@@ -230,6 +220,7 @@ export default function HeaderBar({
                 </button>
                 <div className="my-1 border-t border-slate-100" />
                 <button
+                  type="button"
                   onClick={() => { setOpenDropdown(null); setModalType('manual'); }}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer text-slate-700"
                 >
@@ -237,13 +228,23 @@ export default function HeaderBar({
                   <span>รอบเวลาเปิดรับข้อมูลและคู่มือระบบ</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => { setOpenDropdown(null); setModalType('about'); }}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                 >
                   <Info className="w-4 h-4 text-sky-500 shrink-0" />
-                  <span>ข้อมูลและใบอนุญาต</span>
+                  <span>เกี่ยวกับระบบ</span>
                 </button>
                 <button
+                  type="button"
+                  onClick={() => { setOpenDropdown(null); setModalType('licenses'); }}
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
+                >
+                  <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0" />
+                  <span>ใบอนุญาตและแหล่งอ้างอิง</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => { setOpenDropdown(null); setModalType('contact'); }}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                 >
