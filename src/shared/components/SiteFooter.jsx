@@ -7,83 +7,85 @@ export default function SiteFooter({
   onOpenModal
 }) {
   return (
-    <footer className="mt-8 w-full bg-transparent text-slate-600">
-      <div className="max-w-[1560px] mx-auto px-4 lg:px-8 pt-4 pb-8">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <img
-              src="/doae_logo.png"
-              alt="สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร"
-              className="w-9 h-9 object-contain shrink-0 select-none"
-            />
-            <div className="min-w-0">
-              <div className="font-bold text-sm text-slate-900 leading-snug">
-                ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด จังหวัดศรีสะเกษ
-              </div>
-              <div className="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร
+    <footer className="no-print mt-6 pb-8 w-full text-slate-600">
+      <div className="max-w-[1560px] mx-auto px-4 lg:px-8">
+        <div className="rounded-3xl exec-card-light bg-white border border-slate-200/60 px-6 py-5 sm:px-7 sm:py-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <img
+                src="/doae_logo.png"
+                alt="สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร"
+                className="w-9 h-9 object-contain shrink-0 select-none"
+              />
+              <div className="min-w-0">
+                <div className="font-bold text-sm text-slate-900 leading-snug">
+                  ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด จังหวัดศรีสะเกษ
+                </div>
+                <div className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                  กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร
+                </div>
               </div>
             </div>
+
+            <nav
+              aria-label="ลิงก์ข้อมูลและนโยบายระบบ"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600"
+            >
+              {onOpenModal && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onOpenModal('about')}
+                    className="hover:text-emerald-700 transition-colors cursor-pointer"
+                  >
+                    เกี่ยวกับระบบ
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenModal('licenses')}
+                    className="hover:text-emerald-700 transition-colors cursor-pointer"
+                  >
+                    ใบอนุญาตและแหล่งอ้างอิง
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenModal('manual')}
+                    className="hover:text-emerald-700 transition-colors cursor-pointer"
+                  >
+                    คู่มือระบบ
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenModal('contact')}
+                    className="hover:text-emerald-700 transition-colors cursor-pointer"
+                  >
+                    ติดต่อผู้ดูแลระบบ
+                  </button>
+                </>
+              )}
+              <a
+                href="https://sisaket.doae.go.th"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 transition-colors"
+              >
+                <span>sisaket.doae.go.th</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              </a>
+            </nav>
           </div>
 
-          <nav
-            aria-label="ลิงก์ข้อมูลและนโยบายระบบ"
-            className="no-print flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600"
-          >
-            {onOpenModal && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onOpenModal('about')}
-                  className="hover:text-emerald-700 transition-colors cursor-pointer"
-                >
-                  เกี่ยวกับระบบ
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenModal('licenses')}
-                  className="hover:text-emerald-700 transition-colors cursor-pointer"
-                >
-                  ใบอนุญาตและแหล่งอ้างอิง
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenModal('manual')}
-                  className="hover:text-emerald-700 transition-colors cursor-pointer"
-                >
-                  คู่มือระบบ
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenModal('contact')}
-                  className="hover:text-emerald-700 transition-colors cursor-pointer"
-                >
-                  ติดต่อผู้ดูแลระบบ
-                </button>
-              </>
-            )}
-            <a
-              href="https://sisaket.doae.go.th"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 transition-colors"
-            >
-              <span>sisaket.doae.go.th</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-            </a>
-          </nav>
-        </div>
-
-        <div className="mt-4 pt-3.5 border-t border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400 font-medium">
-          <span className="leading-relaxed">
-            {sourceNote || 'เผยแพร่เฉพาะข้อมูลสถิติระดับอำเภอตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562'}
-          </span>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 shrink-0 tabular-nums">
-            <span>© 2569 สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร</span>
-            <span aria-hidden="true">·</span>
-            <span>สงวนสิทธิ์ทุกประการ</span>
-            <span aria-hidden="true">·</span>
-            <span className="text-slate-500">{SYSTEM_RELEASE.version}</span>
+          <div className="mt-4 pt-3.5 border-t border-slate-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400 font-medium">
+            <span className="leading-relaxed">
+              {sourceNote || 'เผยแพร่เฉพาะข้อมูลสถิติระดับอำเภอตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562'}
+            </span>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 shrink-0 tabular-nums">
+              <span>© 2569 สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร</span>
+              <span aria-hidden="true">·</span>
+              <span>สงวนสิทธิ์ทุกประการ</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-slate-500">{SYSTEM_RELEASE.version}</span>
+            </div>
           </div>
         </div>
       </div>
