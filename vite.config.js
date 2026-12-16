@@ -1,8 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { SUPPORTED_AGRO_TYPES, fetchAgroByType } from './api/agro.js';
-import { getMarketCachePolicy, MARKET_FREQUENCIES } from './src/shared/utils/marketFormat.js';
 
 function devApiMiddleware(env) {
   return {
@@ -10,43 +8,6 @@ function devApiMiddleware(env) {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         if (!req.url) return next();
-
-        if (req.url.startsWith('/api/agro') && req.method === 'GET') {
-          try {
-            const reqUrl = new URL(req.url, 'http://localhost:5173');
-            const type = (reqUrl.searchParams.get('type') || 'weather').trim().toLowerCase();
-            if (!SUPPORTED_AGRO_TYPES.has(type)) {
-              res.statusCode = 400;
-              res.setHeader('Content-Type', 'application/json; charset=utf-8');
-              return res.end(JSON.stringify({ error: 'Unsupported agro data type' }));
-            }
-            const frequency = (reqUrl.searchParams.get('frequency') || 'daily').trim().toLowerCase();
-            if (type === 'market' && !MARKET_FREQUENCIES.includes(frequency)) {
-              res.statusCode = 400;
-              res.setHeader('Content-Type', 'application/json; charset=utf-8');
-              return res.end(JSON.stringify({ error: 'Unsupported market frequency' }));
-            }
-            const forceRefresh = type === 'market' && reqUrl.searchParams.get('refresh') === '1';
-            const payload = await fetchAgroByType(type, env, { frequency });
-            res.statusCode = 200;
-            res.setHeader('Content-Type', 'application/json; charset=utf-8');
-            if (type === 'market') {
-              const cachePolicy = getMarketCachePolicy(frequency, forceRefresh);
-              res.setHeader('Cache-Control', cachePolicy.browser);
-              if (cachePolicy.cdn) {
-                res.setHeader('CDN-Cache-Control', cachePolicy.cdn);
-                res.setHeader('Vercel-CDN-Cache-Control', cachePolicy.cdn);
-              }
-            } else {
-              res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
-            }
-            return res.end(JSON.stringify(payload));
-          } catch (err) {
-            res.statusCode = err?.code === 'ENV_MISSING' ? 500 : 502;
-            res.setHeader('Content-Type', 'application/json; charset=utf-8');
-            return res.end(JSON.stringify({ error: err.message || 'Failed to fetch Sisaket weather data' }));
-          }
-        }
 
         if (req.url.startsWith('/api/dashboard') && req.method === 'GET') {
           const gasUrl = env.GAS_API_URL || '';

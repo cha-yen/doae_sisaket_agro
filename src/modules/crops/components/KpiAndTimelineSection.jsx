@@ -1,6 +1,7 @@
 import React from 'react';
 import { CheckCircle2, Clock, Sprout, Users, ChevronDown } from 'lucide-react';
 import Tooltip from '../../../shared/components/Tooltip.jsx';
+import KpiStatCard from '../../../shared/components/KpiStatCard.jsx';
 import { getCurrentThaiMonthString, getNowThaiDateTimeString } from './DistrictUpdateModal.jsx';
 
 export default function KpiAndTimelineSection({
@@ -41,68 +42,60 @@ export default function KpiAndTimelineSection({
       </div>
 
       <div className="print-kpi-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-        <div className={`print-kpi-card relative overflow-hidden rounded-3xl p-6 ${cardCls} card-lift border border-slate-200/60`}>
-          <div
-            className="pointer-events-none absolute -top-6 -right-6 w-36 h-36"
-            style={{ background: 'radial-gradient(circle at top right, rgba(14, 165, 233, 0.24) 0%, rgba(14, 165, 233, 0.06) 45%, transparent 72%)' }}
-          />
-          <div className="relative flex items-start justify-between gap-2">
-            <span className="text-base lg:text-[17px] font-bold text-slate-700">ความคืบหน้าการส่งข้อมูล</span>
-            <CheckCircle2 className="w-6 h-6 text-sky-500 shrink-0" />
-          </div>
-          <div className="relative flex items-baseline gap-2 mt-4">
+        <KpiStatCard
+          title="ความคืบหน้าการส่งข้อมูล"
+          tone="sky"
+          size="default"
+          icon={CheckCircle2}
+          className="print-kpi-card"
+        >
+          <div className="flex items-baseline gap-2">
             <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900">
               {animatedReported}/{kpi.totalDist}
             </span>
             <span className="text-sm font-semibold text-slate-400">อำเภอ</span>
           </div>
-        </div>
+        </KpiStatCard>
 
-        <div className={`print-kpi-card relative overflow-hidden rounded-3xl p-6 ${cardCls} card-lift border border-slate-200/60`}>
-          <div
-            className="pointer-events-none absolute -top-6 -right-6 w-36 h-36"
-            style={{ background: 'radial-gradient(circle at top right, rgba(16, 185, 129, 0.25) 0%, rgba(16, 185, 129, 0.06) 45%, transparent 72%)' }}
-          />
-          <div className="relative flex items-start justify-between gap-2">
-            <span className="text-base lg:text-[17px] font-bold text-slate-700">พื้นที่เพาะปลูกรวม</span>
-            <Sprout className="w-6 h-6 text-emerald-500 shrink-0" />
-          </div>
-          <div className="relative flex items-baseline gap-2 mt-4">
+        <KpiStatCard
+          title="พื้นที่เพาะปลูกรวม"
+          tone="emerald"
+          size="default"
+          icon={Sprout}
+          className="print-kpi-card"
+        >
+          <div className="flex items-baseline gap-2">
             <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900 whitespace-nowrap">
               {animatedArea.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
             <span className="text-sm font-semibold text-slate-400">ไร่</span>
           </div>
-        </div>
+        </KpiStatCard>
 
-        <div className={`print-kpi-card relative overflow-hidden rounded-3xl p-6 ${cardCls} card-lift border border-slate-200/60`}>
-          <div
-            className="pointer-events-none absolute -top-6 -right-6 w-36 h-36"
-            style={{ background: 'radial-gradient(circle at top right, rgba(245, 158, 11, 0.25) 0%, rgba(245, 158, 11, 0.06) 45%, transparent 72%)' }}
-          />
-          <div className="relative flex items-start justify-between gap-2">
-            <span className="text-base lg:text-[17px] font-bold text-slate-700">เกษตรกรผู้ปลูก</span>
-            <Users className="w-6 h-6 text-amber-500 shrink-0" />
-          </div>
-          <div className="relative flex items-baseline gap-2 mt-4">
+        <KpiStatCard
+          title="เกษตรกรผู้ปลูก"
+          tone="amber"
+          size="default"
+          icon={Users}
+          className="print-kpi-card"
+        >
+          <div className="flex items-baseline gap-2">
             <span className="font-extrabold text-3xl lg:text-[34px] text-slate-900 whitespace-nowrap">
               {Math.round(animatedHH).toLocaleString('th-TH')}
             </span>
             <span className="text-sm font-semibold text-slate-400">ครัวเรือน</span>
           </div>
-        </div>
+        </KpiStatCard>
 
         <Tooltip content={cycleInfo.scheduleTip} position="bottom" className="w-full h-full block">
-          <div className={`print-kpi-card relative overflow-hidden rounded-3xl p-6 h-full ${cardCls} card-lift border border-slate-200/60`}>
-            <div
-              className="pointer-events-none absolute -top-6 -right-6 w-36 h-36"
-              style={{ background: 'radial-gradient(circle at top right, rgba(139, 92, 246, 0.24) 0%, rgba(139, 92, 246, 0.06) 45%, transparent 72%)' }}
-            />
-            <div className="relative flex items-start justify-between gap-2">
-              <span className="text-base lg:text-[17px] font-bold text-slate-700">{cycleInfo.title}</span>
-              <Clock className="w-6 h-6 text-violet-500 shrink-0" />
-            </div>
-            <div className="relative flex flex-col justify-end mt-4">
+          <KpiStatCard
+            title={cycleInfo.title}
+            tone="violet"
+            size="default"
+            icon={Clock}
+            className="print-kpi-card h-full"
+          >
+            <div className="flex flex-col justify-end">
               <div className="flex items-baseline gap-2">
                 {cycleInfo.isOpen ? (
                   <>
@@ -137,7 +130,7 @@ export default function KpiAndTimelineSection({
                 </div>
               )}
             </div>
-          </div>
+          </KpiStatCard>
         </Tooltip>
       </div>
 
