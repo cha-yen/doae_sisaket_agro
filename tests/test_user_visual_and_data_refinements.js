@@ -489,13 +489,20 @@ assert(
 assert(sysModalSrc.includes('bg-gradient-to-b from-white to-transparent') && sysModalSrc.includes('bg-gradient-to-t from-white to-transparent'), 'SystemInfoModals must render soft white scroll-edge gradients to avoid harsh top/bottom text cut lines');
 console.log('✅ Test 18 Passed: Unified rose ModalCloseButton, 24px leading icons, zero divider lines, soft scroll-edge fades & All Rights Reserved notice verified');
 
-// Test 19: Seamless Ground-Matched Official Web Footer Across All 6 Routes (v2.44.0)
+// Test 19: Content-Matched White Card Official Web Footer (v2.46.0)
 const siteFooterPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'SiteFooter.jsx');
 assert(fs.existsSync(siteFooterPath), 'src/shared/components/SiteFooter.jsx must exist as shared official web footer');
 const siteFooterSrc = fs.readFileSync(siteFooterPath, 'utf8');
 assert(
-  siteFooterSrc.includes('<footer') && siteFooterSrc.includes('bg-transparent') && !siteFooterSrc.includes('bg-white') && siteFooterSrc.includes('border-slate-200/50') && siteFooterSrc.includes('/doae_logo.png'),
-  'SiteFooter must blend seamlessly into #F4F6FA ground (bg-transparent, no white band, faint inner divider, authentic DOAE emblem)'
+  siteFooterSrc.includes('<footer') &&
+  siteFooterSrc.includes('no-print') &&
+  siteFooterSrc.includes('rounded-3xl') &&
+  siteFooterSrc.includes('exec-card-light') &&
+  siteFooterSrc.includes('bg-white') &&
+  siteFooterSrc.includes('border-slate-200/60') &&
+  !siteFooterSrc.includes('card-lift') &&
+  siteFooterSrc.includes('/doae_logo.png'),
+  'SiteFooter must render inside a static content-matched white card (rounded-3xl exec-card-light border-slate-200/60, no card-lift, no-print, authentic DOAE emblem)'
 );
 assert(
   siteFooterSrc.includes('https://sisaket.doae.go.th') &&
