@@ -3,13 +3,9 @@ import { ExternalLink } from 'lucide-react';
 import { SYSTEM_RELEASE } from '../constants/pageAttribution.js';
 
 export default function SiteFooter({
-  pageContext = 'overview',
   sourceNote = '',
   onOpenModal
 }) {
-  const isOverview = pageContext === 'overview';
-  const isCrops = pageContext === 'crops';
-
   return (
     <footer className="mt-8 w-full bg-transparent text-slate-600">
       <div className="max-w-[1560px] mx-auto px-4 lg:px-8 pt-4 pb-8">
@@ -22,7 +18,7 @@ export default function SiteFooter({
             />
             <div className="min-w-0">
               <div className="font-bold text-sm text-slate-900 leading-snug">
-                ศูนย์ข้อมูลการเกษตรจังหวัดศรีสะเกษ
+                ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด จังหวัดศรีสะเกษ
               </div>
               <div className="text-xs text-slate-500 mt-0.5 leading-relaxed">
                 กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร
@@ -34,7 +30,7 @@ export default function SiteFooter({
             aria-label="ลิงก์ข้อมูลและนโยบายระบบ"
             className="no-print flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600"
           >
-            {onOpenModal && isOverview && (
+            {onOpenModal && (
               <>
                 <button
                   type="button"
@@ -50,34 +46,21 @@ export default function SiteFooter({
                 >
                   ใบอนุญาตและแหล่งอ้างอิง
                 </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenModal('manual')}
+                  className="hover:text-emerald-700 transition-colors cursor-pointer"
+                >
+                  คู่มือระบบ
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenModal('contact')}
+                  className="hover:text-emerald-700 transition-colors cursor-pointer"
+                >
+                  ติดต่อผู้ดูแลระบบ
+                </button>
               </>
-            )}
-            {onOpenModal && !isOverview && (
-              <button
-                type="button"
-                onClick={() => onOpenModal('about')}
-                className="hover:text-emerald-700 transition-colors cursor-pointer"
-              >
-                ข้อมูลและใบอนุญาต
-              </button>
-            )}
-            {onOpenModal && isCrops && (
-              <button
-                type="button"
-                onClick={() => onOpenModal('manual')}
-                className="hover:text-emerald-700 transition-colors cursor-pointer"
-              >
-                คู่มือระบบ
-              </button>
-            )}
-            {onOpenModal && (
-              <button
-                type="button"
-                onClick={() => onOpenModal('contact')}
-                className="hover:text-emerald-700 transition-colors cursor-pointer"
-              >
-                ติดต่อผู้ดูแลระบบ
-              </button>
             )}
             <a
               href="https://sisaket.doae.go.th"

@@ -124,11 +124,8 @@ const currentAppJsx = appJsxContent;
 assert(currentAppJsx.includes("(loading || screenLoading) ? 'pointer-events-none select-none' : ''"), 'App.jsx must keep dashboard visible through translucent overlay while disabling interaction');
 console.log('✅ Test 6 Passed: Cool Mist dimmed frosted glass loader overlay with unified DiamondLoader verified');
 
-// Test 7: Ground-Up Pure White Formal Official Document Redesign (v2.40.0)
-const ccOfficialPath = path.join(__dirname, '..', 'public', 'licenses', 'cc-by.svg');
-assert(fs.existsSync(ccOfficialPath), 'Genuine unmodified Creative Commons public/licenses/cc-by.svg must exist');
-const ccOfficialStats = fs.statSync(ccOfficialPath);
-assert(ccOfficialStats.size > 5000, 'public/licenses/cc-by.svg must be the genuine official Creative Commons SVG (> 5 KB)');
+// Test 7: Ground-Up Pure White Formal Official Document Redesign — Single-Landing 12 Crops (v2.46.0)
+assert(!fs.existsSync(path.join(__dirname, '..', 'public', 'licenses', 'cc-by.svg')), 'Unused CC BY 4.0 badge must be removed once Open-Meteo modules are removed');
 assert(!fs.existsSync(path.join(__dirname, '..', 'public', 'licenses', 'cc-by-4.0.svg')), 'Hand-drawn cc-by-4.0.svg must remain deleted');
 
 const licenseSpecCompPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'LicenseSpecBlock.jsx');
@@ -142,26 +139,32 @@ const {
   SYSTEM_RELEASE,
   SYSTEM_OVERVIEW,
   MODULE_LICENSES,
+  LICENSE_ACCORDION_ORDER,
   PAGE_ATTRIBUTION
 } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.45.0', 'APP_VERSION must be v2.45.0');
+assert.strictEqual(APP_VERSION, 'v2.46.0', 'APP_VERSION must be v2.46.0');
 assert(
   SYSTEM_RELEASE &&
-  SYSTEM_RELEASE.version === 'v2.45.0' &&
+  SYSTEM_RELEASE.version === 'v2.46.0' &&
   SYSTEM_RELEASE.gasVersion === 'v2.25.2' &&
-  SYSTEM_RELEASE.gitTag === 'v2.45.0' &&
+  SYSTEM_RELEASE.gitTag === 'v2.46.0' &&
   SYSTEM_RELEASE.publicRepoUrl === 'https://github.com/cha-yen/doae_sisaket_agro' &&
   SYSTEM_RELEASE.sourceCodeLicense.includes('All Rights Reserved') &&
   SYSTEM_RELEASE.sourceCodeNotice.includes('ห้ามคัดลอก'),
-  'SYSTEM_RELEASE must define v2.45.0, GAS v2.25.2, gitTag, publicRepoUrl, and explicit All Rights Reserved source-code terms'
+  'SYSTEM_RELEASE must define v2.46.0, GAS v2.25.2, gitTag, publicRepoUrl, and explicit All Rights Reserved source-code terms'
 );
 const githubMarkPath = path.join(__dirname, '..', 'src', 'shared', 'assets', 'github.svg');
 assert(fs.existsSync(githubMarkPath), 'Authentic unmodified src/shared/assets/github.svg must exist');
 assert(fs.statSync(githubMarkPath).size > 1000, 'src/shared/assets/github.svg must be an authentic SVG asset');
 assert(SYSTEM_OVERVIEW && JSON.stringify(SYSTEM_OVERVIEW).includes('https://sisaket.doae.go.th'), 'SYSTEM_OVERVIEW must link to https://sisaket.doae.go.th');
 assert(!JSON.stringify(SYSTEM_OVERVIEW).includes('ข้าวขาวดอกมะลิ 105'), 'Overview platform info must NOT hardcode the 12-crop list');
+assert(!JSON.stringify(SYSTEM_OVERVIEW).includes('สภาพอากาศ') && !JSON.stringify(SYSTEM_OVERVIEW).includes('ราคาสินค้าเกษตร'), 'SYSTEM_OVERVIEW must NOT reference removed weather/market modules');
 
-for (const licKey of ['crops', 'weather', 'environment', 'water', 'market', 'software']) {
+assert.deepStrictEqual(LICENSE_ACCORDION_ORDER, ['crops', 'software'], 'LICENSE_ACCORDION_ORDER must list only crops and software');
+for (const removedKey of ['weather', 'environment', 'water', 'market']) {
+  assert(!MODULE_LICENSES[removedKey], `MODULE_LICENSES must remove obsolete ${removedKey} entry`);
+}
+for (const licKey of ['crops', 'software']) {
   const lic = MODULE_LICENSES[licKey];
   assert(lic, `MODULE_LICENSES must define ${licKey}`);
   assert(!lic.routeLabel, `${licKey} must NOT expose technical /route path label in formal license UI`);
@@ -171,28 +174,24 @@ for (const licKey of ['crops', 'weather', 'environment', 'water', 'market', 'sof
     assert(link.topic && link.displayUrl && link.href, `${licKey} link must include topic, displayUrl, and href`);
   });
 }
-assert(MODULE_LICENSES.crops.seal?.kind === 'doae' && MODULE_LICENSES.crops.seal?.src === '/doae_logo.png', 'DOAE /crops license must use authentic original DOAE emblem');
-assert(MODULE_LICENSES.weather.seal?.kind === 'cc-by' && MODULE_LICENSES.weather.seal?.src === '/licenses/cc-by.svg' && MODULE_LICENSES.weather.seal?.href === 'https://creativecommons.org/licenses/by/4.0/', 'Weather license must use genuine official Creative Commons BY 4.0 SVG linked to creativecommons.org');
-assert(MODULE_LICENSES.environment.seal?.kind === 'cc-by' && MODULE_LICENSES.environment.seal?.src === '/licenses/cc-by.svg', 'Environment license must use genuine official Creative Commons BY 4.0 SVG');
-assert(!MODULE_LICENSES.water.seal && !MODULE_LICENSES.market.seal && !MODULE_LICENSES.software.seal, 'External Thai gov & OSS licenses must NOT attach third-party or DOAE emblems');
+assert(MODULE_LICENSES.crops.seal?.kind === 'doae' && MODULE_LICENSES.crops.seal?.src === '/doae_logo.png', 'DOAE crops license must use authentic original DOAE emblem');
+assert(!MODULE_LICENSES.software.seal, 'OSS license must NOT attach agency emblem');
 assert(JSON.stringify(MODULE_LICENSES.crops).includes('https://tinyurl.com/ssk-crop'), 'Crops license must link to official planting survey reference');
-assert(JSON.stringify(MODULE_LICENSES.weather).includes('https://open-meteo.com/en/licence'), 'Weather license must cite Open-Meteo licence');
-assert(JSON.stringify(MODULE_LICENSES.environment).includes('https://www.pcd.go.th/') && JSON.stringify(MODULE_LICENSES.environment).includes('GISTDA'), 'Environment license must cite Thai PCD and GISTDA');
 assert(
   JSON.stringify(MODULE_LICENSES.software).includes('React') &&
   JSON.stringify(MODULE_LICENSES.software).includes('Apache ECharts') &&
+  !JSON.stringify(MODULE_LICENSES.software).includes('SheetJS') &&
   MODULE_LICENSES.software.moduleName.includes('Third-Party OSS') &&
   MODULE_LICENSES.software.licenseMeta.usageTerms.includes('All Rights Reserved'),
-  'Software license entry must cover Third-Party OSS dependencies while explicitly clarifying that application source code is All Rights Reserved'
+  'Software license entry must cover active Third-Party OSS dependencies (without removed SheetJS) while clarifying All Rights Reserved'
 );
-assert(PAGE_ATTRIBUTION.overview && PAGE_ATTRIBUTION.crops && PAGE_ATTRIBUTION.weather && PAGE_ATTRIBUTION.environment && PAGE_ATTRIBUTION.water && PAGE_ATTRIBUTION.market, 'PAGE_ATTRIBUTION must stay mapped for all 6 routes');
+assert(PAGE_ATTRIBUTION.overview && PAGE_ATTRIBUTION.crops && !PAGE_ATTRIBUTION.weather, 'PAGE_ATTRIBUTION must map only overview and crops');
 
 const sysModalSrcCheck = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared', 'components', 'SystemInfoModals.jsx'), 'utf8');
 const aboutModalMatch = currentAppJsx.match(/(?:activeModal|modalType) === 'about'\s*\?\s*\(?([\s\S]*?)\)?\s*:\s*(?:activeModal|modalType) === 'licenses'/);
 assert(aboutModalMatch, 'About/License modal section must exist');
 const aboutContent = aboutModalMatch[0];
-assert(currentAppJsx.includes("pageContext = 'overview'"), 'SystemInfoModals must default pageContext to overview');
-assert(currentAppJsx.includes("activeModal === 'licenses'"), 'SystemInfoModals must support dedicated Landing licenses accordion modal');
+assert(currentAppJsx.includes("activeModal === 'licenses'"), 'SystemInfoModals must support dedicated licenses accordion modal');
 assert(currentAppJsx.includes('<LicenseSpecBlock'), 'SystemInfoModals must compose reusable LicenseSpecBlock');
 assert(!/bg-violet-50\b|bg-emerald-50\b/.test(sysModalSrcCheck), 'SystemInfoModals must eliminate pastel tinted background boxes for formal pure-white document look');
 assert(!licenseSpecSrc.includes('bg-emerald-50') && !licenseSpecSrc.includes('bg-slate-800 text-white'), 'LicenseSpecBlock must eliminate pastel background boxes and dark pill tags');
@@ -204,29 +203,18 @@ assert(!aboutContent.includes('shadow-xs'), 'About modal must not contain nested
 assert(sysModalSrcCheck.includes('กลุ่มยุทธศาสตร์และสารสนเทศ สำนักงานเกษตรจังหวัดศรีสะเกษ'), 'Modal footer must cite กลุ่มยุทธศาสตร์และสารสนเทศ');
 assert(sysModalSrcCheck.includes('© 2569 กรมส่งเสริมการเกษตร'), 'Modal footer must include official copyright © 2569 กรมส่งเสริมการเกษตร');
 
-const overviewHeaderSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'overview', 'components', 'OverviewHeader.jsx'), 'utf8');
-assert(overviewHeaderSrc.includes('เกี่ยวกับระบบ') && overviewHeaderSrc.includes('ใบอนุญาตและแหล่งอ้างอิง') && overviewHeaderSrc.includes("onOpenModal('licenses')"), 'OverviewHeader (Landing) must expose both เกี่ยวกับระบบ and ใบอนุญาตและแหล่งอ้างอิง');
+const cropsHeaderSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'HeaderBar.jsx'), 'utf8');
+assert(
+  cropsHeaderSrc.includes('เกี่ยวกับระบบ') &&
+  cropsHeaderSrc.includes('ใบอนุญาตและแหล่งอ้างอิง') &&
+  cropsHeaderSrc.includes("setModalType('licenses')") &&
+  !cropsHeaderSrc.includes('onBackHome'),
+  'HeaderBar (Single-Landing) must expose เกี่ยวกับระบบ + ใบอนุญาตและแหล่งอ้างอิง and remove back-to-hub button'
+);
 
-for (const hdrRel of [
-  'src/modules/crops/components/HeaderBar.jsx',
-  'src/modules/weather/components/WeatherHeader.jsx',
-  'src/modules/environment/components/EnvironmentHeader.jsx',
-  'src/modules/water/components/WaterHeader.jsx',
-  'src/modules/market/components/MarketHeader.jsx'
-]) {
-  const src = fs.readFileSync(path.join(__dirname, '..', hdrRel), 'utf8');
-  assert(src.includes('ข้อมูลและใบอนุญาต') && !src.includes('เกี่ยวกับระบบ'), `${hdrRel} must use ข้อมูลและใบอนุญาต instead of เกี่ยวกับระบบ`);
-}
-
-const overviewModCheck = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'overview', 'OverviewModule.jsx'), 'utf8');
-const cropsModCheck = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'crops', 'CropsModule.jsx'), 'utf8');
-const weatherModCheck = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'weather', 'WeatherModule.jsx'), 'utf8');
-const envModCheck = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'environment', 'EnvironmentModule.jsx'), 'utf8');
-assert(overviewModCheck.includes('pageContext="overview"'), 'OverviewModule must pass pageContext="overview" to SystemInfoModals');
-assert(cropsModCheck.includes('pageContext="crops"'), 'CropsModule must pass pageContext="crops" to SystemInfoModals');
-assert(weatherModCheck.includes('pageContext="weather"'), 'WeatherModule must pass pageContext="weather" to SystemInfoModals');
-assert(envModCheck.includes('pageContext="environment"'), 'EnvironmentModule must pass pageContext="environment" to SystemInfoModals');
-console.log('✅ Test 7 Passed: Pure-White Formal Official Document Redesign & Public GitHub Release Tag (v2.41.0) verified');
+const kpiSectionSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'KpiAndTimelineSection.jsx'), 'utf8');
+assert(kpiSectionSrc.includes('<KpiStatCard'), 'KpiAndTimelineSection must compose canonical KpiStatCard');
+console.log('✅ Test 7 Passed: Pure-White Official Document Redesign (crops + software only), Single-Landing HeaderBar & KpiStatCard verified');
 
 // Test 8: Visual Clutter Removal - 3 Dividers & Bullets/Numbers (v2.12.0 taste 2.5)
 const dataTablePath = path.join(__dirname, '..', 'src', 'modules', 'crops', 'components', 'DataTableSection.jsx');
@@ -310,30 +298,20 @@ console.log('✅ Test 12 Passed: DataTableSection uniform 0 vs dash statistical 
 assert(currentApp.includes('isHistInverted'), 'App.jsx normalizeDataset must independently check each history item for Rai/HH inversion even when current month total is 0');
 console.log('✅ Test 13 Passed: Independent history Rai/HH normalization verified');
 
-// Test 14: 1000ms Root-Level Seamless Curtain & Two-Way Route Transitions (v2.35.0)
+// Test 14: Single-Landing Welcome Coordination & 1000ms Loader Consistency (v2.46.0)
 const cropsModSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'crops', 'CropsModule.jsx'), 'utf8');
 assert(cropsModSrc.includes('MIN_LOADER_DURATION_MS = 1000'), 'CropsModule must define MIN_LOADER_DURATION_MS = 1000 (1.0s)');
-assert(cropsModSrc.includes('onInitialReady') && cropsModSrc.includes('curtainActive'), 'CropsModule must coordinate initial readiness and animation pause with Root Curtain');
+assert(cropsModSrc.includes('onInitialReady') && cropsModSrc.includes('splashActive') && cropsModSrc.includes('splashManaged'), 'CropsModule must coordinate initial readiness and animation pause with WelcomeSplashScreen');
 assert(!cropsModSrc.includes('minInitialWait = 3000') && !cropsModSrc.includes('minDuration = 3000'), 'CropsModule must NOT enforce legacy 3000ms loader waits');
 assert(!cropsModSrc.includes('minDuration = 1200'), 'CropsModule Excel export must use unified 1000ms minimum duration');
 
-const weatherModSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'weather', 'WeatherModule.jsx'), 'utf8');
-assert(weatherModSrc.includes('onInitialReady') && weatherModSrc.includes('curtainActive'), 'WeatherModule must coordinate readiness with Root Curtain');
-const envModSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'environment', 'EnvironmentModule.jsx'), 'utf8');
-assert(envModSrc.includes('onInitialReady') && envModSrc.includes('curtainActive'), 'EnvironmentModule must coordinate readiness with Root Curtain');
-
-const transitionHookPath = path.join(__dirname, '..', 'src', 'shared', 'hooks', 'useRouteTransition.js');
-assert(fs.existsSync(transitionHookPath), 'src/shared/hooks/useRouteTransition.js must exist');
-const transitionHookSrc = fs.readFileSync(transitionHookPath, 'utf8');
-assert(transitionHookSrc.includes('MIN_CURTAIN_MS = 1000') && transitionHookSrc.includes('CURTAIN_COVER_MS = 220'), 'useRouteTransition must cover screen (220ms) before swapping route and enforce 1000ms minimum curtain');
-
 const rootAppSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'App.jsx'), 'utf8');
-assert(rootAppSrc.includes('useRouteTransition') && rootAppSrc.includes('<ScreenLoaderOverlay'), 'src/App.jsx must host Root-Level Seamless Curtain via useRouteTransition');
-assert(rootAppSrc.includes('transition-opacity duration-150') && rootAppSrc.includes('page-enter'), 'src/App.jsx must preserve smooth back-navigation transitions');
+assert(rootAppSrc.includes('<WelcomeSplashScreen') && rootAppSrc.includes('<CropsModule'), 'src/App.jsx must mount WelcomeSplashScreen and CropsModule directly at /');
+assert(rootAppSrc.includes('normalizeLegacyPath') && rootAppSrc.includes('window.history.replaceState'), 'src/App.jsx must normalize legacy /crops URLs cleanly to / while preserving query params');
 
 assert(indexCssContent.includes('@keyframes pageEnter') && indexCssContent.includes('.page-enter'), 'index.css must define @keyframes pageEnter and .page-enter');
 assert(indexCssContent.includes('prefers-reduced-motion: reduce'), 'index.css must respect prefers-reduced-motion: reduce');
-console.log('✅ Test 14 Passed: 1000ms Root-Level Seamless Curtain and smooth two-way route transitions verified');
+console.log('✅ Test 14 Passed: Single-Landing Welcome coordination and 1000ms loader consistency verified');
 
 // Test 15: 60s Hybrid Smart SWR Crops Cache Shared Across Landing & /crops (v2.33.0)
 const cropsCachePath = path.join(__dirname, '..', 'src', 'shared', 'utils', 'cropsCache.js');
@@ -361,8 +339,6 @@ const staleRes = readCropsCache('', 165000, mockStorage);
 assert(staleRes.data !== null, 'Stale cache must still return data for instant SWR display');
 assert.strictEqual(staleRes.isFresh, false, 'Cache aged 65s (> 60s) must be stale to trigger background sync');
 
-const overviewModSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'overview', 'OverviewModule.jsx'), 'utf8');
-assert(overviewModSrc.includes('readCropsCache') && overviewModSrc.includes('writeCropsCache'), 'OverviewModule must use shared readCropsCache/writeCropsCache');
 assert(cropsModSrc.includes('readCropsCache') && cropsModSrc.includes('writeCropsCache'), 'CropsModule must use shared readCropsCache/writeCropsCache');
 console.log('✅ Test 15 Passed: 60s Hybrid Smart SWR crops cache verified (Cold, Fresh <=60s, Stale >60s)');
 
@@ -388,7 +364,7 @@ const {
   WELCOME_FADE_MS,
   getWelcomeHoldMs,
   canDismissWelcomeSplash,
-  waitForInitialOverviewRequests,
+  normalizeLegacyPath,
   shouldShowWelcomeSplash,
   markWelcomeSplashSeen
 } = await import('../src/shared/utils/welcomeSplash.js');
@@ -406,45 +382,18 @@ const mockSess = {
 };
 assert.strictEqual(shouldShowWelcomeSplash('/', mockSess), true, 'Welcome splash must show on fresh first entry to /');
 assert.strictEqual(shouldShowWelcomeSplash('/crops', mockSess), false, 'Welcome splash remains limited to the home route');
-assert.strictEqual(shouldShowWelcomeSplash('/weather', mockSess), false, 'Welcome splash must not show on unrelated direct routes');
-const { resolveRoutePath } = await import('../src/shared/hooks/useRouteTransition.js');
-assert.strictEqual(resolveRoutePath('/crops'), '/crops', 'Direct /crops must remain on the same SPA route');
-assert(rootAppSrc.includes('resolveRoutePath(window.location.pathname)') && !rootAppSrc.includes('window.location.replace'), 'Direct entry must resolve the existing URL path without redirecting');
+assert.strictEqual(normalizeLegacyPath('/', ''), null, 'Root path requires no rewrite');
+assert.strictEqual(normalizeLegacyPath('/crops', '?district=กันทรลักษ์'), '/?district=กันทรลักษ์', 'Legacy /crops must normalize to / preserving query string');
 const vercelRoutes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
-assert(vercelRoutes.rewrites.some(rule => rule.source === '/((?!api/|assets/).*)' && rule.destination === '/index.html'), 'Vercel must serve the shared SPA entry for direct /crops loads');
+assert(vercelRoutes.rewrites.some(rule => rule.source === '/((?!api/|assets/).*)' && rule.destination === '/index.html'), 'Vercel must serve the shared SPA entry for direct /crops bookmarks');
 markWelcomeSplashSeen(mockSess);
 assert.strictEqual(mockSess.getItem(WELCOME_SPLASH_KEY), '1', 'markWelcomeSplashSeen must persist flag in sessionStorage');
 assert.strictEqual(shouldShowWelcomeSplash('/', mockSess), false, 'Welcome splash must NOT repeat within the same tab session');
 
-let finishSlowRequest;
-let slowRequestsSettled = false;
-const slowRequest = new Promise(resolve => {
-  finishSlowRequest = resolve;
-});
-const slowReadiness = waitForInitialOverviewRequests([slowRequest]).then(results => {
-  slowRequestsSettled = true;
-  return results;
-});
-assert.strictEqual(canDismissWelcomeSplash(false, slowRequestsSettled), false, 'pending data keeps Welcome visible before the animation minimum');
-assert.strictEqual(canDismissWelcomeSplash(true, slowRequestsSettled), false, 'elapsed animation must not hide Welcome while initial data is still pending');
-finishSlowRequest({ ok: true });
-await slowReadiness;
-assert.strictEqual(canDismissWelcomeSplash(true, slowRequestsSettled), true, 'Welcome may leave once data settles after the animation');
-
-const fastResults = await waitForInitialOverviewRequests([Promise.resolve({ ok: true })]);
-assert.strictEqual(fastResults[0].status, 'fulfilled');
-assert.strictEqual(canDismissWelcomeSplash(false, true), false, 'data ready at 3s must not shorten the 5-second minimum');
-assert.strictEqual(canDismissWelcomeSplash(true, true), true, 'data ready before 5s allows entry exactly when the animation minimum ends');
-assert.strictEqual(canDismissWelcomeSplash(true, true, false), true, 'data ready between 5s and 10s allows immediate entry');
-assert.strictEqual(canDismissWelcomeSplash(true, false, false), false, 'pending data before the 10s deadline keeps the splash visible');
+assert.strictEqual(canDismissWelcomeSplash(false, true), false, 'data ready before 5s must not shorten the 5-second minimum');
+assert.strictEqual(canDismissWelcomeSplash(true, false, false), false, 'pending data before 10s deadline keeps splash visible');
+assert.strictEqual(canDismissWelcomeSplash(true, true, false), true, 'data ready at/after 5s allows entry immediately');
 assert.strictEqual(canDismissWelcomeSplash(true, false, true), true, 'still-pending requests cannot hold the splash past 10s total');
-
-const failureResults = await waitForInitialOverviewRequests([
-  Promise.resolve({ ok: true }),
-  Promise.reject(new Error('source unavailable'))
-]);
-assert.deepStrictEqual(failureResults.map(result => result.status), ['fulfilled', 'rejected']);
-assert.strictEqual(canDismissWelcomeSplash(true, true), true, 'a settled source failure must not block entry after the minimum animation');
 
 const welcomeSrc = fs.readFileSync(welcomeCompPath, 'utf8');
 assert(welcomeSrc.includes('no-print'), 'WelcomeSplashScreen must carry no-print');
@@ -458,27 +407,14 @@ assert(
 assert(welcomeSrc.includes('motion-reduce:transition-none'), 'WelcomeSplashScreen must apply motion-reduce:transition-none on overlay container');
 assert(welcomeSrc.includes('onBlockingChange'), 'WelcomeSplashScreen must accept optional onBlockingChange callback');
 assert(welcomeSrc.includes('scrollLockCount'), 'WelcomeSplashScreen must guard document.body.style.overflow via scrollLockCount so it never clobbers another overlay lock');
-const welcomeReadinessHookSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared', 'hooks', 'useOverviewWelcomeReadiness.js'), 'utf8');
 assert(
-  welcomeReadinessHookSrc.includes('welcomeBlocking') &&
-  welcomeReadinessHookSrc.includes('setWelcomeBlocking') &&
-  welcomeReadinessHookSrc.includes('handleRouteError') &&
-  welcomeReadinessHookSrc.includes('dismissCurtain') &&
-  welcomeReadinessHookSrc.includes('notifyInitialOverviewReady'),
-  'useOverviewWelcomeReadiness must track welcomeBlocking and expose handleRouteError releasing both curtain and welcome readiness'
-);
-assert(
-  rootAppSrc.includes('useOverviewWelcomeReadiness(initialRoute, dismissCurtain)') &&
   rootAppSrc.includes('initialDataReady={initialDataReady}') &&
   rootAppSrc.includes('onBlockingChange={setWelcomeBlocking}') &&
   rootAppSrc.includes("inert={welcomeBlocking ? '' : undefined}") &&
-  rootAppSrc.includes('onError={handleRouteError}') &&
-  rootAppSrc.includes('onInitialDataReady={notifyInitialOverviewReady}'),
-  'App must wire Welcome readiness, inert blocking, and RouteErrorBoundary readiness release'
+  rootAppSrc.includes('onError={handleBoundaryError}') &&
+  rootAppSrc.includes('onInitialReady={handleInitialReady}'),
+  'App must wire Welcome readiness, inert blocking, and RouteErrorBoundary readiness release directly to CropsModule'
 );
-const overviewSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'overview', 'OverviewModule.jsx'), 'utf8');
-assert(overviewSrc.includes('waitForInitialOverviewRequests([') && overviewSrc.includes('fetchCropsSummary(false)') && overviewSrc.includes('fetchWeather(false)') && overviewSrc.includes('fetchEnvironment(false)') && overviewSrc.includes('fetchWater(false)') && overviewSrc.includes('fetchMarket(false)'), 'Overview must start and await all five initial source requests before signaling readiness');
-assert(overviewSrc.includes('let cancelled = false') && overviewSrc.includes('if (!cancelled) onInitialDataReady?.()') && overviewSrc.includes('cancelled = true'), 'OverviewModule must guard initial request readiness callback against unmount');
 assert(!indexCssContent.includes('welcomeBarFill') && !indexCssContent.includes('.welcome-bar'), 'index.css must remove dead welcomeBarFill keyframes and .welcome-bar selectors');
 assert(welcomeSrc.includes('/doae_logo.png') && welcomeSrc.includes('sm:w-36'), 'WelcomeSplashScreen must render enlarged DOAE emblem');
 assert(welcomeSrc.includes('lg:text-[44px]'), 'WelcomeSplashScreen must use commanding enlarged executive heading');
@@ -569,34 +505,23 @@ assert(
   !siteFooterSrc.includes('releases/tag/'),
   'SiteFooter must show formal DOAE Sisaket All Rights Reserved copyright with plain version text (no external GitHub releases link)'
 );
-const sixRouteModules = [
-  'src/modules/overview/OverviewModule.jsx',
-  'src/modules/crops/CropsModule.jsx',
-  'src/modules/weather/WeatherModule.jsx',
-  'src/modules/environment/EnvironmentModule.jsx',
-  'src/modules/water/WaterModule.jsx',
-  'src/modules/market/MarketModule.jsx'
-];
-for (const rel of sixRouteModules) {
-  const src = fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
-  assert(src.includes('<SiteFooter'), `${rel} must render shared official <SiteFooter />`);
-}
-console.log('✅ Test 19 Passed: Official executive pure-white SiteFooter mounted across all 6 route modules verified');
+assert(cropsModSrc.includes('<SiteFooter'), 'CropsModule must render shared official <SiteFooter />');
+assert(
+  siteFooterSrc.includes('เกี่ยวกับระบบ') &&
+  siteFooterSrc.includes('ใบอนุญาตและแหล่งอ้างอิง') &&
+  siteFooterSrc.includes('คู่มือระบบ'),
+  'SiteFooter must expose เกี่ยวกับระบบ, ใบอนุญาตและแหล่งอ้างอิง, and คู่มือระบบ'
+);
+console.log('✅ Test 19 Passed: Official executive SiteFooter mounted on Single-Landing CropsModule verified');
 
-// Test 20: Anti-White-Screen Resilience (RouteErrorBoundary, vite:preloadError, Curtain Safety Timeout & GISTDA Null-Safe Formatting) (v2.43.0)
+// Test 20: Anti-White-Screen Resilience (RouteErrorBoundary & vite:preloadError) (v2.46.0)
 const errBoundaryPath = path.join(__dirname, '..', 'src', 'shared', 'components', 'RouteErrorBoundary.jsx');
 assert(fs.existsSync(errBoundaryPath), 'RouteErrorBoundary.jsx must exist to prevent blank white screens');
 const errBoundarySrc = fs.readFileSync(errBoundaryPath, 'utf8');
 assert(errBoundarySrc.includes('getDerivedStateFromError') && errBoundarySrc.includes('retryDynamicImport'), 'RouteErrorBoundary.jsx must implement React ErrorBoundary and retryDynamicImport');
 const mainJsxSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.jsx'), 'utf8');
 assert(mainJsxSrc.includes('vite:preloadError'), 'src/main.jsx must handle vite:preloadError for seamless post-deploy chunk recovery');
-assert(rootAppSrc.includes('<RouteErrorBoundary') && rootAppSrc.includes('retryDynamicImport'), 'src/App.jsx must wrap routes with RouteErrorBoundary and retryDynamicImport');
-const routeTransSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared', 'hooks', 'useRouteTransition.js'), 'utf8');
-assert(routeTransSrc.includes('MAX_CURTAIN_MS') && routeTransSrc.includes('dismissCurtain'), 'useRouteTransition must enforce MAX_CURTAIN_MS safety timeout and expose dismissCurtain');
-assert(rootAppSrc.includes('const [initialRoute] = useState('), 'src/App.jsx must freeze initialRoute once via useState so pushState never resets route transition timers');
-assert(!routeTransSrc.includes('[clearTimers, initialRoute]'), 'useRouteTransition must NEVER place initialRoute in the clearTimers useEffect dependency array');
-const envDistrictChartSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'environment', 'components', 'EnvironmentDistrictChartCard.jsx'), 'utf8');
-assert(envDistrictChartSrc.includes('Number.isFinite(d.pm10)'), 'EnvironmentDistrictChartCard must guard d.pm10 with Number.isFinite before formatting so GISTDA mode never crashes');
-console.log('✅ Test 20 Passed: Anti-white-screen resilience (ErrorBoundary, preloadError, curtain timeout, GISTDA null-safety) verified');
+assert(rootAppSrc.includes('<RouteErrorBoundary'), 'src/App.jsx must wrap CropsModule with RouteErrorBoundary');
+console.log('✅ Test 20 Passed: Anti-white-screen resilience (ErrorBoundary & vite:preloadError) verified');
 
 console.log('\n🎉 ALL REFINED VISUAL AND DESIGN SPECIFICATIONS VERIFIED 100%!');

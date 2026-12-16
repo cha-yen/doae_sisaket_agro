@@ -12,8 +12,10 @@ export function canDismissWelcomeSplash(animationElapsed, initialRequestsSettled
   return animationElapsed && (initialRequestsSettled || deadlineElapsed);
 }
 
-export function waitForInitialOverviewRequests(requests) {
-  return Promise.allSettled(requests);
+export function normalizeLegacyPath(pathname = '/', search = '') {
+  const clean = (pathname || '/').replace(/\/+$/, '') || '/';
+  if (clean === '/') return null;
+  return `/${search || ''}`;
 }
 
 function resolveSessionStorage(storage) {

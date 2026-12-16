@@ -17,8 +17,7 @@ const ADMIN_CONTACT_TEL = ADMIN_CONTACT_PHONE.replace(/[^0-9+]/g, '');
 export default function SystemInfoModals({
   activeModal,
   modalVisible,
-  onClose,
-  pageContext = 'overview'
+  onClose
 }) {
   const [openLicenseKey, setOpenLicenseKey] = useState(null);
 
@@ -30,16 +29,13 @@ export default function SystemInfoModals({
 
   if (!activeModal) return null;
 
-  const isOverview = pageContext === 'overview' || !MODULE_LICENSES[pageContext];
-  const moduleLicense = MODULE_LICENSES[pageContext] || MODULE_LICENSES.crops;
-
   const modalHeading =
     activeModal === 'manual'
       ? 'รอบเวลาเปิดรับข้อมูลและคู่มือระบบ'
       : activeModal === 'licenses'
         ? 'ใบอนุญาตและแหล่งอ้างอิง'
         : activeModal === 'about'
-          ? (isOverview ? SYSTEM_OVERVIEW.modalTitle : moduleLicense.modalTitle)
+          ? SYSTEM_OVERVIEW.modalTitle
           : 'ติดต่อผู้ดูแลระบบ';
 
   const ModalHeadingIcon =
@@ -48,7 +44,7 @@ export default function SystemInfoModals({
       : activeModal === 'licenses'
         ? ShieldCheck
         : activeModal === 'about'
-          ? (isOverview ? Info : ShieldCheck)
+          ? Info
           : PhoneCall;
 
   const modalIconColor =
@@ -57,7 +53,7 @@ export default function SystemInfoModals({
       : activeModal === 'licenses'
         ? 'text-teal-600'
         : activeModal === 'about'
-          ? (isOverview ? 'text-sky-600' : 'text-emerald-600')
+          ? 'text-sky-600'
           : 'text-emerald-600';
 
   return (
@@ -134,139 +130,111 @@ export default function SystemInfoModals({
               </section>
             </div>
           ) : activeModal === 'about' ? (
-            isOverview ? (
-              <div className="divide-y divide-slate-200/80 text-xs sm:text-[13.5px] leading-relaxed text-slate-700">
-                <section className="pb-5 space-y-4">
-                  <div className="flex items-center gap-3.5">
-                    <img
-                      src="/doae_logo.png"
-                      alt="สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร"
-                      className="w-11 h-11 object-contain shrink-0 select-none"
-                    />
-                    <div className="min-w-0">
-                      <h4 className="font-bold text-slate-900 text-sm sm:text-[16px] leading-snug">
-                        {SYSTEM_OVERVIEW.agencyTitle}
-                      </h4>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {SYSTEM_OVERVIEW.agencySubtitle}
-                      </p>
-                    </div>
-                  </div>
-
-                  <dl className="space-y-2.5">
-                    {SYSTEM_OVERVIEW.items.map(item => (
-                      <div key={item.label} className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
-                        <dt className="font-semibold text-slate-500">{item.label}</dt>
-                        <dd className="text-slate-800">{item.text}</dd>
-                      </div>
-                    ))}
-                    {SYSTEM_OVERVIEW.links.map(link => (
-                      <div key={link.href} className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
-                        <dt className="font-semibold text-slate-500">{link.topic}</dt>
-                        <dd>
-                          <a
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 transition"
-                          >
-                            <span>{link.displayUrl}</span>
-                            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                          </a>
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
-
-                <section className="pt-5 space-y-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="font-bold text-slate-900 text-sm sm:text-[15px]">
-                      ข้อมูลรุ่นเวอร์ชันและการเผยแพร่
+            <div className="divide-y divide-slate-200/80 text-xs sm:text-[13.5px] leading-relaxed text-slate-700">
+              <section className="pb-5 space-y-4">
+                <div className="flex items-center gap-3.5">
+                  <img
+                    src="/doae_logo.png"
+                    alt="สำนักงานเกษตรจังหวัดศรีสะเกษ กรมส่งเสริมการเกษตร"
+                    className="w-11 h-11 object-contain shrink-0 select-none"
+                  />
+                  <div className="min-w-0">
+                    <h4 className="font-bold text-slate-900 text-sm sm:text-[16px] leading-snug">
+                      {SYSTEM_OVERVIEW.agencyTitle}
                     </h4>
-                    {SYSTEM_RELEASE.publicRepoUrl && (
-                      <a
-                        href={SYSTEM_RELEASE.publicRepoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:underline underline-offset-2 transition"
-                      >
-                        <img
-                          src={githubMarkUrl}
-                          alt=""
-                          aria-hidden="true"
-                          className="w-4 h-4 object-contain shrink-0 select-none"
-                        />
-                        <span>GitHub</span>
-                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                      </a>
-                    )}
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {SYSTEM_OVERVIEW.agencySubtitle}
+                    </p>
                   </div>
+                </div>
 
-                  <dl className="space-y-2.5">
-                    <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
-                      <dt className="font-semibold text-slate-500">รุ่นระบบเว็บ (Frontend)</dt>
-                      <dd className="font-semibold text-slate-900 tabular-nums">{SYSTEM_RELEASE.version}</dd>
+                <dl className="space-y-2.5">
+                  {SYSTEM_OVERVIEW.items.map(item => (
+                    <div key={item.label} className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
+                      <dt className="font-semibold text-slate-500">{item.label}</dt>
+                      <dd className="text-slate-800">{item.text}</dd>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
-                      <dt className="font-semibold text-slate-500">รุ่นระบบหลังบ้าน (Backend)</dt>
-                      <dd className="text-slate-800 tabular-nums">{SYSTEM_RELEASE.gasVersion} (Decoupled)</dd>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
-                      <dt className="font-semibold text-slate-500">วันที่เผยแพร่รุ่นล่าสุด</dt>
-                      <dd className="text-slate-800">{SYSTEM_RELEASE.releasedThai} ({SYSTEM_RELEASE.environmentLabel})</dd>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
-                      <dt className="font-semibold text-slate-500">ลิขสิทธิ์ซอร์สโค้ด</dt>
-                      <dd className="space-y-1">
-                        <div className="font-semibold text-slate-900">{SYSTEM_RELEASE.sourceCodeLicense}</div>
-                        <p className="text-xs text-slate-500 leading-relaxed">{SYSTEM_RELEASE.sourceCodeNotice}</p>
-                      </dd>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-1 sm:gap-x-5">
-                      <dt className="font-semibold text-slate-500">สาระสำคัญของรุ่นล่าสุด</dt>
+                  ))}
+                  {SYSTEM_OVERVIEW.links.map(link => (
+                    <div key={link.href} className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
+                      <dt className="font-semibold text-slate-500">{link.topic}</dt>
                       <dd>
-                        <ul className="space-y-1.5 text-slate-700">
-                          {SYSTEM_RELEASE.highlights.map((note, idx) => (
-                            <li key={idx}>{note}</li>
-                          ))}
-                        </ul>
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 transition"
+                        >
+                          <span>{link.displayUrl}</span>
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                        </a>
                       </dd>
                     </div>
-                  </dl>
-                </section>
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-200/80 text-xs sm:text-[13.5px] leading-relaxed text-slate-700">
-                <section className="pb-5 space-y-3.5">
-                  <div className="flex items-center justify-between gap-4">
-                    <h4 className="font-bold text-slate-900 text-sm sm:text-[15px]">
-                      {moduleLicense.scopeTitle}
-                    </h4>
-                    {renderOfficialSeal(moduleLicense.seal, 'md')}
-                  </div>
-                  <dl className="space-y-2.5">
-                    {moduleLicense.scopeItems.map(item => (
-                      <div key={item.label} className="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-0.5 sm:gap-x-5">
-                        <dt className="font-semibold text-slate-500">{item.label}</dt>
-                        <dd className="text-slate-800">{item.text}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
+                  ))}
+                </dl>
+              </section>
 
-                <section className="pt-5 space-y-3.5">
+              <section className="pt-5 space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="font-bold text-slate-900 text-sm sm:text-[15px]">
-                    เอกสารใบอนุญาตและเงื่อนไขการใช้ข้อมูล
+                    ข้อมูลรุ่นเวอร์ชันและการเผยแพร่
                   </h4>
-                  <LicenseSpecBlock entry={moduleLicense} showTitleRow={false} />
-                </section>
-              </div>
-            )
+                  {SYSTEM_RELEASE.publicRepoUrl && (
+                    <a
+                      href={SYSTEM_RELEASE.publicRepoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:underline underline-offset-2 transition"
+                    >
+                      <img
+                        src={githubMarkUrl}
+                        alt=""
+                        aria-hidden="true"
+                        className="w-4 h-4 object-contain shrink-0 select-none"
+                      />
+                      <span>GitHub</span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    </a>
+                  )}
+                </div>
+
+                <dl className="space-y-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
+                    <dt className="font-semibold text-slate-500">รุ่นระบบเว็บ (Frontend)</dt>
+                    <dd className="font-semibold text-slate-900 tabular-nums">{SYSTEM_RELEASE.version}</dd>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
+                    <dt className="font-semibold text-slate-500">รุ่นระบบหลังบ้าน (Backend)</dt>
+                    <dd className="text-slate-800 tabular-nums">{SYSTEM_RELEASE.gasVersion} (Decoupled)</dd>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
+                    <dt className="font-semibold text-slate-500">วันที่เผยแพร่รุ่นล่าสุด</dt>
+                    <dd className="text-slate-800">{SYSTEM_RELEASE.releasedThai} ({SYSTEM_RELEASE.environmentLabel})</dd>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-0.5 sm:gap-x-5">
+                    <dt className="font-semibold text-slate-500">ลิขสิทธิ์ซอร์สโค้ด</dt>
+                    <dd className="space-y-1">
+                      <div className="font-semibold text-slate-900">{SYSTEM_RELEASE.sourceCodeLicense}</div>
+                      <p className="text-xs text-slate-500 leading-relaxed">{SYSTEM_RELEASE.sourceCodeNotice}</p>
+                    </dd>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-y-1 sm:gap-x-5">
+                    <dt className="font-semibold text-slate-500">สาระสำคัญของรุ่นล่าสุด</dt>
+                    <dd>
+                      <ul className="space-y-1.5 text-slate-700">
+                        {SYSTEM_RELEASE.highlights.map((note, idx) => (
+                          <li key={idx}>{note}</li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+            </div>
           ) : activeModal === 'licenses' ? (
             <div className="space-y-3 text-slate-700">
               <p className="text-xs sm:text-[13.5px] text-slate-500 leading-relaxed pb-1">
-                เอกสารใบอนุญาตข้อมูลราชการ ข้อมูลเปิดภาครัฐ และซอฟต์แวร์โอเพนซอร์สของทุกโมดูลในระบบ คลิกที่แต่ละรายการเพื่อเปิดดูรายละเอียดและแหล่งตรวจสอบต้นทาง
+                เอกสารใบอนุญาตข้อมูลราชการและซอฟต์แวร์โอเพนซอร์สที่ใช้ในระบบ คลิกที่แต่ละรายการเพื่อเปิดดูรายละเอียดและแหล่งตรวจสอบต้นทาง
               </p>
 
               <div className="divide-y divide-slate-200/80">

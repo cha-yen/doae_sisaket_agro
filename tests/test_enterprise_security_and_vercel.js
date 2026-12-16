@@ -13,7 +13,6 @@ const requiredFiles = [
   '.env.example',
   'vercel.json',
   'api/_envConfig.js',
-  'api/agro.js',
   'api/dashboard.js',
   'api/update.js',
   'vite.config.js'
@@ -35,22 +34,23 @@ const requiredEnvKeys = [
   'GAS_API_URL=',
   'DEFAULT_FORM_URL=',
   'SPREADSHEET_ID=',
-  'OPEN_METEO_WEATHER_URL=',
-  'OPEN_METEO_AIR_QUALITY_URL=',
-  'OPEN_METEO_API_KEY=',
-  'THAIWATER_DAM_API_URL=',
-  'THAIWATER_WATERLEVEL_API_URL=',
-  'THAIWATER_RAIN_24H_API_URL=',
-  'RID_RESERVOIR_API_URL=',
-  'GISTDA_PM25_API_URL=',
-  'OAE_CATALOG_API_URL=',
   'ADMIN_CONTACT_NAME=',
   'ADMIN_CONTACT_PHONE='
 ];
 requiredEnvKeys.forEach(key => {
   assert(envExample.includes(key), `.env.example must provide canonical template for ${key}`);
 });
-assert(!envExample.includes('FORM_ID='), '.env.example must eliminate redundant FORM_ID');
+for (const obsoleteKey of [
+  'FORM_ID=',
+  'OPEN_METEO_WEATHER_URL=',
+  'OPEN_METEO_AIR_QUALITY_URL=',
+  'THAIWATER_DAM_API_URL=',
+  'RID_RESERVOIR_API_URL=',
+  'GISTDA_PM25_API_URL=',
+  'OAE_CATALOG_API_URL='
+]) {
+  assert(!envExample.includes(obsoleteKey), `.env.example must eliminate obsolete key ${obsoleteKey}`);
+}
 assert(!envExample.includes('1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms'),
   '.env.example must not contain bulky fake examples');
 const readmeContent = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf-8');
@@ -88,25 +88,20 @@ assert(
 );
 console.log('✓ Formal All Rights Reserved LICENSE, UNLICENSED package.json, and README copyright notice verified');
 
-const { ENV_KEYS, requireEnv, getPublicApiRegistry } = await import('../api/_envConfig.js');
-assert(ENV_KEYS.OPEN_METEO_WEATHER_URL === 'OPEN_METEO_WEATHER_URL', 'ENV_KEYS must export OPEN_METEO_WEATHER_URL');
+const { ENV_KEYS, requireEnv } = await import('../api/_envConfig.js');
+assert(ENV_KEYS.GAS_API_URL === 'GAS_API_URL', 'ENV_KEYS must export GAS_API_URL');
+assert(!ENV_KEYS.OPEN_METEO_WEATHER_URL, 'ENV_KEYS must not retain removed external API keys');
 assert.throws(
-  () => requireEnv({}, 'OPEN_METEO_WEATHER_URL'),
-  err => err && err.code === 'ENV_MISSING' && err.message.includes('OPEN_METEO_WEATHER_URL'),
+  () => requireEnv({}, 'GAS_API_URL'),
+  err => err && err.code === 'ENV_MISSING' && err.message.includes('GAS_API_URL'),
   'requireEnv must throw ENV_MISSING when required env variable is absent'
 );
 assert.strictEqual(
-  requireEnv({ OPEN_METEO_WEATHER_URL: ' https://example.test/forecast ' }, 'OPEN_METEO_WEATHER_URL'),
-  'https://example.test/forecast',
+  requireEnv({ GAS_API_URL: ' https://example.test/gas ' }, 'GAS_API_URL'),
+  'https://example.test/gas',
   'requireEnv must return trimmed value when configured'
 );
-const mockReg = getPublicApiRegistry({
-  THAIWATER_RAIN_24H_API_URL: 'https://example.test/rain24h',
-  OAE_CATALOG_API_URL: 'https://example.test/oae'
-});
-assert.strictEqual(mockReg.thaiwaterRain24hUrl, 'https://example.test/rain24h', 'getPublicApiRegistry must resolve THAIWATER_RAIN_24H_API_URL');
-assert.strictEqual(mockReg.oaeCatalogUrl, 'https://example.test/oae', 'getPublicApiRegistry must resolve OAE_CATALOG_API_URL');
-console.log('✓ api/_envConfig.js strict requireEnv and public API registry unit-tested');
+console.log('✓ api/_envConfig.js strict requireEnv unit-tested');
 
 const forbiddenHardcodedDomains = [
   'https://api.open-meteo.com',
@@ -119,7 +114,7 @@ const forbiddenHardcodedDomains = [
   'https://catalog.oae.go.th',
   'https://agriapi.nabc.go.th'
 ];
-for (const apiFile of ['_envConfig.js', '_agroWater.js', '_agroMarket.js', 'agro.js', 'dashboard.js', 'update.js']) {
+for (const apiFile of ['_envConfig.js', 'dashboard.js', 'update.js']) {
   const apiSrc = fs.readFileSync(path.join(__dirname, '..', 'api', apiFile), 'utf-8');
   for (const domain of forbiddenHardcodedDomains) {
     assert(!apiSrc.includes(domain), `api/${apiFile} must NOT hardcode external API URL ${domain} — read strictly from .env`);
@@ -144,7 +139,8 @@ const vercelJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel
 assert(Array.isArray(vercelJson.headers) && vercelJson.headers.length >= 3, 'vercel.json must define security headers and cache-control headers for HTML and immutable assets');
 const vercelHeadersText = JSON.stringify(vercelJson.headers);
 assert(vercelHeadersText.includes('no-cache') && vercelHeadersText.includes('immutable'), 'vercel.json must disable stale HTML caching (no-cache) and enable immutable caching for hashed /assets/');
-assert(Array.isArray(vercelJson.rewrites) && vercelJson.rewrites.length >= 4, 'vercel.json must define /api rewrites and SPA fallback rewrite');
+assert(Array.isArray(vercelJson.rewrites) && vercelJson.rewrites.length === 3, 'vercel.json must define /api/dashboard, /api/update, and SPA fallback rewrite');
+assert(!vercelJson.rewrites.some(r => r.source === '/api/agro'), 'vercel.json must NOT retain removed /api/agro rewrite');
 const spaRewrite = vercelJson.rewrites.find(r => r.destination === '/index.html');
 assert(spaRewrite && spaRewrite.source.includes('assets/'), 'vercel.json SPA fallback rewrite must exclude /assets/ so missing JS chunks never return text/html');
 console.log('✓ vercel.json contains security headers, no-cache HTML / immutable assets headers, and safe SPA rewrites');
