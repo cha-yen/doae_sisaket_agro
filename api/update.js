@@ -1,3 +1,13 @@
+import { ENV_KEYS, requireEnv, readOptionalEnv } from './_envConfig.js';
+import {
+  UPSTREAM_TIMEOUT_MS,
+  isValidThaiMonthParam,
+  neutralizeSheetFormulaText,
+  sanitizeReporterPhone,
+  sanitizeCropsPayload,
+  setSafeResponseHeader
+} from './_security.js';
+
 const OFFICIAL_DISTRICTS = [
   'กันทรลักษ์', 'กันทรารมย์', 'ขุขันธ์', 'ขุนหาญ', 'น้ำเกลี้ยง',
   'โนนคูณ', 'บึงบูรพ์', 'เบญจลักษ์', 'ปรางค์กู่', 'พยุห์',
@@ -73,17 +83,27 @@ export function resolveGasUpdateResponse(responseOk, responseStatus, result) {
 }
 
 export default async function handler(req, res) {
+  setSafeResponseHeader(res, 'Cache-Control', 'no-store');
+  setSafeResponseHeader(res, 'X-Content-Type-Options', 'nosniff');
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const gasUrl = process.env.GAS_API_URL;
-  if (!gasUrl) {
+  const contentType = req.headers?.['content-type'] || req.headers?.['Content-Type'] || '';
+  if (contentType && !String(contentType).toLowerCase().includes('application/json')) {
+    return res.status(415).json({ error: 'Content-Type must be application/json' });
+  }
+
+  let gasUrl;
+  try {
+    gasUrl = requireEnv(null, ENV_KEYS.GAS_API_URL);
+  } catch {
     return res.status(500).json({ error: 'GAS_API_URL is not configured' });
   }
 
   try {
-    const body = req.body || {};
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
     const district = typeof body.district === 'string' ? body.district.trim() : '';
 
     if (!district || !OFFICIAL_DISTRICTS.includes(district)) {
@@ -91,20 +111,29 @@ export default async function handler(req, res) {
     }
 
     const requestedMonth = typeof body.month === 'string' ? body.month.trim() : '';
+    if (!isValidThaiMonthParam(requestedMonth)) {
+      return res.status(400).json({ error: 'Invalid month format' });
+    }
+
     const guard = evaluateUpdateCycleGuard(requestedMonth);
     if (!guard.allowed) {
       return res.status(guard.status).json({ error: guard.error });
+    }
+
+    const cropCheck = sanitizeCropsPayload(body.crops);
+    if (!cropCheck.valid) {
+      return res.status(400).json({ error: cropCheck.error });
     }
 
     const payload = {
       action: 'updateDistrict',
       district,
       month: requestedMonth,
-      crops: body.crops || {},
-      reporterName: typeof body.reporterName === 'string' ? body.reporterName.trim() : '',
-      reporterPhone: typeof body.reporterPhone === 'string' ? body.reporterPhone.trim() : '',
+      crops: cropCheck.crops,
+      reporterName: neutralizeSheetFormulaText(body.reporterName, 120),
+      reporterPhone: sanitizeReporterPhone(body.reporterPhone, 20),
       channel: 'Dashboard',
-      spreadsheetId: process.env.SPREADSHEET_ID || ''
+      spreadsheetId: readOptionalEnv(null, ENV_KEYS.SPREADSHEET_ID)
     };
 
     const response = await fetch(gasUrl, {
@@ -114,13 +143,16 @@ export default async function handler(req, res) {
         'Accept': 'application/json'
       },
       body: JSON.stringify(payload),
-      redirect: 'follow'
+      redirect: 'follow',
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
     });
 
-    const result = await response.json();
+    const result = typeof response.text === 'function'
+      ? JSON.parse(await response.text())
+      : await response.json();
     const mapped = resolveGasUpdateResponse(response.ok, response.status, result);
     return res.status(mapped.status).json(mapped.body);
-  } catch (err) {
-    return res.status(502).json({ error: 'Failed to submit update to Google Sheets backend' });
+  } catch {
+    return res.status(502).json({ error: 'Failed to submit update to data service' });
   }
 }

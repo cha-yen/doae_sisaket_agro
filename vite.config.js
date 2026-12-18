@@ -2,6 +2,8 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+const MAX_DEV_BODY_BYTES = 32 * 1024;
+
 function devApiMiddleware(env) {
   return {
     name: 'dev-api-middleware',
@@ -65,10 +67,10 @@ function devApiMiddleware(env) {
             res.statusCode = upstream.status;
             res.setHeader('Content-Type', 'application/json; charset=utf-8');
             return res.end(safeText);
-          } catch (err) {
+          } catch {
             res.statusCode = 502;
             res.setHeader('Content-Type', 'application/json; charset=utf-8');
-            return res.end(JSON.stringify({ error: err.message }));
+            return res.end(JSON.stringify({ error: 'Failed to communicate with data service' }));
           }
         }
 
@@ -83,8 +85,22 @@ function devApiMiddleware(env) {
           }
 
           let body = '';
-          req.on('data', chunk => { body += chunk; });
+          let bodyBytes = 0;
+          let exceeded = false;
+          req.on('data', chunk => {
+            bodyBytes += chunk.length;
+            if (bodyBytes > MAX_DEV_BODY_BYTES) {
+              exceeded = true;
+              return;
+            }
+            body += chunk;
+          });
           req.on('end', async () => {
+            if (exceeded) {
+              res.statusCode = 413;
+              res.setHeader('Content-Type', 'application/json; charset=utf-8');
+              return res.end(JSON.stringify({ error: 'Payload too large' }));
+            }
             try {
               let parsed = {};
               try { parsed = JSON.parse(body); } catch {}
@@ -104,10 +120,10 @@ function devApiMiddleware(env) {
               res.statusCode = upstream.status;
               res.setHeader('Content-Type', 'application/json; charset=utf-8');
               return res.end(resultText);
-            } catch (err) {
+            } catch {
               res.statusCode = 502;
               res.setHeader('Content-Type', 'application/json; charset=utf-8');
-              return res.end(JSON.stringify({ error: err.message }));
+              return res.end(JSON.stringify({ error: 'Failed to submit update to data service' }));
             }
           });
           return;
