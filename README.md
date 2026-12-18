@@ -30,7 +30,7 @@
 - **Frontend:** React 18, Vite 6, Tailwind CSS v4, Lucide Icons
 - **Data Visualization:** Apache ECharts 5 (`SVGRenderer`)
 - **Data Export:** ExcelJS
-- **Backend & Proxy:** Vercel Serverless Functions (`api/dashboard.js`, `api/update.js`), Google Apps Script (`gas/*.gs`), Google Sheets & Google Forms
+- **Backend & Proxy:** Vercel Serverless Functions (`api/_envConfig.js`, `api/_security.js`, `api/dashboard.js`, `api/update.js`), Google Apps Script (`gas/*.gs`), Google Sheets & Google Forms
 - **Testing:** Node.js Native Test Runner (Automated QA Regression Test Suites)
 
 ---
