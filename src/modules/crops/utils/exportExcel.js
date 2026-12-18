@@ -62,8 +62,17 @@ function sanitizeSheetName(rawName, usedNames) {
   return finalName;
 }
 
+function neutralizeExcelText(rawText) {
+  const cleaned = String(rawText || '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+  if (!cleaned) return '';
+  if (/^[=+\-@]/.test(cleaned)) {
+    return `'${cleaned}`;
+  }
+  return cleaned;
+}
+
 export function sanitizeMonthPayload(monthName, rawMonthData) {
-  const safeMonthName = String(monthName || rawMonthData?.currentMonth || 'รายงานประจำเดือน').trim();
+  const safeMonthName = neutralizeExcelText(monthName || rawMonthData?.currentMonth || 'รายงานประจำเดือน') || 'รายงานประจำเดือน';
   const rawDistricts = Array.isArray(rawMonthData?.districts) ? rawMonthData.districts : [];
 
   const districts = rawDistricts.map(d => {
@@ -82,7 +91,7 @@ export function sanitizeMonthPayload(monthName, rawMonthData) {
       }
     });
     return {
-      name: String(d?.name || '').trim(),
+      name: neutralizeExcelText(d?.name || ''),
       reported: isReported,
       crops
     };

@@ -136,14 +136,25 @@ assert(codeGs.includes('extractFormIdFromUrl_'), 'Code.gs must provide extractFo
 console.log('✓ Code.gs has dimension protection, formId auto-extraction, and dynamically accepts spreadsheetId');
 
 const vercelJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf-8'));
-assert(Array.isArray(vercelJson.headers) && vercelJson.headers.length >= 3, 'vercel.json must define security headers and cache-control headers for HTML and immutable assets');
+assert(Array.isArray(vercelJson.headers) && vercelJson.headers.length >= 4, 'vercel.json must define security headers, cache-control headers, and /api/update no-store');
 const vercelHeadersText = JSON.stringify(vercelJson.headers);
 assert(vercelHeadersText.includes('no-cache') && vercelHeadersText.includes('immutable'), 'vercel.json must disable stale HTML caching (no-cache) and enable immutable caching for hashed /assets/');
+const globalHeadersEntry = vercelJson.headers.find(h => h.source === '/(.*)');
+assert(globalHeadersEntry && Array.isArray(globalHeadersEntry.headers), 'vercel.json must define global /(.*) security headers');
+const globalHeaderMap = Object.fromEntries(globalHeadersEntry.headers.map(h => [h.key, h.value]));
+assert(globalHeaderMap['Strict-Transport-Security']?.includes('max-age=31536000'), 'vercel.json must enforce HSTS');
+assert(globalHeaderMap['Permissions-Policy']?.includes('camera=()'), 'vercel.json must define Permissions-Policy');
+assert(globalHeaderMap['Cross-Origin-Opener-Policy'] === 'same-origin', 'vercel.json must define Cross-Origin-Opener-Policy');
+const csp = globalHeaderMap['Content-Security-Policy'] || '';
+assert(csp.includes("default-src 'self'") && csp.includes("script-src 'self'") && csp.includes("object-src 'none'") && csp.includes("base-uri 'self'") && csp.includes("frame-ancestors 'self'"), 'vercel.json must enforce strict Content-Security-Policy');
+assert(csp.includes('https://fonts.googleapis.com') && csp.includes('https://fonts.gstatic.com') && csp.includes("'unsafe-inline'"), 'CSP must allow Google Fonts and ECharts/Tailwind inline styles without breaking UI');
+const updateApiHeaderEntry = vercelJson.headers.find(h => h.source === '/api/update');
+assert(updateApiHeaderEntry && JSON.stringify(updateApiHeaderEntry.headers).includes('no-store'), 'vercel.json must set Cache-Control no-store on /api/update');
 assert(Array.isArray(vercelJson.rewrites) && vercelJson.rewrites.length === 3, 'vercel.json must define /api/dashboard, /api/update, and SPA fallback rewrite');
 assert(!vercelJson.rewrites.some(r => r.source === '/api/agro'), 'vercel.json must NOT retain removed /api/agro rewrite');
 const spaRewrite = vercelJson.rewrites.find(r => r.destination === '/index.html');
 assert(spaRewrite && spaRewrite.source.includes('assets/'), 'vercel.json SPA fallback rewrite must exclude /assets/ so missing JS chunks never return text/html');
-console.log('✓ vercel.json contains security headers, no-cache HTML / immutable assets headers, and safe SPA rewrites');
+console.log('✓ vercel.json contains CSP, HSTS, Permissions-Policy, COOP, no-cache/immutable/no-store headers, and safe SPA rewrites');
 
 const viteConfig = fs.readFileSync(path.join(__dirname, '..', 'vite.config.js'), 'utf-8');
 assert(viteConfig.includes("base: '/'"), "vite.config.js must use absolute root base: '/' so SPA sub-routes never break relative chunk imports");
@@ -180,6 +191,29 @@ srcFiles.forEach(f => {
   const commentMatch = content.match(/^\s*\/\/|^\s*\/\*|\*\//m);
   assert(!commentMatch, `${f} must not contain comment lines`);
 });
-console.log('✓ All src files have zero hardcoded secret URLs and zero comments');
+
+for (const linkFile of [
+  'modules/crops/components/HeaderBar.jsx',
+  'modules/crops/components/DataTableSection.jsx',
+  'modules/crops/components/SourceAttributionModal.jsx',
+  'shared/components/LicenseSpecBlock.jsx',
+  'shared/components/SiteFooter.jsx',
+  'shared/components/SystemInfoModals.jsx'
+]) {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', linkFile), 'utf-8');
+  assert(!/rel="noreferrer"/.test(src), `${linkFile} must use rel="noopener noreferrer" instead of bare rel="noreferrer"`);
+}
+
+const headerBarSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules/crops/components/HeaderBar.jsx'), 'utf-8');
+assert(headerBarSrc.includes('sanitizeExternalHttpsUrl'), 'HeaderBar.jsx must validate external formUrl protocol via sanitizeExternalHttpsUrl');
+
+const { sanitizeMonthPayload } = await import('../src/modules/crops/utils/exportExcel.js');
+const excelSanitized = sanitizeMonthPayload('=SUM(A1:A2)', {
+  districts: [{ name: '+EVIL', reported: false, crops: {} }]
+});
+assert.strictEqual(excelSanitized.monthName.startsWith("'="), true, 'exportExcel sanitizeMonthPayload must neutralize formula-leading monthName');
+assert.strictEqual(excelSanitized.districts[0].name.startsWith("'+"), true, 'exportExcel sanitizeMonthPayload must neutralize formula-leading district name');
+
+console.log('✓ All src files have zero hardcoded secret URLs, zero comments, safe external links, and Excel formula neutralization');
 
 console.log('\n--- ALL ENTERPRISE SECURITY & VERCEL TESTS PASSED ---');
