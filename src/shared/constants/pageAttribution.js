@@ -1,16 +1,16 @@
 export const SYSTEM_RELEASE = {
-  version: 'v2.46.0',
+  version: 'v2.47.0',
   gasVersion: 'v2.25.2',
-  releasedThai: '16 ธ.ค. 2569',
-  gitTag: 'v2.46.0',
+  releasedThai: '18 ธ.ค. 2569',
+  gitTag: 'v2.47.0',
   publicRepoUrl: 'https://github.com/cha-yen/doae_sisaket_agro',
   environmentLabel: 'Production',
   sourceCodeLicense: 'สงวนลิขสิทธิ์ (All Rights Reserved — Source-Available)',
   sourceCodeNotice: 'เผยแพร่บน GitHub เพื่อความโปร่งใส การตรวจสอบทางเทคนิค และการนำเสนอประวัติการพัฒนาเท่านั้น ห้ามคัดลอก ดัดแปลง หรือนำไปใช้งาน/เผยแพร่ต่อโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร',
   highlights: [
-    'ปรับโครงสร้างระบบสู่หน้าหลักเดียว (Single-Landing) สำหรับระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด จังหวัดศรีสะเกษ โดยเข้าสู่แดชบอร์ดทันทีหลังหน้าต้อนรับ',
-    'ตัดโมดูล API ภายนอกที่ไม่เกี่ยวข้องออกทั้งหมดเพื่อความรวดเร็ว ลดขนาดโค้ด และโฟกัสภารกิจรายงานข้อมูลรายอำเภอ 22 อำเภอ (รอบวันที่ 1–25)',
-    'ปรับปรุงเอกสารเกี่ยวกับระบบและใบอนุญาตให้ตรงกับข้อมูลราชการกรมส่งเสริมการเกษตรและไลบรารีที่ใช้งานจริง 100%'
+    'เสริมความปลอดภัยฝั่ง Serverless API (/api/dashboard, /api/update) ด้วยการตรวจสอบ Whitelist พืช 12 ชนิด, ป้องกัน Prototype Pollution, Formula Injection, Timeout 15 วินาที และซ่อนข้อความ Error ภายใน',
+    'เพิ่ม HTTP Security Headers ระดับ Production ใน vercel.json (Content-Security-Policy, HSTS, Permissions-Policy, Cross-Origin-Opener-Policy และ no-store สำหรับ /api/update)',
+    'ยกระดับความปลอดภัยฝั่ง Frontend ด้วยการตรวจสอบ HTTPS URL ลิงก์แบบฟอร์ม, rel="noopener noreferrer" ทุกลิงก์ภายนอก และป้องกัน Formula Injection ในเซลล์ข้อความรายงาน Excel'
   ]
 };
 
