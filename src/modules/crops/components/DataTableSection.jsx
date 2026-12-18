@@ -531,7 +531,7 @@ const DataTableSection = memo(function DataTableSection({
         <a
           href="https://tinyurl.com/ssk-crop"
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="no-print inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-semibold hover:underline self-start sm:self-auto shrink-0 transition"
         >
           <span>แดชบอร์ดกลุ่มส่งเสริมและพัฒนาการผลิต (ssk-crop)</span>

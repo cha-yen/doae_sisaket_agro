@@ -7,6 +7,18 @@ import Tooltip from '../../../shared/components/Tooltip.jsx';
 import { getCurrentThaiMonthString } from './DistrictUpdateModal.jsx';
 import { DEFAULT_FORM_URL } from '../utils/dataset.js';
 
+function sanitizeExternalHttpsUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' ? parsed.toString() : '';
+  } catch {
+    return '';
+  }
+}
+
 export default function HeaderBar({
   data,
   selectedMonth,
@@ -30,6 +42,7 @@ export default function HeaderBar({
   setModalType,
   showToast
 }) {
+  const safeFormUrl = sanitizeExternalHttpsUrl(data?.formUrl || DEFAULT_FORM_URL);
   return (
     <header className="sticky top-0 z-30 backdrop-blur-md bg-[#F4F6FA]/85 no-print">
       <div className="max-w-[1560px] mx-auto px-4 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
@@ -195,12 +208,12 @@ export default function HeaderBar({
                   <span>พิมพ์รายงาน PDF</span>
                 </button>
                 <a
-                  href={data?.formUrl || DEFAULT_FORM_URL || '#'}
-                  target={data?.formUrl || DEFAULT_FORM_URL ? '_blank' : '_self'}
-                  rel="noreferrer"
+                  href={safeFormUrl || '#'}
+                  target={safeFormUrl ? '_blank' : '_self'}
+                  rel="noopener noreferrer"
                   onClick={e => {
                     setOpenDropdown(null);
-                    if (!data?.formUrl && !DEFAULT_FORM_URL) {
+                    if (!safeFormUrl) {
                       e.preventDefault();
                       showToast('ยังไม่ได้กำหนดลิงก์ Google Forms');
                     }

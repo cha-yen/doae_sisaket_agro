@@ -93,7 +93,7 @@ export default function SourceAttributionModal({
                   <a
                     href="https://tinyurl.com/ssk-crop"
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition active:scale-95 shrink-0"
                   >
                     <span>แดชบอร์ด ssk-crop</span>
