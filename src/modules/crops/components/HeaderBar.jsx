@@ -64,6 +64,8 @@ export default function HeaderBar({
             <button
               type="button"
               onClick={() => setOpenDropdown(openDropdown === 'month' ? null : 'month')}
+              aria-expanded={openDropdown === 'month'}
+              aria-haspopup="listbox"
               className={`flex items-center gap-2.5 px-4 py-2.5 rounded-full text-sm font-bold border outline-none focus:outline-none transition cursor-pointer ${pillCls} ${
                 openDropdown === 'month' ? 'border-emerald-500/40 text-emerald-600' : 'border-slate-200/80 hover:bg-emerald-50/60 hover:text-emerald-600 hover:border-emerald-500/30'
               }`}
@@ -102,6 +104,8 @@ export default function HeaderBar({
             <button
               type="button"
               onClick={() => setOpenDropdown(openDropdown === 'district' ? null : 'district')}
+              aria-expanded={openDropdown === 'district'}
+              aria-haspopup="listbox"
               className={`flex items-center gap-2.5 px-4 py-2.5 rounded-full text-sm font-bold border outline-none focus:outline-none transition cursor-pointer ${pillCls} ${
                 openDropdown === 'district' ? 'border-emerald-500/40 text-emerald-600' : 'border-slate-200/80 hover:bg-emerald-50/60 hover:text-emerald-600 hover:border-emerald-500/30'
               }`}
@@ -173,6 +177,8 @@ export default function HeaderBar({
                 type="button"
                 onClick={() => setOpenDropdown(openDropdown === 'more' ? null : 'more')}
                 aria-label="เมนูตัวเลือกหลัก"
+                aria-expanded={openDropdown === 'more'}
+                aria-haspopup="menu"
                 className={`w-10 h-10 rounded-full flex items-center justify-center border outline-none focus:outline-none transition cursor-pointer ${pillCls} ${
                   openDropdown === 'more' ? 'border-emerald-500/40 text-emerald-600' : 'border-transparent hover:bg-emerald-50 hover:text-emerald-600'
                 }`}

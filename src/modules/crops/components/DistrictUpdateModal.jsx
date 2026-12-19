@@ -435,6 +435,21 @@ export default function DistrictUpdateModal({
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = e => {
+      if (e.key === 'Escape' && !isSaving) {
+        if (showExitConfirm) {
+          setShowExitConfirm(false);
+          return;
+        }
+        handleRequestClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isSaving, showExitConfirm, hasUnsavedChanges, onClose]);
+
   if (!mounted) return null;
 
   return (
@@ -445,6 +460,9 @@ export default function DistrictUpdateModal({
       }`}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="district-update-modal-title"
         className={`relative max-w-4xl w-full bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[92vh] my-auto transition-all duration-300 ease-out ${
           visible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
         }`}
@@ -454,7 +472,7 @@ export default function DistrictUpdateModal({
           <div className="flex items-center gap-3">
             <Sprout className="w-6 h-6 text-emerald-600 shrink-0" />
             <div>
-              <h3 className="font-heading font-bold text-base text-slate-800 flex items-center gap-2">
+              <h3 id="district-update-modal-title" className="font-heading font-bold text-base text-slate-800 flex items-center gap-2">
                 <span>บันทึกและอัปเดตข้อมูลพืชเศรษฐกิจรายอำเภอ</span>
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
                   {effectiveMonth}
