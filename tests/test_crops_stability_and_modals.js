@@ -201,4 +201,28 @@ assert.ok(
   'RouteErrorBoundary fallback card must declare role="alert" and aria-live="assertive"'
 );
 
+assert.ok(
+  districtModalSrc.includes("e.key === 'Escape'") &&
+  districtModalSrc.includes('role="dialog"') &&
+  districtModalSrc.includes('aria-modal="true"') &&
+  districtModalSrc.includes('aria-labelledby="district-update-modal-title"'),
+  'DistrictUpdateModal must support draft-safe Escape close and accessible dialog ARIA attributes'
+);
+
+const headerBarSrc = fs.readFileSync(
+  path.join(ROOT, 'src/modules/crops/components/HeaderBar.jsx'),
+  'utf8'
+);
+assert.ok(
+  headerBarSrc.includes("aria-expanded={openDropdown === 'month'}") &&
+  headerBarSrc.includes("aria-expanded={openDropdown === 'district'}") &&
+  headerBarSrc.includes("aria-expanded={openDropdown === 'more'}") &&
+  headerBarSrc.includes('aria-haspopup="menu"'),
+  'HeaderBar dropdown triggers must expose aria-expanded and aria-haspopup attributes'
+);
+assert.ok(
+  cropsModuleSrc.includes('role="status"') && cropsModuleSrc.includes('aria-live="polite"'),
+  'CropsModule toast banner must declare role="status" and aria-live="polite"'
+);
+
 console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');
