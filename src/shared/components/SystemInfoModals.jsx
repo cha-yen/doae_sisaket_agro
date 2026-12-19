@@ -24,8 +24,16 @@ export default function SystemInfoModals({
   useEffect(() => {
     if (!activeModal) {
       setOpenLicenseKey(null);
+      return undefined;
     }
-  }, [activeModal]);
+    const handleKeyDown = e => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeModal, onClose]);
 
   if (!activeModal) return null;
 
@@ -64,6 +72,9 @@ export default function SystemInfoModals({
       }`}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="system-info-modal-title"
         className={`max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden rounded-2xl bg-white border border-slate-200/80 shadow-2xl transition-all duration-300 ease-out ${
           modalVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
         }`}
@@ -72,7 +83,7 @@ export default function SystemInfoModals({
         <div className="flex items-center justify-between gap-4 px-6 sm:px-7 pt-6 pb-2.5 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <ModalHeadingIcon className={`w-6 h-6 ${modalIconColor} shrink-0`} />
-            <h3 className="font-bold text-lg sm:text-[19px] text-slate-900 tracking-tight truncate">
+            <h3 id="system-info-modal-title" className="font-bold text-lg sm:text-[19px] text-slate-900 tracking-tight truncate">
               {modalHeading}
             </h3>
           </div>
