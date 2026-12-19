@@ -216,4 +216,15 @@ assert.strictEqual(excelSanitized.districts[0].name.startsWith("'+"), true, 'exp
 
 console.log('✓ All src files have zero hardcoded secret URLs, zero comments, safe external links, and Excel formula neutralization');
 
+const robotsPath = path.join(__dirname, '..', 'public', 'robots.txt');
+assert(fs.existsSync(robotsPath), 'public/robots.txt must exist to disallow crawler hits on /api/');
+const robotsTxt = fs.readFileSync(robotsPath, 'utf-8');
+assert(robotsTxt.includes('Disallow: /api/'), 'public/robots.txt must disallow /api/');
+
+const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf-8');
+assert(indexHtml.includes('name="description"'), 'index.html must include meta description');
+assert(indexHtml.includes('name="theme-color"'), 'index.html must include meta theme-color');
+assert(indexHtml.includes('property="og:title"') && indexHtml.includes('property="og:description"'), 'index.html must include Open Graph title and description');
+console.log('✓ public/robots.txt (/api/ disallowed) and index.html metadata preview tags verified');
+
 console.log('\n--- ALL ENTERPRISE SECURITY & VERCEL TESTS PASSED ---');
