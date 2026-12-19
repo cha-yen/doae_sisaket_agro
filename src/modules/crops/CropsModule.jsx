@@ -590,7 +590,7 @@ export default function CropsModule({
         onToast={showToast}
       />
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 px-4.5 py-3 rounded-2xl bg-white/95 backdrop-blur-md text-slate-800 text-xs font-bold shadow-[0_20px_50px_-10px_rgba(15,23,42,0.18),0_4px_12px_-2px_rgba(15,23,42,0.06)] border border-slate-100 flex items-center gap-2.5 animate-slideUp no-print">
+        <div role="status" aria-live="polite" className="fixed bottom-6 right-6 z-50 px-4.5 py-3 rounded-2xl bg-white/95 backdrop-blur-md text-slate-800 text-xs font-bold shadow-[0_20px_50px_-10px_rgba(15,23,42,0.18),0_4px_12px_-2px_rgba(15,23,42,0.06)] border border-slate-100 flex items-center gap-2.5 animate-slideUp no-print">
           <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
           <span>{toast}</span>
         </div>
