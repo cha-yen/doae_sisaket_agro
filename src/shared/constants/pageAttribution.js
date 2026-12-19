@@ -1,16 +1,16 @@
 export const SYSTEM_RELEASE = {
-  version: 'v2.47.0',
+  version: 'v2.47.1',
   gasVersion: 'v2.25.2',
-  releasedThai: '18 ธ.ค. 2569',
-  gitTag: 'v2.47.0',
+  releasedThai: '19 ธ.ค. 2569',
+  gitTag: 'v2.47.1',
   publicRepoUrl: 'https://github.com/cha-yen/doae_sisaket_agro',
   environmentLabel: 'Production',
   sourceCodeLicense: 'สงวนลิขสิทธิ์ (All Rights Reserved — Source-Available)',
   sourceCodeNotice: 'เผยแพร่บน GitHub เพื่อความโปร่งใส การตรวจสอบทางเทคนิค และการนำเสนอประวัติการพัฒนาเท่านั้น ห้ามคัดลอก ดัดแปลง หรือนำไปใช้งาน/เผยแพร่ต่อโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร',
   highlights: [
-    'เสริมความปลอดภัยฝั่ง Serverless API (/api/dashboard, /api/update) ด้วยการตรวจสอบ Whitelist พืช 12 ชนิด, ป้องกัน Prototype Pollution, Formula Injection, Timeout 15 วินาที และซ่อนข้อความ Error ภายใน',
-    'เพิ่ม HTTP Security Headers ระดับ Production ใน vercel.json (Content-Security-Policy, HSTS, Permissions-Policy, Cross-Origin-Opener-Policy และ no-store สำหรับ /api/update)',
-    'ยกระดับความปลอดภัยฝั่ง Frontend ด้วยการตรวจสอบ HTTPS URL ลิงก์แบบฟอร์ม, rel="noopener noreferrer" ทุกลิงก์ภายนอก และป้องกัน Formula Injection ในเซลล์ข้อความรายงาน Excel'
+    'เพิ่มความสะดวกในการใช้งานคีย์บอร์ดและมาตรฐานการเข้าถึง (Accessibility) รองรับการกดปุ่ม Esc เพื่อปิดหน้าต่างข้อมูลระบบ/แหล่งข้อมูล พร้อม ARIA dialog และ alert',
+    'เพิ่มเมตาแท็ก Open Graph และ Theme Color ในหน้าเว็บสำหรับพรีวิวลิงก์ที่สมบูรณ์ พร้อมไฟล์ robots.txt ป้องกันบอตเรียกใช้เส้นทาง /api/',
+    'คงมาตรฐานความปลอดภัย OWASP ฝั่ง Serverless API, CSP/HSTS Headers และระบบหลังบ้าน GAS v2.25.2 อย่างครบถ้วน'
   ]
 };
 
