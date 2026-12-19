@@ -23,6 +23,17 @@ export default function SourceAttributionModal({
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = e => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!mounted) return null;
 
   return (
@@ -33,6 +44,9 @@ export default function SourceAttributionModal({
       }`}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="source-attribution-modal-title"
         className={`max-w-2xl w-full max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-100 overflow-hidden text-slate-800 transition-all duration-300 ease-out ${
           visible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
         }`}
@@ -42,7 +56,7 @@ export default function SourceAttributionModal({
           <div className="flex items-center gap-3">
             <Database className="w-6 h-6 text-emerald-600 shrink-0" />
             <div>
-              <h3 className="font-bold text-base text-slate-800">
+              <h3 id="source-attribution-modal-title" className="font-bold text-base text-slate-800">
                 แหล่งข้อมูลอ้างอิง
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">

@@ -173,4 +173,32 @@ assert.ok(
 const axes = createTrendXAxis(['ตุลาคม 2569', 'พฤศจิกายน 2569'], [0, 1], '#1e293b');
 assert.equal(axes[0].axisLabel.hideOverlap, true, 'createTrendXAxis must enable hideOverlap: true');
 
-console.log('PASS all /crops stability, modal safety, persistence, and trend chart tests');
+const systemInfoModalSrc = fs.readFileSync(
+  path.join(ROOT, 'src/shared/components/SystemInfoModals.jsx'),
+  'utf8'
+);
+assert.ok(
+  systemInfoModalSrc.includes("e.key === 'Escape'") &&
+  systemInfoModalSrc.includes('role="dialog"') &&
+  systemInfoModalSrc.includes('aria-modal="true"') &&
+  systemInfoModalSrc.includes('aria-labelledby="system-info-modal-title"'),
+  'SystemInfoModals must support Escape-key close and accessible dialog ARIA attributes'
+);
+assert.ok(
+  sourceAttributionSrc.includes("e.key === 'Escape'") &&
+  sourceAttributionSrc.includes('role="dialog"') &&
+  sourceAttributionSrc.includes('aria-modal="true"') &&
+  sourceAttributionSrc.includes('aria-labelledby="source-attribution-modal-title"'),
+  'SourceAttributionModal must support Escape-key close and accessible dialog ARIA attributes'
+);
+
+const routeErrBoundarySrc = fs.readFileSync(
+  path.join(ROOT, 'src/shared/components/RouteErrorBoundary.jsx'),
+  'utf8'
+);
+assert.ok(
+  routeErrBoundarySrc.includes('role="alert"') && routeErrBoundarySrc.includes('aria-live="assertive"'),
+  'RouteErrorBoundary fallback card must declare role="alert" and aria-live="assertive"'
+);
+
+console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');
