@@ -225,6 +225,17 @@ const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf
 assert(indexHtml.includes('name="description"'), 'index.html must include meta description');
 assert(indexHtml.includes('name="theme-color"'), 'index.html must include meta theme-color');
 assert(indexHtml.includes('property="og:title"') && indexHtml.includes('property="og:description"'), 'index.html must include Open Graph title and description');
-console.log('✓ public/robots.txt (/api/ disallowed) and index.html metadata preview tags verified');
+assert(indexHtml.includes('rel="manifest" href="/site.webmanifest"'), 'index.html must link /site.webmanifest');
+
+const manifestPath = path.join(__dirname, '..', 'public', 'site.webmanifest');
+assert(fs.existsSync(manifestPath), 'public/site.webmanifest must exist');
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+assert.strictEqual(manifest.theme_color, '#059669', 'site.webmanifest must set theme_color #059669');
+assert(Array.isArray(manifest.icons) && manifest.icons.length >= 2, 'site.webmanifest must declare app icons');
+manifest.icons.forEach(icon => {
+  const iconFile = path.join(__dirname, '..', 'public', icon.src.replace(/^\//, ''));
+  assert(fs.existsSync(iconFile), `Manifest icon missing in public/: ${icon.src}`);
+});
+console.log('✓ public/robots.txt (/api/ disallowed), public/site.webmanifest, and index.html metadata preview tags verified');
 
 console.log('\n--- ALL ENTERPRISE SECURITY & VERCEL TESTS PASSED ---');
