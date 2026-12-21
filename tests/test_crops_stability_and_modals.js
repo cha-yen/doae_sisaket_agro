@@ -225,4 +225,27 @@ assert.ok(
   'CropsModule toast banner must declare role="status" and aria-live="polite"'
 );
 
+const dataTableSrc = fs.readFileSync(
+  path.join(ROOT, 'src/modules/crops/components/DataTableSection.jsx'),
+  'utf8'
+);
+assert.ok(
+  dataTableSrc.includes("e.key === 'Escape'") &&
+  dataTableSrc.includes('aria-label="ค้นหาชื่ออำเภอ"') &&
+  dataTableSrc.includes("aria-expanded={openDropdown === 'group'}") &&
+  dataTableSrc.includes("aria-expanded={openDropdown === 'sort'}"),
+  'DataTableSection must support Escape-key dropdown close, search aria-label, and dropdown aria-expanded'
+);
+
+const kpiTimelineSrc = fs.readFileSync(
+  path.join(ROOT, 'src/modules/crops/components/KpiAndTimelineSection.jsx'),
+  'utf8'
+);
+assert.ok(
+  kpiTimelineSrc.includes('aria-expanded={isTimelineExpanded}') &&
+  kpiTimelineSrc.includes('aria-controls="district-timeline-grid"') &&
+  kpiTimelineSrc.includes('id="district-timeline-grid"'),
+  'KpiAndTimelineSection timeline toggle must wire aria-expanded and aria-controls to district-timeline-grid'
+);
+
 console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');

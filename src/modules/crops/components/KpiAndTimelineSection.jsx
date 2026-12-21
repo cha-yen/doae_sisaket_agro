@@ -151,6 +151,8 @@ export default function KpiAndTimelineSection({
               onClick={() => setIsTimelineExpanded(!isTimelineExpanded)}
               className="w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer shrink-0"
               aria-label={isTimelineExpanded ? 'พับเก็บ' : 'คลี่ออกดู 22 อำเภอ'}
+              aria-expanded={isTimelineExpanded}
+              aria-controls="district-timeline-grid"
             >
               <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isTimelineExpanded ? 'rotate-180 text-emerald-600' : 'text-slate-500'}`} />
             </button>
@@ -158,7 +160,7 @@ export default function KpiAndTimelineSection({
         </div>
 
         {isTimelineExpanded && (
-          <div className="mt-3.5">
+          <div id="district-timeline-grid" className="mt-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5">
               {(data?.districts || []).map(d => {
                 const isReported = d.reported;
