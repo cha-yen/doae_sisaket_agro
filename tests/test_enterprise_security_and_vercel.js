@@ -220,8 +220,15 @@ const robotsPath = path.join(__dirname, '..', 'public', 'robots.txt');
 assert(fs.existsSync(robotsPath), 'public/robots.txt must exist to disallow crawler hits on /api/');
 const robotsTxt = fs.readFileSync(robotsPath, 'utf-8');
 assert(robotsTxt.includes('Disallow: /api/'), 'public/robots.txt must disallow /api/');
+assert(robotsTxt.includes('Sitemap: https://doae-sisaket-agro.vercel.app/sitemap.xml'), 'public/robots.txt must declare canonical Sitemap URL');
+
+const sitemapPath = path.join(__dirname, '..', 'public', 'sitemap.xml');
+assert(fs.existsSync(sitemapPath), 'public/sitemap.xml must exist');
+const sitemapXml = fs.readFileSync(sitemapPath, 'utf-8');
+assert(sitemapXml.includes('<loc>https://doae-sisaket-agro.vercel.app/</loc>'), 'public/sitemap.xml must list production canonical URL');
 
 const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf-8');
+assert(indexHtml.includes('rel="canonical" href="https://doae-sisaket-agro.vercel.app/"'), 'index.html must declare canonical link URL');
 assert(indexHtml.includes('name="description"'), 'index.html must include meta description');
 assert(indexHtml.includes('name="theme-color"'), 'index.html must include meta theme-color');
 assert(indexHtml.includes('property="og:title"') && indexHtml.includes('property="og:description"'), 'index.html must include Open Graph title and description');
