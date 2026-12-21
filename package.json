@@ -2,7 +2,7 @@
   "name": "doae_sisaket_agro",
   "private": true,
   "license": "UNLICENSED",
-  "version": "2.47.2",
+  "version": "2.47.3",
   "description": "ระบบติดตามสถานการณ์พืชเศรษฐกิจ 12 ชนิด จังหวัดศรีสะเกษ สำนักงานเกษตรจังหวัดศรีสะเกษ",
   "type": "module",
   "scripts": {

@@ -1,15 +1,15 @@
 export const SYSTEM_RELEASE = {
-  version: 'v2.47.2',
+  version: 'v2.47.3',
   gasVersion: 'v2.25.2',
-  releasedThai: '20 ธ.ค. 2569',
-  gitTag: 'v2.47.2',
+  releasedThai: '21 ธ.ค. 2569',
+  gitTag: 'v2.47.3',
   publicRepoUrl: 'https://github.com/cha-yen/doae_sisaket_agro',
   environmentLabel: 'Production',
   sourceCodeLicense: 'สงวนลิขสิทธิ์ (All Rights Reserved — Source-Available)',
   sourceCodeNotice: 'เผยแพร่บน GitHub เพื่อความโปร่งใส การตรวจสอบทางเทคนิค และการนำเสนอประวัติการพัฒนาเท่านั้น ห้ามคัดลอก ดัดแปลง หรือนำไปใช้งาน/เผยแพร่ต่อโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร',
   highlights: [
-    'เพิ่มความสม่ำเสมอของ Accessibility ครบทุกหน้าต่าง: รองรับปุ่ม Esc แบบป้องกันร่างข้อมูลหายพร้อม ARIA dialog ในหน้าต่างบันทึกข้อมูลรายอำเภอ, aria-expanded ในเมนูส่วนหัว และ aria-live บนแถบแจ้งเตือน Toast',
-    'เพิ่มไฟล์ Web App Manifest (site.webmanifest) สำหรับการเพิ่มทางลัดลงหน้าจอมือถือพร้อมชื่อและไอคอนหน่วยงานอย่างสมบูรณ์',
+    'ยกระดับมาตรฐาน WCAG 2.1 สำหรับตารางฐานข้อมูลและไทม์ไลน์ 22 อำเภอ (กด Esc ปิดเมนูตัวกรองตารางได้, เพิ่ม aria-label ช่องค้นหา, aria-expanded และ aria-controls)',
+    'เพิ่ม canonical URL ในหน้าหลัก, ไฟล์ sitemap.xml และลิงก์ Sitemap ใน robots.txt เพื่อป้องกัน Duplicate URL จากบุ๊กมาร์กเก่า',
     'คงมาตรฐานความปลอดภัย OWASP ฝั่ง API Proxy, CSP/HSTS Headers และระบบหลังบ้าน GAS v2.25.2 ครบถ้วน'
   ]
 };
