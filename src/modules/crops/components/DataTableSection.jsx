@@ -120,13 +120,22 @@ const DataTableSection = memo(function DataTableSection({
   const dropdownRef = useRef(null);
 
   useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        setOpenDropdown(null);
+      }
+    }
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setOpenDropdown(null);
       }
     }
+    window.addEventListener('keydown', handleKeyDown);
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
   }, []);
 
   const visibleCrops = useMemo(() => {
@@ -239,6 +248,7 @@ const DataTableSection = memo(function DataTableSection({
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="ค้นหาชื่ออำเภอ..."
+              aria-label="ค้นหาชื่ออำเภอ"
               className={`w-full pl-10 pr-9 py-2 rounded-full text-xs font-medium border outline-none transition ${
                 darkMode
                   ? 'bg-slate-800 border-slate-700 focus:border-emerald-500 text-white shadow-xs'
@@ -262,6 +272,8 @@ const DataTableSection = memo(function DataTableSection({
               <button
                 type="button"
                 onClick={() => setOpenDropdown(openDropdown === 'group' ? null : 'group')}
+                aria-expanded={openDropdown === 'group'}
+                aria-haspopup="listbox"
                 className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold border outline-none transition cursor-pointer shadow-xs ${
                   darkMode
                     ? openDropdown === 'group'
@@ -320,6 +332,8 @@ const DataTableSection = memo(function DataTableSection({
               <button
                 type="button"
                 onClick={() => setOpenDropdown(openDropdown === 'sort' ? null : 'sort')}
+                aria-expanded={openDropdown === 'sort'}
+                aria-haspopup="listbox"
                 className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold border outline-none transition cursor-pointer shadow-xs ${
                   darkMode
                     ? openDropdown === 'sort'
