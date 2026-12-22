@@ -408,12 +408,15 @@ export default function ComparisonChartCard({ data, selectedDistrict, isAll, imp
           </div>
 
           <div
+            role="group"
+            aria-label="เลือกหน่วยเปรียบเทียบ"
             className={`inline-flex items-center p-1 rounded-full border text-xs font-bold shrink-0 ${
               darkMode ? 'bg-slate-800 border-slate-700' : 'bg-slate-100/90 border-slate-200/80'
             }`}
           >
             <button
               type="button"
+              aria-pressed={cmpMetric === 'area'}
               onClick={() => setCmpMetric('area')}
               className={`px-3.5 py-1.5 rounded-full transition cursor-pointer ${
                 cmpMetric === 'area'
@@ -425,6 +428,7 @@ export default function ComparisonChartCard({ data, selectedDistrict, isAll, imp
             </button>
             <button
               type="button"
+              aria-pressed={cmpMetric === 'farmers'}
               onClick={() => setCmpMetric('farmers')}
               className={`px-3.5 py-1.5 rounded-full transition cursor-pointer ${
                 cmpMetric === 'farmers'
