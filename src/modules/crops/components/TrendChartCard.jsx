@@ -322,19 +322,22 @@ export default function TrendChartCard({ data, selectedDistrict, isAll, cardCls,
             <p className="text-xs opacity-55">แสดงข้อมูลพื้นที่เพาะปลูกและจำนวนเกษตรกรตามจริงในแต่ละเดือน</p>
           </div>
         </div>
-        <div className="no-print inline-flex rounded-full p-1 bg-slate-500/8">
+        <div role="group" aria-label="เลือกหน่วยแสดงผลแนวโน้ม" className="no-print inline-flex rounded-full p-1 bg-slate-500/8">
           <button
             type="button"
+            aria-pressed={trendMetric === 'all'}
             onClick={() => setTrendMetric('all')}
             className={`px-3.5 py-1 rounded-full text-xs font-bold transition cursor-pointer ${trendMetric === 'all' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60 hover:opacity-100'}`}
           >ภาพรวม</button>
           <button
             type="button"
+            aria-pressed={trendMetric === 'area'}
             onClick={() => setTrendMetric('area')}
             className={`px-3.5 py-1 rounded-full text-xs font-bold transition cursor-pointer ${trendMetric === 'area' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60 hover:opacity-100'}`}
           >ไร่</button>
           <button
             type="button"
+            aria-pressed={trendMetric === 'hh'}
             onClick={() => setTrendMetric('hh')}
             className={`px-3.5 py-1 rounded-full text-xs font-bold transition cursor-pointer ${trendMetric === 'hh' ? 'bg-amber-500 text-white shadow-xs' : 'opacity-60 hover:opacity-100'}`}
           >ครัวเรือน</button>

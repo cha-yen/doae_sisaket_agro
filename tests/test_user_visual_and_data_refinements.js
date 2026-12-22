@@ -142,16 +142,16 @@ const {
   LICENSE_ACCORDION_ORDER,
   PAGE_ATTRIBUTION
 } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.47.3', 'APP_VERSION must be v2.47.3');
+assert.strictEqual(APP_VERSION, 'v2.47.4', 'APP_VERSION must be v2.47.4');
 assert(
   SYSTEM_RELEASE &&
-  SYSTEM_RELEASE.version === 'v2.47.3' &&
+  SYSTEM_RELEASE.version === 'v2.47.4' &&
   SYSTEM_RELEASE.gasVersion === 'v2.25.2' &&
-  SYSTEM_RELEASE.gitTag === 'v2.47.3' &&
+  SYSTEM_RELEASE.gitTag === 'v2.47.4' &&
   SYSTEM_RELEASE.publicRepoUrl === 'https://github.com/cha-yen/doae_sisaket_agro' &&
   SYSTEM_RELEASE.sourceCodeLicense.includes('All Rights Reserved') &&
   SYSTEM_RELEASE.sourceCodeNotice.includes('ห้ามคัดลอก'),
-  'SYSTEM_RELEASE must define v2.47.3, GAS v2.25.2, gitTag, publicRepoUrl, and explicit All Rights Reserved source-code terms'
+  'SYSTEM_RELEASE must define v2.47.4, GAS v2.25.2, gitTag, publicRepoUrl, and explicit All Rights Reserved source-code terms'
 );
 const githubMarkPath = path.join(__dirname, '..', 'src', 'shared', 'assets', 'github.svg');
 assert(fs.existsSync(githubMarkPath), 'Authentic unmodified src/shared/assets/github.svg must exist');
