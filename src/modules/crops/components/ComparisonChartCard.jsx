@@ -20,13 +20,22 @@ export default function ComparisonChartCard({ data, selectedDistrict, isAll, imp
   const cmpCropDropdownRef = useRef(null);
 
   useEffect(() => {
+    const handleKeyDown = e => {
+      if (e.key === 'Escape') {
+        setCmpCropDropdownOpen(false);
+      }
+    };
     const handleClickOutside = e => {
       if (cmpCropDropdownRef.current && !cmpCropDropdownRef.current.contains(e.target)) {
         setCmpCropDropdownOpen(false);
       }
     };
+    window.addEventListener('keydown', handleKeyDown);
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
   }, []);
 
   const activeCmpScope = useMemo(() => {
@@ -318,6 +327,8 @@ export default function ComparisonChartCard({ data, selectedDistrict, isAll, imp
             <button
               type="button"
               onClick={() => setCmpCropDropdownOpen(!cmpCropDropdownOpen)}
+              aria-expanded={cmpCropDropdownOpen}
+              aria-haspopup="listbox"
               className={`w-48 flex items-center justify-between gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border outline-none focus:outline-none transition cursor-pointer bg-white shadow-[0_8px_25px_-6px_rgba(15,23,42,0.06)] ${
                 darkMode
                   ? cmpCropDropdownOpen
