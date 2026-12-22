@@ -248,4 +248,26 @@ assert.ok(
   'KpiAndTimelineSection timeline toggle must wire aria-expanded and aria-controls to district-timeline-grid'
 );
 
+const deepDiveSrc = fs.readFileSync(
+  path.join(ROOT, 'src/modules/crops/components/DeepDiveChartCard.jsx'),
+  'utf8'
+);
+assert.ok(
+  deepDiveSrc.includes("e.key === 'Escape'") &&
+  deepDiveSrc.includes('aria-expanded={cropDropdownOpen}') &&
+  deepDiveSrc.includes('aria-haspopup="listbox"'),
+  'DeepDiveChartCard dropdown must support Escape close and ARIA expanded/haspopup attributes'
+);
+
+const comparisonSrc = fs.readFileSync(
+  path.join(ROOT, 'src/modules/crops/components/ComparisonChartCard.jsx'),
+  'utf8'
+);
+assert.ok(
+  comparisonSrc.includes("e.key === 'Escape'") &&
+  comparisonSrc.includes('aria-expanded={cmpCropDropdownOpen}') &&
+  comparisonSrc.includes('aria-haspopup="listbox"'),
+  'ComparisonChartCard dropdown must support Escape close and ARIA expanded/haspopup attributes'
+);
+
 console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');

@@ -21,13 +21,22 @@ export default function DeepDiveChartCard({ data, selectedCrop, onSelectCrop, da
   }, [selectedCrop]);
 
   useEffect(() => {
+    const handleKeyDown = e => {
+      if (e.key === 'Escape') {
+        setCropDropdownOpen(false);
+      }
+    };
     const handleClickOutside = e => {
       if (cropDropdownRef.current && !cropDropdownRef.current.contains(e.target)) {
         setCropDropdownOpen(false);
       }
     };
+    window.addEventListener('keydown', handleKeyDown);
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
   }, []);
 
   const currentCropMeta = useMemo(() => {
@@ -161,6 +170,8 @@ export default function DeepDiveChartCard({ data, selectedCrop, onSelectCrop, da
           <button
             type="button"
             onClick={() => setCropDropdownOpen(!cropDropdownOpen)}
+            aria-expanded={cropDropdownOpen}
+            aria-haspopup="listbox"
             className={`flex items-center gap-2.5 px-4 py-2.5 rounded-full text-sm font-bold border outline-none focus:outline-none transition cursor-pointer bg-white shadow-[0_8px_25px_-6px_rgba(15,23,42,0.06)] ${
               darkMode
                 ? cropDropdownOpen
