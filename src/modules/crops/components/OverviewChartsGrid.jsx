@@ -225,9 +225,9 @@ export default function OverviewChartsGrid({ displayedCrops, currentScopeTotals,
             <PieIcon className="w-6 h-6 text-emerald-500 shrink-0" />
             <h2 className="font-heading font-bold text-base">สัดส่วน 5 กลุ่มพืช</h2>
           </div>
-          <div className="no-print inline-flex rounded-full p-1 bg-slate-500/8">
-            <button onClick={() => { setDonutInteracted(true); setDonutMetric('area'); }} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'area' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ไร่</button>
-            <button onClick={() => { setDonutInteracted(true); setDonutMetric('hh'); }} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'hh' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ครัวเรือน</button>
+          <div role="group" aria-label="เลือกหน่วยสัดส่วนกลุ่มพืช" className="no-print inline-flex rounded-full p-1 bg-slate-500/8">
+            <button type="button" aria-pressed={donutMetric === 'area'} onClick={() => { setDonutInteracted(true); setDonutMetric('area'); }} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'area' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ไร่</button>
+            <button type="button" aria-pressed={donutMetric === 'hh'} onClick={() => { setDonutInteracted(true); setDonutMetric('hh'); }} className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${donutMetric === 'hh' ? 'bg-emerald-500 text-white shadow-xs' : 'opacity-60'}`}>ครัวเรือน</button>
           </div>
         </div>
         <div className="flex-1 flex flex-col items-center justify-center">

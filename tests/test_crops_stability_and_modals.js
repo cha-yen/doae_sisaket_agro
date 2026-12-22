@@ -270,4 +270,29 @@ assert.ok(
   'ComparisonChartCard dropdown must support Escape close and ARIA expanded/haspopup attributes'
 );
 
+const overviewGridSrc = fs.readFileSync(
+  path.join(ROOT, 'src/modules/crops/components/OverviewChartsGrid.jsx'),
+  'utf8'
+);
+assert.ok(
+  trendCardSrc.includes('role="group"') &&
+  trendCardSrc.includes("aria-pressed={trendMetric === 'all'}") &&
+  trendCardSrc.includes("aria-pressed={trendMetric === 'area'}") &&
+  trendCardSrc.includes("aria-pressed={trendMetric === 'hh'}"),
+  'TrendChartCard metric toggle buttons must expose role="group" and aria-pressed'
+);
+assert.ok(
+  overviewGridSrc.includes('role="group"') &&
+  overviewGridSrc.includes('type="button"') &&
+  overviewGridSrc.includes("aria-pressed={donutMetric === 'area'}") &&
+  overviewGridSrc.includes("aria-pressed={donutMetric === 'hh'}"),
+  'OverviewChartsGrid donut metric toggles must declare type="button", role="group", and aria-pressed'
+);
+assert.ok(
+  comparisonSrc.includes('role="group"') &&
+  comparisonSrc.includes("aria-pressed={cmpMetric === 'area'}") &&
+  comparisonSrc.includes("aria-pressed={cmpMetric === 'farmers'}"),
+  'ComparisonChartCard metric toggle buttons must expose role="group" and aria-pressed'
+);
+
 console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');
