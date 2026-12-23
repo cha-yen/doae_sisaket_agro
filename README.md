@@ -61,7 +61,20 @@ ADMIN_CONTACT_NAME=your-admin-name
 ADMIN_CONTACT_PHONE=your-admin-phone
 ```
 
-### 3. รันเซิร์ฟเวอร์สำหรับพัฒนา (Development Server)
+### 3. ตั้งค่า Google Apps Script Properties (สำหรับฝั่ง Google Sheets & Google Forms)
+หลังวางไฟล์ `dist-gas/Code.gs` (สร้างจาก `npm run build:gas`) ใน Google Apps Script Editor ให้ไปที่ **Project Settings → Script Properties** และกำหนดค่าดังนี้ (ใช้ค่าจริงของคุณฝั่งเซิร์ฟเวอร์เท่านั้น):
+
+| Property Key | ค่าตัวอย่าง (Placeholder) | หน้าที่ |
+| :--- | :--- | :--- |
+| `SPREADSHEET_ID` | `your-spreadsheet-id` | รหัส Google Sheets หลักของระบบ |
+| `FORM_ID` / `DEFAULT_FORM_URL` | `your-form-id` | รหัสหรือลิงก์ Google Forms รายงานประจำเดือน |
+| `CONTACT_NAME` *(หรือ `ADMIN_CONTACT_NAME`)* | `your-coordinator-name` | ชื่อ-นามสกุลผู้ประสานงานที่แสดงบนหน้า Google Forms |
+| `CONTACT_PHONE` *(หรือ `ADMIN_CONTACT_PHONE`)* | `0xx-xxx-xxxx` | เบอร์โทรศัพท์ผู้ประสานงาน (จัดรูปแบบให้อัตโนมัติ) |
+| `CONTACT_UNIT` *(ไม่บังคับ)* | `กลุ่มยุทธศาสตร์และสารสนเทศ` | ชื่อกลุ่มงาน/หน่วยงานที่แสดงคู่กับผู้ประสานงาน |
+
+หลังบันทึก Script Properties ให้กดรันฟังก์ชัน `setupForm` 1 ครั้งเพื่ออัปเดตข้อความผู้ประสานงานบนหน้า Google Forms ทันที
+
+### 4. รันเซิร์ฟเวอร์สำหรับพัฒนา (Development Server)
 ```bash
 npm run dev
 ```

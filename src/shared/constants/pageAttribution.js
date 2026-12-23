@@ -1,16 +1,16 @@
 export const SYSTEM_RELEASE = {
-  version: 'v2.47.4',
-  gasVersion: 'v2.25.2',
-  releasedThai: '22 ธ.ค. 2569',
-  gitTag: 'v2.47.4',
+  version: 'v2.47.5',
+  gasVersion: 'v2.25.4',
+  releasedThai: '23 ธ.ค. 2569',
+  gitTag: 'v2.47.5',
   publicRepoUrl: 'https://github.com/cha-yen/doae_sisaket_agro',
   environmentLabel: 'Production',
   sourceCodeLicense: 'สงวนลิขสิทธิ์ (All Rights Reserved — Source-Available)',
   sourceCodeNotice: 'เผยแพร่บน GitHub เพื่อความโปร่งใส การตรวจสอบทางเทคนิค และการนำเสนอประวัติการพัฒนาเท่านั้น ห้ามคัดลอก ดัดแปลง หรือนำไปใช้งาน/เผยแพร่ต่อโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร',
   highlights: [
-    'เติมเต็มความสม่ำเสมอของคีย์บอร์ดและมาตรฐาน WCAG 2.1 ครบทุกการ์ดกราฟ: กด Esc ปิด Dropdown เลือกพืชในกราฟเจาะลึกและกราฟเปรียบเทียบได้ พร้อม aria-expanded และ aria-haspopup',
-    'เพิ่ม role="group", aria-pressed และ type="button" ให้ปุ่มสลับหน่วย ไร่/ครัวเรือน/ภาพรวม ในกราฟแนวโน้ม กราฟโดนัท และกราฟเปรียบเทียบ',
-    'คงมาตรฐานความปลอดภัย OWASP ฝั่ง API Proxy, CSP/HSTS Headers และระบบหลังบ้าน GAS v2.25.2 ครบถ้วน'
+    'อัปเกรดระบบหลังบ้าน GAS v2.25.4 รองรับ Script Properties แบบยืดหยุ่น (CONTACT_NAME, CONTACT_PHONE, ADMIN_CONTACT_NAME, ADMIN_CONTACT_PHONE ไม่สนช่องว่าง/ตัวพิมพ์เล็ก-ใหญ่), เพิ่ม Retry + WARN Log ใน syncForm_ และเพิ่มผลวินิจฉัยแบบ PDPA-safe ใน setupForm',
+    'เพิ่มคู่มือการตั้งค่า Google Apps Script Properties ใน README.md เพื่อความชัดเจนในการดูแลระบบโดยไม่เปิดเผยข้อมูลส่วนบุคคล (PDPA)',
+    'คงมาตรฐานความปลอดภัย OWASP ฝั่ง API Proxy, CSP/HSTS Headers และ Accessibility ครบทุกหน้าต่าง'
   ]
 };
 

@@ -160,7 +160,7 @@ function isSubmissionCycleOpen_(dateObj) {
 function formatContactInfo_() {
   const officer = (CONFIG.CONTACT_NAME || 'เจ้าหน้าที่ผู้ดูแลระบบ').trim();
   const unit = (CONFIG.CONTACT_UNIT || 'กลุ่มยุทธศาสตร์และสารสนเทศ').trim();
-  const phone = (CONFIG.CONTACT_PHONE || '').trim();
+  const phone = formatThaiPhone_(CONFIG.CONTACT_PHONE);
   return phone ? `${officer} (${unit}) โทร. ${phone}` : `${officer} (${unit})`;
 }
 
@@ -247,7 +247,10 @@ function setClosedFormState_(form, closedMessage) {
 
 function syncForm_(monthYear, remainingDistricts) {
   const form = getForm_();
-  if (!form) return;
+  if (!form) {
+    logEvent_('WARN', 'syncForm_', 'ไม่พบ Google Form ที่เชื่อมโยง (ตรวจสอบ FORM_ID / DEFAULT_FORM_URL)');
+    return;
+  }
   const now = new Date();
   const isOpen = isSubmissionCycleOpen_(now);
   const day = Number(Utilities.formatDate(now, 'Asia/Bangkok', 'd'));
@@ -255,9 +258,23 @@ function syncForm_(monthYear, remainingDistricts) {
   try {
     const cleanTitle = form.getTitle().replace(/\s*\([^)]*\)\s*$/, '').trim();
     form.setTitle(`${cleanTitle} (${monthYear})`);
-  } catch (e) {}
-  try { form.setDescription(buildFormDescription_(monthYear)); } catch (e) {}
-  try { form.setConfirmationMessage(buildConfirmationMessage_(monthYear)); } catch (e) {}
+  } catch (e) {
+    logEvent_('WARN', 'syncForm_', 'setTitle: ' + e.message);
+  }
+  const descText = buildFormDescription_(monthYear);
+  try {
+    form.setDescription(descText);
+  } catch (err1) {
+    try {
+      Utilities.sleep(500);
+      form.setDescription(descText);
+    } catch (err2) {
+      logEvent_('WARN', 'syncForm_', 'setDescription: ' + err2.message);
+    }
+  }
+  try { form.setConfirmationMessage(buildConfirmationMessage_(monthYear)); } catch (e) {
+    logEvent_('WARN', 'syncForm_', 'setConfirmationMessage: ' + e.message);
+  }
   try { form.setAllowResponseEdits(false); form.setShowLinkToRespondAgain(false); } catch (e) {}
 
   if (remainingDistricts && remainingDistricts.length === 0) {
@@ -436,7 +453,28 @@ function ensureMonthReady() {
   clearMonthCache_(currentMonthYear);
 }
 function createNewMonthCycle() { ensureMonthReady(); }
-function setupForm() { ensureMonthReady(); }
+function setupForm() {
+  ensureMonthReady();
+  try {
+    const props = PropertiesService.getScriptProperties().getProperties() || {};
+    const form = getForm_();
+    const expectedContact = formatContactInfo_();
+    const currentDesc = form && typeof form.getDescription === 'function' ? String(form.getDescription() || '') : '';
+    const diag = {
+      scriptVersion: CONFIG.SCRIPT_VERSION,
+      propertyKeys: Object.keys(props),
+      contactNameSet: Boolean(CONFIG.CONTACT_NAME),
+      contactPhoneSet: Boolean(CONFIG.CONTACT_PHONE),
+      formFound: Boolean(form),
+      formId: form && typeof form.getId === 'function' ? form.getId() : '',
+      formTitle: form && typeof form.getTitle === 'function' ? form.getTitle() : '',
+      descriptionSynced: Boolean(currentDesc && currentDesc.indexOf(expectedContact) !== -1)
+    };
+    Logger.log('setupForm diagnostic: ' + JSON.stringify(diag));
+  } catch (e) {
+    Logger.log('setupForm diagnostic error: ' + e.message);
+  }
+}
 function installAllTriggers() {
   const ss = getSpreadsheet_();
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
