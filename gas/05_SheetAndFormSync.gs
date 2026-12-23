@@ -160,7 +160,7 @@ function isSubmissionCycleOpen_(dateObj) {
 function formatContactInfo_() {
   const officer = (CONFIG.CONTACT_NAME || 'เจ้าหน้าที่ผู้ดูแลระบบ').trim();
   const unit = (CONFIG.CONTACT_UNIT || 'กลุ่มยุทธศาสตร์และสารสนเทศ').trim();
-  const phone = (CONFIG.CONTACT_PHONE || '').trim();
+  const phone = formatThaiPhone_(CONFIG.CONTACT_PHONE);
   return phone ? `${officer} (${unit}) โทร. ${phone}` : `${officer} (${unit})`;
 }
 
