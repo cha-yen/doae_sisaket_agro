@@ -166,7 +166,7 @@ console.log('✓ api/update.js evaluateUpdateCycleGuard and handler 403/error pr
 const gasConfigSrc = fs.readFileSync(path.join(__dirname, '..', 'gas', '01_ConfigAndHelpers.gs'), 'utf-8');
 const gasApiSrc = fs.readFileSync(path.join(__dirname, '..', 'gas', '04_DashboardApi.gs'), 'utf-8');
 
-assert(gasConfigSrc.includes("SCRIPT_VERSION: 'v2.25.3'"), 'gas/01_ConfigAndHelpers.gs must bump SCRIPT_VERSION to v2.25.3');
+assert(gasConfigSrc.includes("SCRIPT_VERSION: 'v2.25.4'"), 'gas/01_ConfigAndHelpers.gs must bump SCRIPT_VERSION to v2.25.4');
 assert(gasConfigSrc.includes("'dash_v8_'"), 'gas/01_ConfigAndHelpers.gs clearMonthCache_ must invalidate dash_v8_ cache keys');
 assert(gasConfigSrc.includes('function getThaiMonthName_'), 'gas/01_ConfigAndHelpers.gs must define getThaiMonthName_');
 
@@ -208,7 +208,7 @@ gasVm.CacheService = {
 };
 
 const dashData = gasVm.getDashboardData(mockMonthName, true);
-assert.strictEqual(dashData.scriptVersion, 'v2.25.3', 'getDashboardData must return scriptVersion v2.25.3');
+assert.strictEqual(dashData.scriptVersion, 'v2.25.4', 'getDashboardData must return scriptVersion v2.25.4');
 assert.strictEqual(dashData.history[0].districts['เมืองศรีสะเกษ'].reported, true, 'history district must emit reported: true');
 assert.strictEqual(dashData.history[0].districts['กันทรลักษ์'].reported, false, 'history district must emit reported: false');
 assert(putKeys.some(k => k.startsWith('dash_v8_')), 'getDashboardData must write cache under dash_v8_ prefix');
@@ -257,7 +257,8 @@ assert.strictEqual(handleCalled, 1, 'doPost must invoke handleDistrictUpdate_ on
 let mockProps = {};
 gasVm.PropertiesService = {
   getScriptProperties: () => ({
-    getProperty: key => (Object.prototype.hasOwnProperty.call(mockProps, key) ? mockProps[key] : null)
+    getProperty: key => (Object.prototype.hasOwnProperty.call(mockProps, key) ? mockProps[key] : null),
+    getProperties: () => ({ ...mockProps })
   })
 };
 mockProps = { CONTACT_NAME: 'นายทดสอบ ระบบ', CONTACT_PHONE: '045000001' };
@@ -272,6 +273,12 @@ assert.strictEqual(
   'นางสาวแอดมิน (กลุ่มยุทธศาสตร์และสารสนเทศ) โทร. 080-000-0000',
   'formatContactInfo_ must fallback to ADMIN_CONTACT_NAME and format 10-digit ADMIN_CONTACT_PHONE'
 );
+mockProps = { ' contact_name ': ' นายช่องว่าง ', 'admin_contact_phone ': ' 0812345678 ' };
+assert.strictEqual(
+  gasVm.formatContactInfo_(),
+  'นายช่องว่าง (กลุ่มยุทธศาสตร์และสารสนเทศ) โทร. 081-234-5678',
+  'getScriptProp_ must tolerate accidental whitespace and lowercase script property keys'
+);
 mockProps = {};
 assert.strictEqual(
   gasVm.formatContactInfo_(),
@@ -279,6 +286,27 @@ assert.strictEqual(
   'formatContactInfo_ must gracefully fallback when contact script properties are unset'
 );
 
-console.log('✓ GAS v2.25.3 history reported flag, dash_v8_ cache, doPost cycle/month enforcement, and contact property fallback verified');
+const warnLogs = [];
+gasVm.logEvent_ = (level, fn, msg) => { warnLogs.push({ level, fn, msg }); };
+gasVm.Utilities = { formatDate: () => '10', sleep: () => {} };
+gasVm.getForm_ = () => null;
+gasVm.syncForm_('ธันวาคม 2569', ['เมืองศรีสะเกษ']);
+assert(warnLogs.some(l => l.level === 'WARN' && l.fn === 'syncForm_'), 'syncForm_ must log WARN when Google Form cannot be resolved');
+
+warnLogs.length = 0;
+gasVm.getForm_ = () => ({
+  getTitle: () => 'Test Form',
+  setTitle: () => {},
+  setDescription: () => { throw new Error('Form permission denied'); },
+  setConfirmationMessage: () => {},
+  setAllowResponseEdits: () => {},
+  setShowLinkToRespondAgain: () => {},
+  getItems: () => [],
+  setAcceptingResponses: () => {}
+});
+gasVm.syncForm_('ธันวาคม 2569', ['เมืองศรีสะเกษ']);
+assert(warnLogs.some(l => l.level === 'WARN' && l.msg.includes('setDescription: Form permission denied')), 'syncForm_ must log WARN instead of silently swallowing setDescription errors');
+
+console.log('✓ GAS v2.25.4 history reported flag, dash_v8_ cache, doPost cycle/month enforcement, contact fallback, and form-sync diagnostics verified');
 
 console.log('\n--- ALL SYNCHRONIZED CYCLE LOCKING TESTS PASSED ---');

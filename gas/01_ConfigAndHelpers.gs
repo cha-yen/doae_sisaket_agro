@@ -1,6 +1,20 @@
 function getScriptProp_(key, defaultVal = '') {
   try {
-    return PropertiesService.getScriptProperties().getProperty(key) || defaultVal;
+    const props = PropertiesService.getScriptProperties();
+    const direct = props.getProperty(key);
+    if (direct !== null && direct !== undefined && String(direct).trim() !== '') {
+      return String(direct).trim();
+    }
+    if (typeof props.getProperties === 'function') {
+      const target = String(key || '').trim().toUpperCase();
+      const all = props.getProperties() || {};
+      const matchedKey = Object.keys(all).find(k => String(k || '').trim().toUpperCase() === target);
+      if (matchedKey) {
+        const val = String(all[matchedKey] || '').trim();
+        if (val !== '') return val;
+      }
+    }
+    return defaultVal;
   } catch (err) {
     return defaultVal;
   }
@@ -12,7 +26,7 @@ const CONFIG = {
   get DEFAULT_FORM_URL() { return getScriptProp_('DEFAULT_FORM_URL', ''); },
   get DASHBOARD_URL() { return getScriptProp_('DASHBOARD_URL', 'https://doae-sisaket-agro.vercel.app/'); },
   TOTAL_DISTRICTS: 22,
-  SCRIPT_VERSION: 'v2.25.3',
+  SCRIPT_VERSION: 'v2.25.4',
   PLANTING_SURVEY_SHEET: 'ข้อมูลสำรวจการเพาะปลูก',
   get CONTACT_NAME() { return getScriptProp_('CONTACT_NAME', '') || getScriptProp_('ADMIN_CONTACT_NAME', ''); },
   get CONTACT_PHONE() { return getScriptProp_('CONTACT_PHONE', '') || getScriptProp_('ADMIN_CONTACT_PHONE', ''); },
