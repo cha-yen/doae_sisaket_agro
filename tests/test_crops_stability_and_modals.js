@@ -322,4 +322,15 @@ for (const [label, src] of [
   assert.ok(src.includes('useBodyScrollLock'), `${label} must lock background scroll via useBodyScrollLock`);
 }
 
+for (const [label, src] of [
+  ['SystemInfoModals', systemInfoModalSrc],
+  ['SourceAttributionModal', sourceAttributionSrc],
+  ['DistrictUpdateModal', districtModalSrc]
+]) {
+  assert.ok(
+    src.includes('tabIndex={-1}') && src.includes('preventScroll: true'),
+    `${label} must programmatically focus its dialog container with preventScroll: true on open`
+  );
+}
+
 console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');

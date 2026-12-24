@@ -71,6 +71,7 @@ export default function DistrictUpdateModal({
   const districtDropdownRef = useRef(null);
   const nameDropdownRef = useRef(null);
   const phoneDropdownRef = useRef(null);
+  const dialogRef = useRef(null);
 
   useEffect(() => {
     try {
@@ -452,6 +453,17 @@ export default function DistrictUpdateModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, isSaving, showExitConfirm, hasUnsavedChanges, onClose]);
 
+  useEffect(() => {
+    if (!isOpen || !mounted) return undefined;
+    const prevFocused = document.activeElement;
+    dialogRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (prevFocused && typeof prevFocused.focus === 'function' && document.contains(prevFocused)) {
+        prevFocused.focus({ preventScroll: true });
+      }
+    };
+  }, [isOpen, mounted]);
+
   if (!mounted) return null;
 
   return (
@@ -462,10 +474,12 @@ export default function DistrictUpdateModal({
       }`}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="district-update-modal-title"
-        className={`relative max-w-4xl w-full bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[92vh] my-auto transition-all duration-300 ease-out ${
+        className={`outline-none relative max-w-4xl w-full bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[92vh] my-auto transition-all duration-300 ease-out ${
           visible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
         }`}
         onClick={e => e.stopPropagation()}
