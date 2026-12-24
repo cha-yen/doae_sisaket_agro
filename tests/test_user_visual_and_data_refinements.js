@@ -117,7 +117,7 @@ assert(overlayContent.includes('bg-slate-900/20'), 'ScreenLoaderOverlay must use
 assert(!overlayContent.includes('bg-slate-900/45') && !overlayContent.includes('backdrop-blur-2xl') && !overlayContent.includes('bg-white/55'), 'ScreenLoaderOverlay must NOT use heavy dark wall or glaring white veil');
 assert(overlayContent.includes('text-slate-900') && overlayContent.includes('<DiamondLoader') && !overlayContent.includes('SpeederLoader'), 'ScreenLoaderOverlay must use crisp dark slate text and unified DiamondLoader on Cool Mist glass');
 assert(overlayContent.includes('immediate = false'), 'ScreenLoaderOverlay must support immediate prop for zero-flash cold start');
-assert(overlayContent.includes('document.body.style.overflow'), 'ScreenLoaderOverlay must lock body scroll during loading');
+assert(overlayContent.includes('useBodyScrollLock(show)'), 'ScreenLoaderOverlay must lock body scroll during loading via useBodyScrollLock(show)');
 assert(overlayContent.includes('-translate-y-6') && overlayContent.includes('sm:-translate-y-8'), 'ScreenLoaderOverlay content container must use optical vertical centering (-translate-y-6 sm:-translate-y-8)');
 
 const currentAppJsx = appJsxContent;
@@ -142,16 +142,16 @@ const {
   LICENSE_ACCORDION_ORDER,
   PAGE_ATTRIBUTION
 } = await import('../src/shared/constants/pageAttribution.js');
-assert.strictEqual(APP_VERSION, 'v2.47.5', 'APP_VERSION must be v2.47.5');
+assert.strictEqual(APP_VERSION, 'v2.47.6', 'APP_VERSION must be v2.47.6');
 assert(
   SYSTEM_RELEASE &&
-  SYSTEM_RELEASE.version === 'v2.47.5' &&
+  SYSTEM_RELEASE.version === 'v2.47.6' &&
   SYSTEM_RELEASE.gasVersion === 'v2.25.4' &&
-  SYSTEM_RELEASE.gitTag === 'v2.47.5' &&
+  SYSTEM_RELEASE.gitTag === 'v2.47.6' &&
   SYSTEM_RELEASE.publicRepoUrl === 'https://github.com/cha-yen/doae_sisaket_agro' &&
   SYSTEM_RELEASE.sourceCodeLicense.includes('All Rights Reserved') &&
   SYSTEM_RELEASE.sourceCodeNotice.includes('ห้ามคัดลอก'),
-  'SYSTEM_RELEASE must define v2.47.5, GAS v2.25.4, gitTag, publicRepoUrl, and explicit All Rights Reserved source-code terms'
+  'SYSTEM_RELEASE must define v2.47.6, GAS v2.25.4, gitTag, publicRepoUrl, and explicit All Rights Reserved source-code terms'
 );
 const githubMarkPath = path.join(__dirname, '..', 'src', 'shared', 'assets', 'github.svg');
 assert(fs.existsSync(githubMarkPath), 'Authentic unmodified src/shared/assets/github.svg must exist');
