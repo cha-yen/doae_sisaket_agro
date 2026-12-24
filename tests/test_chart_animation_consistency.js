@@ -30,10 +30,8 @@ assert.strictEqual(initEffectMatch[1].trim(), '', 'EChartBox init useEffect depe
 console.log('✓ EChartBox lifecycle, ResizeObserver guard, sync viewport check, and Smooth Morph verified');
 
 assert(cssSrc.includes('scrollbar-gutter: stable'), 'index.css must declare scrollbar-gutter: stable on html to prevent 17px Windows scrollbar layout shift during first-load chart animations');
-const overflowEffectMatch = loaderSrc.match(/useEffect\(\(\) => \{[\s\S]*?document\.body\.style\.overflow = 'hidden'[\s\S]*?\}, \[([^\]]*)\]\);/);
-assert(overflowEffectMatch, 'ScreenLoaderOverlay overflow lock effect must exist');
-assert.strictEqual(overflowEffectMatch[1].trim(), 'show', 'ScreenLoaderOverlay must unlock body overflow immediately on [show] instead of waiting 400ms on [mounted]');
-console.log('✓ Zero scrollbar layout shift (scrollbar-gutter: stable + [show] overflow unlock) verified');
+assert(loaderSrc.includes('useBodyScrollLock(show)'), 'ScreenLoaderOverlay must lock and unlock body overflow immediately via useBodyScrollLock(show) instead of waiting 400ms on [mounted]');
+console.log('✓ Zero scrollbar layout shift (scrollbar-gutter: stable + useBodyScrollLock(show) immediate unlock) verified');
 
 const trendAreaWaveMatch = chartsSrc.match(/id: 'trend-area-wave'[\s\S]*?id: 'trend-area-pts'/);
 const trendHhWaveMatch = chartsSrc.match(/id: 'trend-hh-wave'[\s\S]*?id: 'trend-hh-pts'/);
