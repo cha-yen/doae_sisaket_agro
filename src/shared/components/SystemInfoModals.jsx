@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ClipboardList, Clock, ExternalLink, Info, PhoneCall, ShieldCheck } from 'lucide-react';
 import ModalCloseButton from './ModalCloseButton.jsx';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock.js';
 import LicenseSpecBlock, { renderOfficialSeal } from './LicenseSpecBlock.jsx';
 import githubMarkUrl from '../assets/github.svg';
 import {
@@ -20,6 +21,19 @@ export default function SystemInfoModals({
   onClose
 }) {
   const [openLicenseKey, setOpenLicenseKey] = useState(null);
+  const dialogRef = useRef(null);
+  useBodyScrollLock(Boolean(activeModal));
+
+  useEffect(() => {
+    if (!activeModal) return undefined;
+    const prevFocused = document.activeElement;
+    dialogRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (prevFocused && typeof prevFocused.focus === 'function' && document.contains(prevFocused)) {
+        prevFocused.focus({ preventScroll: true });
+      }
+    };
+  }, [activeModal]);
 
   useEffect(() => {
     if (!activeModal) {
@@ -72,10 +86,12 @@ export default function SystemInfoModals({
       }`}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="system-info-modal-title"
-        className={`max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden rounded-2xl bg-white border border-slate-200/80 shadow-2xl transition-all duration-300 ease-out ${
+        className={`outline-none max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden rounded-2xl bg-white border border-slate-200/80 shadow-2xl transition-all duration-300 ease-out ${
           modalVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
         }`}
         onClick={e => e.stopPropagation()}

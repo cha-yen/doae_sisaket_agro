@@ -295,4 +295,42 @@ assert.ok(
   'ComparisonChartCard metric toggle buttons must expose role="group" and aria-pressed'
 );
 
+const { lockBodyScroll, unlockBodyScroll } = await import('../src/shared/hooks/useBodyScrollLock.js');
+const mockBody = { dataset: {}, style: { overflow: 'auto' } };
+lockBodyScroll(mockBody);
+assert.equal(mockBody.style.overflow, 'hidden');
+assert.equal(mockBody.dataset.scrollLockCount, '1');
+lockBodyScroll(mockBody);
+assert.equal(mockBody.dataset.scrollLockCount, '2');
+unlockBodyScroll(mockBody);
+assert.equal(mockBody.style.overflow, 'hidden', 'Nested lock must keep overflow hidden until last unlock');
+assert.equal(mockBody.dataset.scrollLockCount, '1');
+unlockBodyScroll(mockBody);
+assert.equal(mockBody.style.overflow, 'auto', 'Final unlock must restore original body overflow');
+assert.equal(mockBody.dataset.scrollLockCount, undefined);
+
+const screenLoaderSrc = fs.readFileSync(
+  path.join(ROOT, 'src/shared/components/ScreenLoaderOverlay.jsx'),
+  'utf8'
+);
+for (const [label, src] of [
+  ['SystemInfoModals', systemInfoModalSrc],
+  ['SourceAttributionModal', sourceAttributionSrc],
+  ['DistrictUpdateModal', districtModalSrc],
+  ['ScreenLoaderOverlay', screenLoaderSrc]
+]) {
+  assert.ok(src.includes('useBodyScrollLock'), `${label} must lock background scroll via useBodyScrollLock`);
+}
+
+for (const [label, src] of [
+  ['SystemInfoModals', systemInfoModalSrc],
+  ['SourceAttributionModal', sourceAttributionSrc],
+  ['DistrictUpdateModal', districtModalSrc]
+]) {
+  assert.ok(
+    src.includes('tabIndex={-1}') && src.includes('preventScroll: true'),
+    `${label} must programmatically focus its dialog container with preventScroll: true on open`
+  );
+}
+
 console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');

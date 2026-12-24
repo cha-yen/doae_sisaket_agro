@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import DiamondLoader from './DiamondLoader';
 import { FileSpreadsheet, Printer } from 'lucide-react';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock.js';
 
 export default function ScreenLoaderOverlay({
   show,
@@ -41,14 +42,7 @@ export default function ScreenLoaderOverlay({
     return () => clearInterval(timer);
   }, [mounted]);
 
-  useEffect(() => {
-    if (!show) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [show]);
+  useBodyScrollLock(show);
 
   if (!mounted) return null;
 

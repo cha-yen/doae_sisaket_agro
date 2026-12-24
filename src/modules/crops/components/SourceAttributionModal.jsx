@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ExternalLink, BarChart3, Sprout, Database } from 'lucide-react';
 import ModalCloseButton from '../../../shared/components/ModalCloseButton.jsx';
 import Tooltip from '../../../shared/components/Tooltip.jsx';
+import { useBodyScrollLock } from '../../../shared/hooks/useBodyScrollLock.js';
 
 export default function SourceAttributionModal({
   isOpen,
@@ -10,6 +11,19 @@ export default function SourceAttributionModal({
 }) {
   const [mounted, setMounted] = useState(isOpen);
   const [visible, setVisible] = useState(isOpen);
+  const dialogRef = useRef(null);
+  useBodyScrollLock(isOpen);
+
+  useEffect(() => {
+    if (!isOpen || !mounted) return undefined;
+    const prevFocused = document.activeElement;
+    dialogRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (prevFocused && typeof prevFocused.focus === 'function' && document.contains(prevFocused)) {
+        prevFocused.focus({ preventScroll: true });
+      }
+    };
+  }, [isOpen, mounted]);
 
   useEffect(() => {
     if (isOpen) {
@@ -44,10 +58,12 @@ export default function SourceAttributionModal({
       }`}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="source-attribution-modal-title"
-        className={`max-w-2xl w-full max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-100 overflow-hidden text-slate-800 transition-all duration-300 ease-out ${
+        className={`outline-none max-w-2xl w-full max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-100 overflow-hidden text-slate-800 transition-all duration-300 ease-out ${
           visible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'
         }`}
         onClick={e => e.stopPropagation()}
