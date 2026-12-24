@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ClipboardList, Clock, ExternalLink, Info, PhoneCall, ShieldCheck } from 'lucide-react';
 import ModalCloseButton from './ModalCloseButton.jsx';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock.js';
 import LicenseSpecBlock, { renderOfficialSeal } from './LicenseSpecBlock.jsx';
 import githubMarkUrl from '../assets/github.svg';
 import {
@@ -20,6 +21,7 @@ export default function SystemInfoModals({
   onClose
 }) {
   const [openLicenseKey, setOpenLicenseKey] = useState(null);
+  useBodyScrollLock(Boolean(activeModal));
 
   useEffect(() => {
     if (!activeModal) {

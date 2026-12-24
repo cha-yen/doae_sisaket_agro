@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { CROP_META } from '../../../shared/constants/crops';
 import ModalCloseButton from '../../../shared/components/ModalCloseButton.jsx';
+import { useBodyScrollLock } from '../../../shared/hooks/useBodyScrollLock.js';
 
 const REPORTERS_STORAGE_KEY = 'doae_saved_reporters_local_device_v1';
 
@@ -66,6 +67,7 @@ export default function DistrictUpdateModal({
   const [isNameDropdownOpen, setIsNameDropdownOpen] = useState(false);
   const [isPhoneDropdownOpen, setIsPhoneDropdownOpen] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  useBodyScrollLock(isOpen);
   const districtDropdownRef = useRef(null);
   const nameDropdownRef = useRef(null);
   const phoneDropdownRef = useRef(null);

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ExternalLink, BarChart3, Sprout, Database } from 'lucide-react';
 import ModalCloseButton from '../../../shared/components/ModalCloseButton.jsx';
 import Tooltip from '../../../shared/components/Tooltip.jsx';
+import { useBodyScrollLock } from '../../../shared/hooks/useBodyScrollLock.js';
 
 export default function SourceAttributionModal({
   isOpen,
@@ -10,6 +11,7 @@ export default function SourceAttributionModal({
 }) {
   const [mounted, setMounted] = useState(isOpen);
   const [visible, setVisible] = useState(isOpen);
+  useBodyScrollLock(isOpen);
 
   useEffect(() => {
     if (isOpen) {
