@@ -1,15 +1,15 @@
 export const SYSTEM_RELEASE = {
-  version: 'v2.47.7',
+  version: 'v2.47.8',
   gasVersion: 'v2.25.4',
-  releasedThai: '25 ธ.ค. 2569',
-  gitTag: 'v2.47.7',
+  releasedThai: '26 ธ.ค. 2569',
+  gitTag: 'v2.47.8',
   publicRepoUrl: 'https://github.com/cha-yen/doae_sisaket_agro',
   environmentLabel: 'Production',
   sourceCodeLicense: 'สงวนลิขสิทธิ์ (All Rights Reserved — Source-Available)',
   sourceCodeNotice: 'เผยแพร่บน GitHub เพื่อความโปร่งใส การตรวจสอบทางเทคนิค และการนำเสนอประวัติการพัฒนาเท่านั้น ห้ามคัดลอก ดัดแปลง หรือนำไปใช้งาน/เผยแพร่ต่อโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร',
   highlights: [
-    'ป้องกัน Race Condition ตอนสลับเดือนอย่างรวดเร็วใน CropsModule ด้วย AbortController และ Request Sequence Guard เพื่อไม่ให้ข้อมูลเดือนเก่าที่ตอบช้ากว่าเขียนทับเดือนใหม่',
-    'ปรับ useAnimatedCounter ให้เคารพ prefers-reduced-motion พร้อมป้องกันค่าไม่ใช่ตัวเลข และเพิ่มการกดปุ่ม Esc ซ่อน Tooltip ตามมาตรฐาน WCAG 1.4.13',
+    'หยุดนาฬิกานับถอยหลังใน CropsModule อัตโนมัติเมื่อผู้ใช้สลับไปแท็บอื่น (Page Visibility API) และซิงก์เวลาทันทีเมื่อกลับมา ลดการใช้ CPU/Re-render เบื้องหลังเป็น 0%',
+    'พักลูป WebGL ใน WelcomeCloudsCanvas ขณะแท็บถูกซ่อนพร้อมรองรับเหตุการณ์ webglcontextlost ให้สลับไปใช้ท้องฟ้า 2D fallback อย่างนุ่มนวล',
     'คงมาตรฐานความปลอดภัย OWASP ฝั่ง API Proxy, CSP/HSTS Headers และระบบหลังบ้าน GAS v2.25.4 ครบถ้วน'
   ]
 };
