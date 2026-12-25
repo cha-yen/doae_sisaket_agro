@@ -333,4 +333,31 @@ for (const [label, src] of [
   );
 }
 
+assert.ok(
+  cropsModuleSrc.includes('fetchSeqRef') &&
+  cropsModuleSrc.includes('fetchAbortRef') &&
+  cropsModuleSrc.includes('new AbortController()') &&
+  cropsModuleSrc.includes('signal: controller.signal'),
+  'CropsModule fetchData must guard against stale month-switch races via AbortController and request sequence counter'
+);
+
+const animatedCounterSrc = fs.readFileSync(
+  path.join(ROOT, 'src/shared/hooks/useAnimatedCounter.js'),
+  'utf8'
+);
+assert.ok(
+  animatedCounterSrc.includes('prefers-reduced-motion: reduce') &&
+  animatedCounterSrc.includes('Number.isFinite'),
+  'useAnimatedCounter must respect prefers-reduced-motion: reduce and guard non-finite targets'
+);
+
+const tooltipSrc = fs.readFileSync(
+  path.join(ROOT, 'src/shared/components/Tooltip.jsx'),
+  'utf8'
+);
+assert.ok(
+  tooltipSrc.includes("e.key === 'Escape'") && tooltipSrc.includes('setVisible(false)'),
+  'Tooltip must dismiss on Escape keypress per WCAG 1.4.13'
+);
+
 console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');
