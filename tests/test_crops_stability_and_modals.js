@@ -360,4 +360,20 @@ assert.ok(
   'Tooltip must dismiss on Escape keypress per WCAG 1.4.13'
 );
 
+assert.ok(
+  cropsModuleSrc.includes("addEventListener('visibilitychange'") &&
+  cropsModuleSrc.includes('document.hidden'),
+  'CropsModule countdown timer must pause when document.hidden and resync on visibilitychange'
+);
+
+const cloudsCanvasSrc = fs.readFileSync(
+  path.join(ROOT, 'src/shared/components/WelcomeCloudsCanvas.jsx'),
+  'utf8'
+);
+assert.ok(
+  cloudsCanvasSrc.includes("addEventListener('visibilitychange'") &&
+  cloudsCanvasSrc.includes("addEventListener('webglcontextlost'"),
+  'WelcomeCloudsCanvas must pause WebGL rendering when tab is hidden and handle webglcontextlost gracefully'
+);
+
 console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');
