@@ -224,8 +224,13 @@ export default function WelcomeCloudsCanvas() {
 
     const startTime = performance.now();
     let rafId = 0;
+    let contextLost = false;
 
     const renderFrame = now => {
+      if (contextLost || document.hidden) {
+        rafId = 0;
+        return;
+      }
       smoothMouse.x += (targetMouse.x - smoothMouse.x) * 0.05;
       smoothMouse.y += (targetMouse.y - smoothMouse.y) * 0.05;
 
@@ -240,24 +245,51 @@ export default function WelcomeCloudsCanvas() {
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!contextLost && !rafId) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    };
+
+    const handleContextLost = e => {
+      e.preventDefault();
+      contextLost = true;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      drawFallbackSky(canvas);
+    };
+
     const handleResize = () => {
       resize();
-      if (prefersReduced) {
+      if (prefersReduced && !contextLost) {
         renderFrame(performance.now());
       }
     };
 
     window.addEventListener('resize', handleResize);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    canvas.addEventListener('webglcontextlost', handleContextLost);
     if (!prefersReduced) {
       window.addEventListener('mousemove', handleMouseMove, { passive: true });
       window.addEventListener('touchmove', handleTouchMove, { passive: true });
     }
 
-    rafId = requestAnimationFrame(renderFrame);
+    if (!document.hidden) {
+      rafId = requestAnimationFrame(renderFrame);
+    }
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
       if (!prefersReduced) {
         window.removeEventListener('mousemove', handleMouseMove);
         window.removeEventListener('touchmove', handleTouchMove);
