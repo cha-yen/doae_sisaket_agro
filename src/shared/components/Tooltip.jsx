@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export default function Tooltip({
   content,
@@ -8,6 +8,18 @@ export default function Tooltip({
   as: Component = 'div'
 }) {
   const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!visible) return undefined;
+    const handleKeyDown = e => {
+      if (e.key === 'Escape') {
+        setVisible(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [visible]);
+
   if (!content) return children;
 
   const positionClasses = {

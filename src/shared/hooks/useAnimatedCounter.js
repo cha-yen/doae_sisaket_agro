@@ -14,11 +14,18 @@ export function useAnimatedCounter(targetValue, duration = 900, decimals = 0, en
       return;
     }
 
-    targetRef.current = targetValue || 0;
+    const numericTarget = Number(targetValue);
+    const safeTarget = Number.isFinite(numericTarget) ? numericTarget : 0;
+    targetRef.current = safeTarget;
     startValueRef.current = displayValue;
     startTimeRef.current = null;
 
-    if (startValueRef.current === targetRef.current) {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+    if (prefersReducedMotion || startValueRef.current === targetRef.current) {
+      setDisplayValue(targetRef.current);
       return;
     }
 
