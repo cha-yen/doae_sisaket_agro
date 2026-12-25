@@ -56,6 +56,8 @@ export default function CropsModule({
   const navActionsRef = useRef(null);
   const toastTimerRef = useRef(null);
   const isMountedRef = useRef(true);
+  const fetchSeqRef = useRef(0);
+  const fetchAbortRef = useRef(null);
 
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -63,6 +65,7 @@ export default function CropsModule({
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
+      fetchAbortRef.current?.abort();
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
@@ -84,9 +87,14 @@ export default function CropsModule({
   }, []);
 
   const fetchData = useCallback(async (monthName = '', force = false) => {
+    const reqSeq = ++fetchSeqRef.current;
+    fetchAbortRef.current?.abort();
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    fetchAbortRef.current = controller;
+
     if (!force) {
       const cached = readCropsCache(monthName, Date.now(), null, normalizeDataset);
-      if (cached.data && isMountedRef.current) {
+      if (cached.data && isMountedRef.current && reqSeq === fetchSeqRef.current) {
         setData(cached.data);
         setSelectedMonth(cached.data.currentMonth);
       }
@@ -98,7 +106,7 @@ export default function CropsModule({
             .withSuccessHandler(res => {
               if (res && Array.isArray(res.districts)) {
                 const cleanData = normalizeDataset(res);
-                if (isMountedRef.current) {
+                if (isMountedRef.current && reqSeq === fetchSeqRef.current) {
                   setData(cleanData);
                   setSelectedMonth(cleanData.currentMonth);
                 }
@@ -107,7 +115,7 @@ export default function CropsModule({
               resolve();
             })
             .withFailureHandler(() => {
-              if (isMountedRef.current) {
+              if (isMountedRef.current && reqSeq === fetchSeqRef.current) {
                 setData(prev => prev || buildInitialCleanData(monthName));
               }
               resolve();
@@ -121,19 +129,21 @@ export default function CropsModule({
       if (force) url.searchParams.set('force', 'true');
       const resp = await fetch(url.toString(), {
         method: 'GET',
-        headers: { 'Accept': 'application/json' }
+        headers: { 'Accept': 'application/json' },
+        ...(controller ? { signal: controller.signal } : {})
       });
       const json = await resp.json();
       if (json && Array.isArray(json.districts)) {
         const cleanData = normalizeDataset(json);
-        if (isMountedRef.current) {
+        if (isMountedRef.current && reqSeq === fetchSeqRef.current) {
           setData(cleanData);
           setSelectedMonth(cleanData.currentMonth);
         }
         writeCropsCache(monthName, cleanData);
       } else throw new Error('Invalid API payload');
-    } catch {
-      if (isMountedRef.current) {
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      if (isMountedRef.current && reqSeq === fetchSeqRef.current) {
         setData(prev => prev || buildInitialCleanData(monthName));
       }
     }

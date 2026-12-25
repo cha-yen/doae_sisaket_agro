@@ -333,4 +333,12 @@ for (const [label, src] of [
   );
 }
 
+assert.ok(
+  cropsModuleSrc.includes('fetchSeqRef') &&
+  cropsModuleSrc.includes('fetchAbortRef') &&
+  cropsModuleSrc.includes('new AbortController()') &&
+  cropsModuleSrc.includes('signal: controller.signal'),
+  'CropsModule fetchData must guard against stale month-switch races via AbortController and request sequence counter'
+);
+
 console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');
