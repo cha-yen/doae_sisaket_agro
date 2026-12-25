@@ -71,10 +71,33 @@ export default function CropsModule({
   }, []);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setNowMs(Date.now());
-    }, 500);
-    return () => clearInterval(timer);
+    let timer = null;
+    const stopTimer = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+    const startTimer = () => {
+      if (timer) return;
+      timer = setInterval(() => {
+        setNowMs(Date.now());
+      }, 500);
+    };
+    const handleVisibility = () => {
+      if (document.hidden) {
+        stopTimer();
+      } else {
+        setNowMs(Date.now());
+        startTimer();
+      }
+    };
+    if (!document.hidden) startTimer();
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      stopTimer();
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, []);
 
   const showToast = useCallback(msg => {
