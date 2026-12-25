@@ -360,4 +360,10 @@ assert.ok(
   'Tooltip must dismiss on Escape keypress per WCAG 1.4.13'
 );
 
+assert.ok(
+  cropsModuleSrc.includes("addEventListener('visibilitychange'") &&
+  cropsModuleSrc.includes('document.hidden'),
+  'CropsModule countdown timer must pause when document.hidden and resync on visibilitychange'
+);
+
 console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');
