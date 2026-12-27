@@ -6,6 +6,10 @@ import { SVGRenderer } from 'echarts/renderers';
 
 echarts.use([BarChart, LineChart, PieChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, SVGRenderer]);
 
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+}
+
 export default function EChartBox({ option, height = '320px', onClick, clearOnChange = false, isReady = true, entranceDuration = 1000, printClassName = 'print-chart-box' }) {
   const ref = useRef(null);
   const chartRef = useRef(null);
@@ -108,12 +112,13 @@ export default function EChartBox({ option, height = '320px', onClick, clearOnCh
             if (isPrintingRef.current) return;
             if (chartRef.current && optionRef.current && isReadyRef.current && !hasAnimatedRef.current) {
               hasAnimatedRef.current = true;
+              const reduced = prefersReducedMotion();
               chartRef.current.clear();
               chartRef.current.setOption({
-                animation: true,
-                animationDuration: entranceDurationRef.current,
+                animation: !reduced,
+                animationDuration: reduced ? 0 : entranceDurationRef.current,
                 animationEasing: 'cubicOut',
-                animationDurationUpdate: 600,
+                animationDurationUpdate: reduced ? 0 : 600,
                 animationEasingUpdate: 'cubicOut',
                 ...optionRef.current
               }, true);
@@ -156,34 +161,35 @@ export default function EChartBox({ option, height = '320px', onClick, clearOnCh
     }
 
     if (isReady && inViewRef.current) {
+      const reduced = prefersReducedMotion();
       if (!hasAnimatedRef.current) {
         hasAnimatedRef.current = true;
         chart.clear();
         chart.setOption({
-          animation: true,
-          animationDuration: 1000,
+          animation: !reduced,
+          animationDuration: reduced ? 0 : 1000,
           animationEasing: 'cubicOut',
           animationDurationUpdate: 600,
           animationEasingUpdate: 'cubicOut',
           ...option,
-          ...(entranceDuration !== 1000 ? { animationDuration: entranceDuration } : {})
+          ...(reduced ? { animationDuration: 0, animationDurationUpdate: 0 } : (entranceDuration !== 1000 ? { animationDuration: entranceDuration } : {}))
         }, true);
       } else if (clearOnChange) {
         chart.clear();
         chart.setOption({
-          animation: true,
-          animationDuration: 600,
+          animation: !reduced,
+          animationDuration: reduced ? 0 : 600,
           animationEasing: 'cubicOut',
-          animationDurationUpdate: 600,
+          animationDurationUpdate: reduced ? 0 : 600,
           animationEasingUpdate: 'cubicOut',
           ...option
         }, true);
       } else {
         chart.setOption({
-          animation: true,
-          animationDuration: 600,
+          animation: !reduced,
+          animationDuration: reduced ? 0 : 600,
           animationEasing: 'cubicOut',
-          animationDurationUpdate: 600,
+          animationDurationUpdate: reduced ? 0 : 600,
           animationEasingUpdate: 'cubicOut',
           ...option
         }, { replaceMerge: ['series'] });
