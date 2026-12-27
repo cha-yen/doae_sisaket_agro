@@ -167,7 +167,7 @@ export default function EChartBox({ option, height = '320px', onClick, clearOnCh
         chart.clear();
         chart.setOption({
           animation: !reduced,
-          animationDuration: reduced ? 0 : 1000,
+          animationDuration: 1000,
           animationEasing: 'cubicOut',
           animationDurationUpdate: 600,
           animationEasingUpdate: 'cubicOut',
