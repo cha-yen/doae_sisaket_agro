@@ -23,6 +23,7 @@ assert(echartBoxSrc.includes('entranceDuration = 1000'), 'EChartBox must preserv
 assert(echartBoxSrc.includes("width: 'auto', height: 'auto'"), 'EChartBox resize must keep width: auto, height: auto for PDF print compatibility');
 assert(echartBoxSrc.includes('animationDurationUpdate: 600'), 'EChartBox must use 600ms Smooth Morph animationDurationUpdate');
 assert(echartBoxSrc.includes("replaceMerge: ['series']"), 'EChartBox must use replaceMerge: [series] so charts smoothly morph without white flash');
+assert(echartBoxSrc.includes('prefers-reduced-motion: reduce'), 'EChartBox must honor prefers-reduced-motion: reduce');
 
 const initEffectMatch = echartBoxSrc.match(/const chart = echarts\.init\([\s\S]*?return \(\) => \{[\s\S]*?chart\.dispose\(\);[\s\S]*?\};[\s\S]*?\}, \[([^\]]*)\]\);/);
 assert(initEffectMatch, 'EChartBox init useEffect must exist');

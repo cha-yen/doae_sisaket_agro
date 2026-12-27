@@ -376,4 +376,45 @@ assert.ok(
   'WelcomeCloudsCanvas must pause WebGL rendering when tab is hidden and handle webglcontextlost gracefully'
 );
 
+const {
+  CROPS_CACHE_PREFIX,
+  CROPS_CACHE_TS_PREFIX,
+  pruneLegacyCropsCache,
+  writeCropsCache
+} = await import('../src/shared/utils/cropsCache.js');
+
+const kv = new Map([
+  ['doae_sisaket_cache_v5_old', '{"old":true}'],
+  ['doae_sisaket_cache_ts_v6_old', '100'],
+  [`${CROPS_CACHE_PREFIX}ธันวาคม 2569`, '{"districts":[]}'],
+  [`${CROPS_CACHE_TS_PREFIX}ธันวาคม 2569`, '500'],
+  ['unrelated_key', 'keep']
+]);
+let failFirstWrite = true;
+const mockStore = {
+  get length() { return kv.size; },
+  key(i) { return Array.from(kv.keys())[i] ?? null; },
+  getItem(k) { return kv.has(k) ? kv.get(k) : null; },
+  removeItem(k) { kv.delete(k); },
+  setItem(k, v) {
+    if (failFirstWrite) {
+      failFirstWrite = false;
+      const err = new Error('QuotaExceededError');
+      err.name = 'QuotaExceededError';
+      throw err;
+    }
+    kv.set(k, String(v));
+  }
+};
+const prunedCount = pruneLegacyCropsCache(mockStore);
+assert.equal(prunedCount, 2, 'pruneLegacyCropsCache must remove legacy v1..v6 keys only');
+assert.equal(kv.has('doae_sisaket_cache_v5_old'), false);
+assert.equal(kv.has('doae_sisaket_cache_ts_v6_old'), false);
+assert.equal(kv.has(`${CROPS_CACHE_PREFIX}ธันวาคม 2569`), true);
+assert.equal(kv.get('unrelated_key'), 'keep');
+
+writeCropsCache('มกราคม 2570', { currentMonth: 'มกราคม 2570', districts: [] }, 900, mockStore);
+assert.equal(kv.has(`${CROPS_CACHE_PREFIX}มกราคม 2570`), true, 'writeCropsCache must retry after pruning on QuotaExceededError');
+assert.equal(kv.has(`${CROPS_CACHE_PREFIX}ธันวาคม 2569`), false, 'writeCropsCache quota recovery must evict oldest v7 month');
+
 console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');
