@@ -134,14 +134,16 @@ export default function CropsModule({
                   setSelectedMonth(cleanData.currentMonth);
                 }
                 writeCropsCache(monthName, cleanData);
+                resolve(true);
+                return;
               }
-              resolve();
+              resolve(false);
             })
             .withFailureHandler(() => {
               if (isMountedRef.current && reqSeq === fetchSeqRef.current) {
                 setData(prev => prev || buildInitialCleanData(monthName));
               }
-              resolve();
+              resolve(false);
             })
             .getDashboardData(monthName || null, force);
         });
@@ -155,6 +157,7 @@ export default function CropsModule({
         headers: { 'Accept': 'application/json' },
         ...(controller ? { signal: controller.signal } : {})
       });
+      if (!resp.ok) throw new Error('Dashboard API response error');
       const json = await resp.json();
       if (json && Array.isArray(json.districts)) {
         const cleanData = normalizeDataset(json);
@@ -163,12 +166,15 @@ export default function CropsModule({
           setSelectedMonth(cleanData.currentMonth);
         }
         writeCropsCache(monthName, cleanData);
-      } else throw new Error('Invalid API payload');
+        return true;
+      }
+      throw new Error('Invalid API payload');
     } catch (err) {
-      if (err?.name === 'AbortError') return;
+      if (err?.name === 'AbortError') return null;
       if (isMountedRef.current && reqSeq === fetchSeqRef.current) {
         setData(prev => prev || buildInitialCleanData(monthName));
       }
+      return false;
     }
   }, []);
 
@@ -252,14 +258,20 @@ export default function CropsModule({
     setScreenLoadingMsg(`กำลังซิงก์ข้อมูลล่าสุดประจำเดือน ${selectedMonth || ''}...`);
     setScreenLoading(true);
     const startMs = Date.now();
+    let refreshed = false;
     try {
-      await fetchData(selectedMonth, true);
+      refreshed = await fetchData(selectedMonth, true);
     } finally {
       const elapsed = Date.now() - startMs;
       const remaining = Math.max(0, MIN_LOADER_DURATION_MS - elapsed);
       setTimeout(() => {
+        if (!isMountedRef.current) return;
         setScreenLoading(false);
-        showToast('ซิงก์ข้อมูลล่าสุดจาก Google Sheets เรียบร้อย');
+        if (refreshed === true) {
+          showToast('ซิงก์ข้อมูลล่าสุดจาก Google Sheets เรียบร้อย');
+        } else if (refreshed === false) {
+          showToast('ไม่สามารถซิงก์ข้อมูลล่าสุดได้ชั่วคราว กรุณาลองใหม่อีกครั้ง');
+        }
       }, remaining);
     }
   };
@@ -284,6 +296,7 @@ export default function CropsModule({
       const elapsed = Date.now() - startMs;
       const remaining = Math.max(0, MIN_LOADER_DURATION_MS - elapsed);
       setTimeout(() => {
+        if (!isMountedRef.current) return;
         setScreenLoading(false);
       }, remaining);
     }

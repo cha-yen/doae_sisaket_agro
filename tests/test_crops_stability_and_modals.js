@@ -417,4 +417,30 @@ writeCropsCache('มกราคม 2570', { currentMonth: 'มกราคม 2
 assert.equal(kv.has(`${CROPS_CACHE_PREFIX}มกราคม 2570`), true, 'writeCropsCache must retry after pruning on QuotaExceededError');
 assert.equal(kv.has(`${CROPS_CACHE_PREFIX}ธันวาคม 2569`), false, 'writeCropsCache quota recovery must evict oldest v7 month');
 
+const fetchDataMatch = cropsModuleSrc.match(/const fetchData = useCallback\([\s\S]*?\n  \}, \[\]\);/);
+assert.ok(fetchDataMatch, 'CropsModule must define fetchData callback');
+assert.ok(
+  fetchDataMatch[0].includes('if (!resp.ok)'),
+  'CropsModule fetchData must check resp.ok before parsing dashboard JSON'
+);
+assert.ok(
+  fetchDataMatch[0].includes('return true;') && fetchDataMatch[0].includes('return false;'),
+  'CropsModule fetchData must return explicit boolean success/failure status for callers'
+);
+
+const refreshMatch = cropsModuleSrc.match(/const handleRefresh = async[\s\S]*?\n  \};/);
+assert.ok(refreshMatch, 'CropsModule must define handleRefresh');
+assert.ok(
+  refreshMatch[0].includes('ไม่สามารถซิงก์ข้อมูลล่าสุดได้ชั่วคราว กรุณาลองใหม่อีกครั้ง') &&
+  refreshMatch[0].includes('isMountedRef.current'),
+  'CropsModule handleRefresh must show failure toast when sync fails and guard unmount in timer'
+);
+
+const monthChangeMatch = cropsModuleSrc.match(/const handleMonthChange = async[\s\S]*?\n  \};/);
+assert.ok(monthChangeMatch, 'CropsModule must define handleMonthChange');
+assert.ok(
+  monthChangeMatch[0].includes('isMountedRef.current'),
+  'CropsModule handleMonthChange must guard unmount before clearing screenLoading'
+);
+
 console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');
