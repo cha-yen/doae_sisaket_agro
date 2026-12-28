@@ -152,7 +152,10 @@ export default async function handler(req, res) {
       : await response.json();
     const mapped = resolveGasUpdateResponse(response.ok, response.status, result);
     return res.status(mapped.status).json(mapped.body);
-  } catch {
+  } catch (err) {
+    if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+      return res.status(504).json({ error: 'Upstream data service timed out' });
+    }
     return res.status(502).json({ error: 'Failed to submit update to data service' });
   }
 }

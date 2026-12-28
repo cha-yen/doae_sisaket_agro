@@ -63,9 +63,16 @@ export default async function handler(req, res) {
         delete d.note;
       });
     }
-    setSafeResponseHeader(res, 'Cache-Control', 's-maxage=60, stale-while-revalidate=300');
+    setSafeResponseHeader(
+      res,
+      'Cache-Control',
+      force ? 'no-store' : 's-maxage=60, stale-while-revalidate=300'
+    );
     return res.status(200).json(data);
-  } catch {
+  } catch (err) {
+    if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+      return res.status(504).json({ error: 'Upstream data service timed out' });
+    }
     return res.status(502).json({ error: 'Failed to communicate with data service' });
   }
 }

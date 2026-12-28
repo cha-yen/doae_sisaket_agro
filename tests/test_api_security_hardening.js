@@ -109,6 +109,31 @@ try {
   assert(!htmlUpstreamRes.payload.error.includes('Google Apps Script'), '502 error must NOT leak GAS internals');
   assert(!htmlUpstreamRes.payload.error.includes('Who has access'), '502 error must NOT leak GAS deployment hints');
 
+  globalThis.fetch = async () => ({
+    ok: true,
+    status: 200,
+    headers: { get: () => 'application/json; charset=utf-8' },
+    text: async () => JSON.stringify({ currentMonth: 'ธันวาคม 2569', districts: [] })
+  });
+  const normalDashRes = createMockRes();
+  await dashboardHandler({ method: 'GET', query: { month: 'ธันวาคม 2569' } }, normalDashRes);
+  assert.strictEqual(normalDashRes.statusCode, 200);
+  assert.strictEqual(normalDashRes.headers['cache-control'], 's-maxage=60, stale-while-revalidate=300', 'normal dashboard GET must keep CDN SWR caching');
+
+  const forcedDashRes = createMockRes();
+  await dashboardHandler({ method: 'GET', query: { month: 'ธันวาคม 2569', force: 'true' } }, forcedDashRes);
+  assert.strictEqual(forcedDashRes.statusCode, 200);
+  assert.strictEqual(forcedDashRes.headers['cache-control'], 'no-store', 'force=true dashboard refresh must bypass CDN cache with no-store');
+
+  globalThis.fetch = async () => {
+    const err = new Error('The operation was aborted due to timeout');
+    err.name = 'TimeoutError';
+    throw err;
+  };
+  const timeoutDashRes = createMockRes();
+  await dashboardHandler({ method: 'GET', query: { month: 'ธันวาคม 2569' } }, timeoutDashRes);
+  assert.strictEqual(timeoutDashRes.statusCode, 504, 'dashboard must return 504 on upstream timeout');
+
   const todayGuard = updateMod.evaluateUpdateCycleGuard('', new Date());
   if (todayGuard.allowed) {
     let forwardedBody = null;
@@ -155,12 +180,35 @@ try {
     assert.strictEqual(forwardedBody.reporterPhone, '081-234-5678');
     assert.strictEqual(forwardedBody.crops['ทุเรียน'].area, 12.35);
     assert.strictEqual(forwardedBody.crops['ทุเรียน'].hh, 5);
+
+    globalThis.fetch = async () => {
+      const err = new Error('The operation was aborted due to timeout');
+      err.name = 'TimeoutError';
+      throw err;
+    };
+    const timeoutUpdateRes = createMockRes();
+    await updateHandler({
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: {
+        district: 'เมืองศรีสะเกษ',
+        month: todayGuard.currentMonth,
+        crops: { 'ทุเรียน': { area: 10, hh: 2 } }
+      }
+    }, timeoutUpdateRes);
+    assert.strictEqual(timeoutUpdateRes.statusCode, 504, 'update must return 504 on upstream timeout');
   }
 } finally {
   if (prevGasUrl === undefined) delete process.env.GAS_API_URL;
   else process.env.GAS_API_URL = prevGasUrl;
   globalThis.fetch = prevFetch;
 }
+
+const updateApiSrc = fs.readFileSync(path.join(ROOT, 'api', 'update.js'), 'utf-8');
+assert(
+  updateApiSrc.includes("err?.name === 'TimeoutError'") && updateApiSrc.includes('res.status(504)'),
+  'api/update.js must return 504 on upstream TimeoutError/AbortError'
+);
 
 const viteSrc = fs.readFileSync(path.join(ROOT, 'vite.config.js'), 'utf-8');
 assert(viteSrc.includes('MAX_DEV_BODY_BYTES'), 'vite.config.js must enforce MAX_DEV_BODY_BYTES limit');
