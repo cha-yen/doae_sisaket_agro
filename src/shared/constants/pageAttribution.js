@@ -1,15 +1,15 @@
 export const SYSTEM_RELEASE = {
-  version: 'v2.47.10',
+  version: 'v2.47.11',
   gasVersion: 'v2.25.4',
-  releasedThai: '28 ธ.ค. 2569',
-  gitTag: 'v2.47.10',
+  releasedThai: '29 ธ.ค. 2569',
+  gitTag: 'v2.47.11',
   publicRepoUrl: 'https://github.com/cha-yen/doae_sisaket_agro',
   environmentLabel: 'Production',
   sourceCodeLicense: 'สงวนลิขสิทธิ์ (All Rights Reserved — Source-Available)',
   sourceCodeNotice: 'เผยแพร่บน GitHub เพื่อความโปร่งใส การตรวจสอบทางเทคนิค และการนำเสนอประวัติการพัฒนาเท่านั้น ห้ามคัดลอก ดัดแปลง หรือนำไปใช้งาน/เผยแพร่ต่อโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร',
   highlights: [
-    'ปรับ API Proxy (/api/dashboard) ให้ส่ง Cache-Control: no-store เมื่อกดรีเฟรชข้อมูลล่าสุด (force=true) พร้อมคืนสถานะ 504 Gateway Timeout เมื่อบริการต้นทางตอบล่าช้าเกินกำหนด',
-    'ปรับระบบซิงก์ข้อมูลในหน้าแดชบอร์ดให้ตรวจสถานะการตอบกลับจากเซิร์ฟเวอร์และแจ้งเตือนตามจริงเมื่อซิงก์ไม่สำเร็จ พร้อมป้องกันการอัปเดตสถานะหลังปิดหน้าจอ',
+    'เพิ่ม Semantic ARIA Roles (listbox, option, aria-selected, menu, menuitem) ให้ครบทุกเมนู Dropdown บนแถบนำทางหลัก (HeaderBar) ตามมาตรฐาน WAI-ARIA',
+    'เพิ่มการตรวจสอบรายชื่ออำเภอจริง 22 อำเภอสำหรับพารามิเตอร์ ?district= บน URL พร้อมป้องกันการกดส่งออกไฟล์ Excel ซ้อนและเช็กสถานะ resp.ok ระหว่างโหลดข้อมูลรายเดือน',
     'คงมาตรฐานความปลอดภัย OWASP ฝั่ง API Proxy, CSP/HSTS Headers และระบบหลังบ้าน GAS v2.25.4 ครบถ้วน'
   ]
 };
