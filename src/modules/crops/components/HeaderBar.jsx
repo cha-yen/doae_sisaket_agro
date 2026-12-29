@@ -76,7 +76,11 @@ export default function HeaderBar({
             </button>
 
             {openDropdown === 'month' && (
-              <div className="absolute right-0 mt-2.5 w-52 rounded-2xl overflow-hidden bg-white shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border border-slate-100 p-1.5 z-50 animate-fadeIn">
+              <div
+                role="listbox"
+                aria-label="เลือกรอบเดือน"
+                className="absolute right-0 mt-2.5 w-52 rounded-2xl overflow-hidden bg-white shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border border-slate-100 p-1.5 z-50 animate-fadeIn"
+              >
                 <div className="max-h-72 overflow-y-auto custom-scrollbar p-0.5 pr-1.5 space-y-1">
                   {(data?.months || [getCurrentThaiMonthString()]).map(m => {
                     const active = m === selectedMonth;
@@ -84,6 +88,8 @@ export default function HeaderBar({
                       <button
                         key={m}
                         type="button"
+                        role="option"
+                        aria-selected={active}
                         onClick={() => handleMonthChange(m)}
                         className={`w-full text-left px-4 py-2.5 rounded-xl text-sm outline-none focus:outline-none transition cursor-pointer ${
                           active
@@ -120,10 +126,16 @@ export default function HeaderBar({
             </button>
 
             {openDropdown === 'district' && (
-              <div className="absolute right-0 mt-2.5 w-64 rounded-2xl overflow-hidden bg-white shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border border-slate-100 p-1.5 z-50 animate-fadeIn">
+              <div
+                role="listbox"
+                aria-label="เลือกพื้นที่อำเภอ"
+                className="absolute right-0 mt-2.5 w-64 rounded-2xl overflow-hidden bg-white shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border border-slate-100 p-1.5 z-50 animate-fadeIn"
+              >
                 <div className="max-h-76 overflow-y-auto custom-scrollbar p-0.5 pr-1.5 space-y-1">
                   <button
                     type="button"
+                    role="option"
+                    aria-selected={selectedDistrict === 'ALL'}
                     onClick={() => { setSelectedDistrict('ALL'); setOpenDropdown(null); }}
                     className={`w-full text-left px-4 py-2.5 rounded-xl text-sm outline-none focus:outline-none transition cursor-pointer ${
                       selectedDistrict === 'ALL'
@@ -139,6 +151,8 @@ export default function HeaderBar({
                       <button
                         key={d.name}
                         type="button"
+                        role="option"
+                        aria-selected={active}
                         onClick={() => { setSelectedDistrict(d.name); setOpenDropdown(null); }}
                         className={`w-full text-left px-4 py-2.5 rounded-xl text-sm outline-none focus:outline-none transition cursor-pointer ${
                           active
@@ -187,9 +201,14 @@ export default function HeaderBar({
               </button>
             </Tooltip>
             {openDropdown === 'more' && (
-              <div className="absolute right-0 mt-2.5 w-80 rounded-2xl bg-white shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border border-slate-100 p-2 z-50 space-y-0.5 text-sm font-semibold text-slate-700 whitespace-nowrap">
+              <div
+                role="menu"
+                aria-label="เมนูตัวเลือกเพิ่มเติม"
+                className="absolute right-0 mt-2.5 w-80 rounded-2xl bg-white shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border border-slate-100 p-2 z-50 space-y-0.5 text-sm font-semibold text-slate-700 whitespace-nowrap"
+              >
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={handleRefresh}
                   disabled={cooldown > 0}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer disabled:opacity-50"
@@ -199,6 +218,7 @@ export default function HeaderBar({
                 </button>
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={handleExportExcel}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                 >
@@ -207,6 +227,7 @@ export default function HeaderBar({
                 </button>
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={handlePrintPDF}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                 >
@@ -214,6 +235,7 @@ export default function HeaderBar({
                   <span>พิมพ์รายงาน PDF</span>
                 </button>
                 <a
+                  role="menuitem"
                   href={safeFormUrl || '#'}
                   target={safeFormUrl ? '_blank' : '_self'}
                   rel="noopener noreferrer"
@@ -231,6 +253,7 @@ export default function HeaderBar({
                 </a>
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={() => { setOpenDropdown(null); setIsCompareModalOpen(true); }}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer text-emerald-800 font-semibold"
                 >
@@ -240,6 +263,7 @@ export default function HeaderBar({
                 <div className="my-1 border-t border-slate-100" />
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={() => { setOpenDropdown(null); setModalType('manual'); }}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer text-slate-700"
                 >
@@ -248,6 +272,7 @@ export default function HeaderBar({
                 </button>
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={() => { setOpenDropdown(null); setModalType('about'); }}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                 >
@@ -256,6 +281,7 @@ export default function HeaderBar({
                 </button>
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={() => { setOpenDropdown(null); setModalType('licenses'); }}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                 >
@@ -264,6 +290,7 @@ export default function HeaderBar({
                 </button>
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={() => { setOpenDropdown(null); setModalType('contact'); }}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
                 >

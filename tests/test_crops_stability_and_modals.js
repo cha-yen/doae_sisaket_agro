@@ -221,6 +221,15 @@ assert.ok(
   'HeaderBar dropdown triggers must expose aria-expanded and aria-haspopup attributes'
 );
 assert.ok(
+  headerBarSrc.includes('role="listbox"') &&
+  headerBarSrc.includes('role="option"') &&
+  headerBarSrc.includes('aria-selected={active}') &&
+  headerBarSrc.includes("aria-selected={selectedDistrict === 'ALL'}") &&
+  headerBarSrc.includes('role="menu"') &&
+  headerBarSrc.includes('role="menuitem"'),
+  'HeaderBar popups must expose semantic listbox/option/aria-selected and menu/menuitem ARIA roles'
+);
+assert.ok(
   cropsModuleSrc.includes('role="status"') && cropsModuleSrc.includes('aria-live="polite"'),
   'CropsModule toast banner must declare role="status" and aria-live="polite"'
 );
