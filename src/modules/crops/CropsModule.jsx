@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { CROP_META } from '../../shared/constants/crops';
-import { buildInitialCleanData, normalizeDataset, computeCycleInfo } from './utils/dataset';
+import { DISTRICT_NAMES, buildInitialCleanData, normalizeDataset, computeCycleInfo } from './utils/dataset';
 import { readCropsCache, writeCropsCache } from '../../shared/utils/cropsCache';
 import { exportAllMonthsToExcel } from './utils/exportExcel';
 import { useAnimatedCounter } from '../../shared/hooks/useAnimatedCounter';
@@ -58,6 +58,7 @@ export default function CropsModule({
   const isMountedRef = useRef(true);
   const fetchSeqRef = useRef(0);
   const fetchAbortRef = useRef(null);
+  const isExportingRef = useRef(false);
 
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -182,9 +183,9 @@ export default function CropsModule({
     let isMounted = true;
     let loaderTimer = null;
     const params = new URLSearchParams(window.location.search);
-    const initDist = params.get('district');
-    const initMonth = params.get('month') || '';
-    if (initDist) setSelectedDistrict(initDist);
+    const initDist = params.get('district')?.trim() || '';
+    const initMonth = params.get('month')?.trim() || '';
+    if (initDist && DISTRICT_NAMES.includes(initDist)) setSelectedDistrict(initDist);
     const cached = readCropsCache(initMonth, Date.now(), null, normalizeDataset);
     if (cached.data) {
       setData(cached.data);
@@ -330,6 +331,7 @@ export default function CropsModule({
         method: 'GET',
         headers: { 'Accept': 'application/json' }
       });
+      if (!resp.ok) return null;
       const json = await resp.json();
       if (json && Array.isArray(json.districts)) {
         const clean = normalizeDataset(json);
@@ -342,10 +344,12 @@ export default function CropsModule({
 
   const handleExportExcel = async () => {
     setOpenDropdown(null);
+    if (isExportingRef.current) return;
     if (!data || !Array.isArray(data.districts)) {
       showToast('ยังไม่มีข้อมูลสำหรับส่งออก');
       return;
     }
+    isExportingRef.current = true;
     const monthsToExport = Array.isArray(data.months) && data.months.length > 0
       ? data.months
       : [selectedMonth || data.currentMonth || getCurrentThaiMonthString()];
@@ -360,13 +364,19 @@ export default function CropsModule({
         fetchMonthDataset: fetchMonthDatasetForExport,
         fileName: `รายงานพืชเศรษฐกิจ_12_ชนิด_ศรีสะเกษ_${monthsToExport[0] || 'ล่าสุด'}.xlsx`
       });
-      showToast(`ส่งออกไฟล์ Excel สำเร็จ (${res.tabCount} แท็บเดือน · เฉพาะข้อมูลสาธารณะ)`);
+      if (isMountedRef.current) {
+        showToast(`ส่งออกไฟล์ Excel สำเร็จ (${res.tabCount} แท็บเดือน · เฉพาะข้อมูลสาธารณะ)`);
+      }
     } catch {
-      showToast('เกิดข้อผิดพลาดในการส่งออกไฟล์ Excel');
+      if (isMountedRef.current) {
+        showToast('เกิดข้อผิดพลาดในการส่งออกไฟล์ Excel');
+      }
     } finally {
+      isExportingRef.current = false;
       const elapsed = Date.now() - startMs;
       const remaining = Math.max(0, MIN_LOADER_DURATION_MS - elapsed);
       setTimeout(() => {
+        if (!isMountedRef.current) return;
         setScreenLoading(false);
         setScreenLoadingType('main');
       }, remaining);
