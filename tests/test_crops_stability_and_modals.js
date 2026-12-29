@@ -452,4 +452,24 @@ assert.ok(
   'CropsModule handleMonthChange must guard unmount before clearing screenLoading'
 );
 
+assert.ok(
+  cropsModuleSrc.includes('DISTRICT_NAMES.includes(initDist)'),
+  'CropsModule must validate ?district= query param against official DISTRICT_NAMES'
+);
+
+const exportFetchMatch = cropsModuleSrc.match(/const fetchMonthDatasetForExport = useCallback\([\s\S]*?\n  \}, \[\]\);/);
+assert.ok(exportFetchMatch, 'CropsModule must define fetchMonthDatasetForExport');
+assert.ok(
+  exportFetchMatch[0].includes('if (!resp.ok) return null;'),
+  'CropsModule fetchMonthDatasetForExport must verify resp.ok before parsing JSON'
+);
+
+const exportExcelMatch = cropsModuleSrc.match(/const handleExportExcel = async[\s\S]*?\n  \};/);
+assert.ok(exportExcelMatch, 'CropsModule must define handleExportExcel');
+assert.ok(
+  exportExcelMatch[0].includes('isExportingRef.current') &&
+  exportExcelMatch[0].includes('isMountedRef.current'),
+  'CropsModule handleExportExcel must prevent concurrent re-entry via isExportingRef and guard unmount in timer'
+);
+
 console.log('PASS all /crops stability, modal safety, a11y, persistence, and trend chart tests');
