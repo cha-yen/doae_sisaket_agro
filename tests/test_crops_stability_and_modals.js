@@ -245,6 +245,14 @@ assert.ok(
   dataTableSrc.includes("aria-expanded={openDropdown === 'sort'}"),
   'DataTableSection must support Escape-key dropdown close, search aria-label, and dropdown aria-expanded'
 );
+assert.ok(
+  dataTableSrc.includes('role="listbox"') &&
+  dataTableSrc.includes('aria-label="กรองตามกลุ่มสินค้า"') &&
+  dataTableSrc.includes('aria-label="เรียงลำดับตาราง"') &&
+  dataTableSrc.includes('role="option"') &&
+  dataTableSrc.includes('aria-selected={isSel}'),
+  'DataTableSection group and sort popups must expose semantic listbox, option, and aria-selected ARIA roles'
+);
 
 const kpiTimelineSrc = fs.readFileSync(
   path.join(ROOT, 'src/modules/crops/components/KpiAndTimelineSection.jsx'),
@@ -267,6 +275,13 @@ assert.ok(
   deepDiveSrc.includes('aria-haspopup="listbox"'),
   'DeepDiveChartCard dropdown must support Escape close and ARIA expanded/haspopup attributes'
 );
+assert.ok(
+  deepDiveSrc.includes('role="listbox"') &&
+  deepDiveSrc.includes('aria-label="เลือกชนิดพืช"') &&
+  deepDiveSrc.includes('role="option"') &&
+  deepDiveSrc.includes('aria-selected={isSel}'),
+  'DeepDiveChartCard popup must expose semantic listbox, option, and aria-selected ARIA roles'
+);
 
 const comparisonSrc = fs.readFileSync(
   path.join(ROOT, 'src/modules/crops/components/ComparisonChartCard.jsx'),
@@ -277,6 +292,14 @@ assert.ok(
   comparisonSrc.includes('aria-expanded={cmpCropDropdownOpen}') &&
   comparisonSrc.includes('aria-haspopup="listbox"'),
   'ComparisonChartCard dropdown must support Escape close and ARIA expanded/haspopup attributes'
+);
+assert.ok(
+  comparisonSrc.includes('role="listbox"') &&
+  comparisonSrc.includes('aria-label="เลือกขอบเขตพืชเปรียบเทียบ"') &&
+  comparisonSrc.includes('role="option"') &&
+  comparisonSrc.includes("aria-selected={activeCmpScope === 'ALL'}") &&
+  comparisonSrc.includes('aria-selected={isSel}'),
+  'ComparisonChartCard popup must expose semantic listbox, option, and aria-selected ARIA roles'
 );
 
 const overviewGridSrc = fs.readFileSync(

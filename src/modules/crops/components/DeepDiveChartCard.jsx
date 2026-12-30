@@ -189,6 +189,8 @@ export default function DeepDiveChartCard({ data, selectedCrop, onSelectCrop, da
 
           {cropDropdownOpen && (
             <div
+              role="listbox"
+              aria-label="เลือกชนิดพืช"
               className={`absolute right-0 mt-2.5 w-64 rounded-2xl overflow-hidden shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border p-1.5 z-50 ${
                 darkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-100'
               }`}
@@ -200,6 +202,8 @@ export default function DeepDiveChartCard({ data, selectedCrop, onSelectCrop, da
                     <button
                       key={c.name}
                       type="button"
+                      role="option"
+                      aria-selected={isSel}
                       onClick={() => {
                         setLocalCrop(c.name);
                         if (onSelectCrop) onSelectCrop(c.name);
