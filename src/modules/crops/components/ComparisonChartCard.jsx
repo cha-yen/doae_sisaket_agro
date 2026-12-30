@@ -354,6 +354,8 @@ export default function ComparisonChartCard({ data, selectedDistrict, isAll, imp
 
             {cmpCropDropdownOpen && (
               <div
+                role="listbox"
+                aria-label="เลือกขอบเขตพืชเปรียบเทียบ"
                 className={`absolute right-0 mt-2 w-60 rounded-2xl overflow-hidden shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border p-1.5 z-50 ${
                   darkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-100'
                 }`}
@@ -361,6 +363,8 @@ export default function ComparisonChartCard({ data, selectedDistrict, isAll, imp
                 <div className="max-h-72 overflow-y-auto custom-scrollbar p-0.5 pr-1.5 space-y-1">
                   <button
                     type="button"
+                    role="option"
+                    aria-selected={activeCmpScope === 'ALL'}
                     onClick={() => {
                       setCmpInteracted(true);
                       setCmpScope('ALL');
@@ -384,6 +388,8 @@ export default function ComparisonChartCard({ data, selectedDistrict, isAll, imp
                       <button
                         key={c.name}
                         type="button"
+                        role="option"
+                        aria-selected={isSel}
                         onClick={() => {
                           setCmpInteracted(true);
                           setCmpScope(c.name);
