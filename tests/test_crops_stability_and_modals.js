@@ -245,6 +245,14 @@ assert.ok(
   dataTableSrc.includes("aria-expanded={openDropdown === 'sort'}"),
   'DataTableSection must support Escape-key dropdown close, search aria-label, and dropdown aria-expanded'
 );
+assert.ok(
+  dataTableSrc.includes('role="listbox"') &&
+  dataTableSrc.includes('aria-label="กรองตามกลุ่มสินค้า"') &&
+  dataTableSrc.includes('aria-label="เรียงลำดับตาราง"') &&
+  dataTableSrc.includes('role="option"') &&
+  dataTableSrc.includes('aria-selected={isSel}'),
+  'DataTableSection group and sort popups must expose semantic listbox, option, and aria-selected ARIA roles'
+);
 
 const kpiTimelineSrc = fs.readFileSync(
   path.join(ROOT, 'src/modules/crops/components/KpiAndTimelineSection.jsx'),

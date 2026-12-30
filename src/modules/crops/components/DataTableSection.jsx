@@ -295,6 +295,8 @@ const DataTableSection = memo(function DataTableSection({
 
               {openDropdown === 'group' && (
                 <div
+                  role="listbox"
+                  aria-label="กรองตามกลุ่มสินค้า"
                   className={`absolute right-0 mt-2.5 min-w-[250px] w-max rounded-2xl overflow-hidden shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border p-1.5 z-50 ${
                     darkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-100'
                   }`}
@@ -306,6 +308,8 @@ const DataTableSection = memo(function DataTableSection({
                         <button
                           key={g.value}
                           type="button"
+                          role="option"
+                          aria-selected={isSel}
                           onClick={() => {
                             setActiveGroup(g.value);
                             setOpenDropdown(null);
@@ -355,6 +359,8 @@ const DataTableSection = memo(function DataTableSection({
 
               {openDropdown === 'sort' && (
                 <div
+                  role="listbox"
+                  aria-label="เรียงลำดับตาราง"
                   className={`absolute right-0 mt-2.5 min-w-[310px] w-max rounded-2xl overflow-hidden shadow-[0_20px_50px_-10px_rgba(15,23,42,0.16)] border p-1.5 z-50 ${
                     darkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-100'
                   }`}
@@ -366,6 +372,8 @@ const DataTableSection = memo(function DataTableSection({
                         <button
                           key={opt.value}
                           type="button"
+                          role="option"
+                          aria-selected={isSel}
                           onClick={() => {
                             setSortBy(opt.value);
                             setOpenDropdown(null);
